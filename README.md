@@ -33,11 +33,11 @@ All derivatives are covariant with respect to the Levi-Civita connection of the 
 
 volterra is designed around three principles:
 
-Correctness of the geometry. The Laplacian acting on Q is the Lichnerowicz operator (the Bochner connection Laplacian plus a Riemann curvature correction). The background manifold geometry enters the equations of motion exactly, not as a perturbation. This makes volterra suitable for studying systems where curvature is itself the variable of interest.
+**Correctness of the geometry**. The Laplacian acting on Q is the Lichnerowicz operator (the Bochner connection Laplacian plus a Riemann curvature correction). The background manifold geometry enters the equations of motion exactly. This makes volterra suitable for studying systems where curvature is itself the variable of interest.
 
-Cache-friendly DEC. Differential operators are built from DEC on well-centred Delaunay meshes. Well-centred meshes give diagonal Hodge stars. The full Laplace-Beltrami operator is therefore two sparse {0, +1, -1} matrix-vector products interleaved with diagonal scalings. Simplices are Hilbert-curve reordered for spatial locality. Field arrays use structure-of-arrays layout for SIMD vectorisation.
+**Cache-friendly DEC**. Differential operators are built from DEC on well-centred Delaunay meshes. Well-centred meshes give diagonal Hodge stars. The full Laplace-Beltrami operator is therefore two sparse {0, +1, -1} matrix-vector products interleaved with diagonal scalings. Simplices are Hilbert-curve reordered for spatial locality. Field arrays use structure-of-arrays layout for SIMD vectorisation.
 
-Ludwig-quality numerics. Time integration uses at minimum fourth-order Runge-Kutta. The pressure Poisson solve enforces the incompressibility constraint exactly at each step.
+**Ludwig-quality numerics**. Time integration uses at minimum fourth-order Runge-Kutta. The pressure Poisson solve enforces the incompressibility constraint exactly at each step.
 
 ## Crate structure
 
@@ -53,7 +53,7 @@ volterra-braid    defect detection and tracking, braid words, topological entrop
 volterra-py       PyO3 bindings  (pip install volterra-py)
 ```
 
-The CUDA paths live in two further crates. Each is its own workspace, because the
+The CUDA paths live in two further crates. Each is its own workspace due to the
 cuda-oxide codegen backend needs a pinned toolchain that must not reach
 the stable workspace above, and neither is published:
 
