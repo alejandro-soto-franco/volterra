@@ -1,0 +1,30 @@
+@@ run code=ludwig n=100 steps=20 threads=32 rep=0
+               Total:      3.591      3.591      3.591   3.590600 (1 call)
+      Time step loop:      0.122      0.441      2.879   0.143975 (20 calls)
+Ludwig finished normally.
+TIME wall=5.16 rss_kb=1121000
+@@ run code=ludwig n=100 steps=20 threads=32 rep=1
+               Total:      3.673      3.673      3.673   3.673351 (1 call)
+      Time step loop:      0.122      0.407      2.970   0.148513 (20 calls)
+Ludwig finished normally.
+TIME wall=5.34 rss_kb=1122000
+@@ run code=ludwig n=100 steps=20 threads=32 rep=2
+               Total:      3.991      3.991      3.991   3.990727 (1 call)
+      Time step loop:      0.124      0.403      3.269   0.163437 (20 calls)
+Ludwig finished normally.
+TIME wall=5.63 rss_kb=1121652
+@@ run code=ludwig n=100 steps=20 threads=1 rep=0
+               Total:     27.899     27.899     27.899  27.899136 (1 call)
+      Time step loop:      1.291      1.861     26.593   1.329671 (20 calls)
+Ludwig finished normally.
+TIME wall=29.56 rss_kb=1124132
+@@ run code=ludwig n=100 steps=20 threads=1 rep=1
+               Total:     28.252     28.252     28.252  28.252368 (1 call)
+      Time step loop:      1.311      1.865     26.944   1.347191 (20 calls)
+Ludwig finished normally.
+TIME wall=29.90 rss_kb=1123764
+@@ run code=ludwig n=100 steps=20 threads=1 rep=2
+               Total:     28.082     28.082     28.082  28.081937 (1 call)
+      Time step loop:      1.301      1.856     26.780   1.339004 (20 calls)
+Ludwig finished normally.
+TIME wall=29.74 rss_kb=1124312

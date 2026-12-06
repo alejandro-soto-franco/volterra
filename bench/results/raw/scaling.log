@@ -1,0 +1,49 @@
+@@ load1=1.81 load_ok=1
+@@ run code=volterra device=cpu kind=euler n=100 threads=1 steps=50
+BENCH euler-steps n=100 threads=1 rep=0 steps=50 wall=1.406504 us_site_step=0.028130
+BENCH euler-steps n=100 threads=1 rep=1 steps=50 wall=1.401602 us_site_step=0.028032
+BENCH euler-steps n=100 threads=1 rep=2 steps=50 wall=1.410627 us_site_step=0.028213
+@@ run code=volterra device=cpu kind=fire n=100 threads=1
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=1 rep=0 steps=16 force_max=6.628180e-4 converged=true wall=0.475487
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=1 rep=1 steps=16 force_max=6.628180e-4 converged=true wall=0.484892
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=1 rep=2 steps=16 force_max=6.628180e-4 converged=true wall=0.483048
+@@ run code=volterra device=cpu kind=euler n=100 threads=2 steps=50
+BENCH euler-steps n=100 threads=2 rep=0 steps=50 wall=0.782842 us_site_step=0.015657
+BENCH euler-steps n=100 threads=2 rep=1 steps=50 wall=0.798214 us_site_step=0.015964
+BENCH euler-steps n=100 threads=2 rep=2 steps=50 wall=0.794956 us_site_step=0.015899
+@@ run code=volterra device=cpu kind=fire n=100 threads=2
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=2 rep=0 steps=16 force_max=6.628180e-4 converged=true wall=0.274290
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=2 rep=1 steps=16 force_max=6.628180e-4 converged=true wall=0.268174
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=2 rep=2 steps=16 force_max=6.628180e-4 converged=true wall=0.270512
+@@ run code=volterra device=cpu kind=euler n=100 threads=4 steps=50
+BENCH euler-steps n=100 threads=4 rep=0 steps=50 wall=0.493734 us_site_step=0.009875
+BENCH euler-steps n=100 threads=4 rep=1 steps=50 wall=0.497773 us_site_step=0.009955
+BENCH euler-steps n=100 threads=4 rep=2 steps=50 wall=0.491362 us_site_step=0.009827
+@@ run code=volterra device=cpu kind=fire n=100 threads=4
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=4 rep=0 steps=16 force_max=6.628180e-4 converged=true wall=0.204947
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=4 rep=1 steps=16 force_max=6.628180e-4 converged=true wall=0.201526
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=4 rep=2 steps=16 force_max=6.628180e-4 converged=true wall=0.201144
+@@ run code=volterra device=cpu kind=euler n=100 threads=8 steps=50
+BENCH euler-steps n=100 threads=8 rep=0 steps=50 wall=0.363933 us_site_step=0.007279
+BENCH euler-steps n=100 threads=8 rep=1 steps=50 wall=0.357735 us_site_step=0.007155
+BENCH euler-steps n=100 threads=8 rep=2 steps=50 wall=0.360582 us_site_step=0.007212
+@@ run code=volterra device=cpu kind=fire n=100 threads=8
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=8 rep=0 steps=16 force_max=6.628180e-4 converged=true wall=0.182702
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=8 rep=1 steps=16 force_max=6.628180e-4 converged=true wall=0.193486
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=8 rep=2 steps=16 force_max=6.628180e-4 converged=true wall=0.190960
+@@ run code=volterra device=cpu kind=euler n=100 threads=16 steps=50
+BENCH euler-steps n=100 threads=16 rep=0 steps=50 wall=0.359422 us_site_step=0.007188
+BENCH euler-steps n=100 threads=16 rep=1 steps=50 wall=0.329817 us_site_step=0.006596
+BENCH euler-steps n=100 threads=16 rep=2 steps=50 wall=0.339787 us_site_step=0.006796
+@@ run code=volterra device=cpu kind=fire n=100 threads=16
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=16 rep=0 steps=16 force_max=6.628180e-4 converged=true wall=0.188891
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=16 rep=1 steps=16 force_max=6.628180e-4 converged=true wall=0.190090
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=16 rep=2 steps=16 force_max=6.628180e-4 converged=true wall=0.194810
+@@ run code=volterra device=cpu kind=euler n=100 threads=32 steps=50
+BENCH euler-steps n=100 threads=32 rep=0 steps=50 wall=0.344970 us_site_step=0.006899
+BENCH euler-steps n=100 threads=32 rep=1 steps=50 wall=0.342345 us_site_step=0.006847
+BENCH euler-steps n=100 threads=32 rep=2 steps=50 wall=0.348182 us_site_step=0.006964
+@@ run code=volterra device=cpu kind=fire n=100 threads=32
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=32 rep=0 steps=16 force_max=6.628180e-4 converged=true wall=0.209293
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=32 rep=1 steps=16 force_max=6.628180e-4 converged=true wall=0.206304
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=32 rep=2 steps=16 force_max=6.628180e-4 converged=true wall=0.206542

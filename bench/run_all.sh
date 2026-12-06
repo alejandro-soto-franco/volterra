@@ -27,7 +27,7 @@
 #   BENCH_SCRATCH        build trees, venv, wheels   (default ~/.cache/volterra-bench)
 #   CARGO_TARGET_DIR     target dir of the stable workspace
 #   CUDA_TARGET_DIR      target dir of volterra-cuda (default $ROOT/volterra-cuda/target)
-#   BENCH_ALLOW_BUSY_GPU=1   time even when another process holds the GPU.
+#   BENCH_ALLOW_BUSY_GPU=1   time even when another process is using the GPU.
 #                            Set automatically by --quick. Rows are then not valid.
 #
 # Methodology, kept from every earlier pass:
@@ -179,22 +179,22 @@ sec_build() {
   mark "build volterra workspace examples"
   (cd "$ROOT" && CARGO_TARGET_DIR="$WS_TARGET" cargo build --release \
      -p volterra-fd --example bench_cpu -p volterra-braid --example bench_braid) \
-     >> "$RAW/build.log" 2>&1 || { FAILED+=("build:workspace"); return; }
+     >> "$BENCH_SCRATCH/build.log" 2>&1 || { FAILED+=("build:workspace"); return; }
   mark "build volterra-cuda for $arch"
   (cd "$ROOT/volterra-cuda" && CARGO_TARGET_DIR="$CUDA_TARGET" cargo oxide build --arch "$arch") \
-     >> "$RAW/build.log" 2>&1 || FAILED+=("build:volterra-cuda")
+     >> "$BENCH_SCRATCH/build.log" 2>&1 || FAILED+=("build:volterra-cuda")
   if [ ! -x "$OQMIN_CPU_BIN" ]; then
     mark "build open-Qmin CPU-only in $OQMIN_CPU_DIR"
     (cmake -S "$OQMIN_DIR" -B "$OQMIN_CPU_DIR" -DCMAKE_BUILD_TYPE=Release -DDISABLE_CUDA=ON \
-       && cmake --build "$OQMIN_CPU_DIR" -j"$(nproc)") >> "$RAW/build.log" 2>&1 \
+       && cmake --build "$OQMIN_CPU_DIR" -j"$(nproc)") >> "$BENCH_SCRATCH/build.log" 2>&1 \
        || FAILED+=("build:oqmin-cpu")
   fi
   mark "build volterra Python wheel"
-  if [ ! -x "$VENV/bin/python" ]; then uv venv "$VENV" >> "$RAW/build.log" 2>&1; fi
+  if [ ! -x "$VENV/bin/python" ]; then uv venv "$VENV" >> "$BENCH_SCRATCH/build.log" 2>&1; fi
   rm -rf "$WHEELS"; mkdir -p "$WHEELS"
   (cd "$ROOT" && CARGO_TARGET_DIR="$WS_TARGET" uvx maturin build --release \
-     -i "$VENV/bin/python" -o "$WHEELS") >> "$RAW/build.log" 2>&1 \
-     && uv pip install --python "$VENV/bin/python" numpy "$WHEELS"/*.whl >> "$RAW/build.log" 2>&1 \
+     -i "$VENV/bin/python" -o "$WHEELS") >> "$BENCH_SCRATCH/build.log" 2>&1 \
+     && uv pip install --python "$VENV/bin/python" numpy "$WHEELS"/*.whl >> "$BENCH_SCRATCH/build.log" 2>&1 \
      || FAILED+=("build:wheel")
   # Build is not a measurement: its log is for debugging only.
 }
@@ -359,9 +359,16 @@ done
 echo "total $(( $(date +%s) - T_ALL ))" >> "$RESULTS/elapsed.txt"
 
 if [ "$RENDER" = 1 ]; then
-  python3 "$BENCH/report.py" collect --results "$RESULTS" && \
-  python3 "$BENCH/report.py" render --results "$RESULTS" --template "$BENCH/BENCHMARKS.template.md" \
-    --out "$RESULTS/BENCHMARKS.generated.md" || FAILED+=("report")
+  # The full run regenerates BENCHMARKS.md. Other runs write beside their results.
+  OUT_MD="$RESULTS/BENCHMARKS.generated.md"
+  [ "$RESULTS" = "$BENCH/results" ] && OUT_MD="$ROOT/BENCHMARKS.md"
+  python3 "$BENCH/report.py" collect --results "$RESULTS" || FAILED+=("report")
+  if [ -f "$RESULTS/machine.json" ]; then
+    python3 "$BENCH/report.py" render --results "$RESULTS" --template "$BENCH/BENCHMARKS.template.md" \
+      --out "$OUT_MD" || FAILED+=("report")
+  else
+    log "no machine.json in $RESULTS (the machine section did not run); skipping the document"
+  fi
 fi
 
 log "total $(( $(date +%s) - T_ALL ))s"

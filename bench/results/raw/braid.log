@@ -1,0 +1,102 @@
+@@ run code=volterra kind=braid_native rep=0
+Native braid pipeline: 120 frames at 100x100
+
+=== golden (3 defects) ===
+  detection:       3.52 ms total,   29.37 us/frame,   2.94 ns/site  (defects/frame {3})
+  track+word:     0.010 ms total (6 generators over 120 frames)
+
+=== silver (4 defects) ===
+  detection:       3.54 ms total,   29.53 us/frame,   2.95 ns/site  (defects/frame {4})
+  track+word:     0.012 ms total (12 generators over 120 frames)
+@@ run code=volterra kind=braid_python rep=0
+Braid pipeline benchmark: 120 frames at 100x100 (10000 sites/frame)
+
+=== golden (3 defects) ===
+stage                      volterra (Rust)   braid_tracker_v2 (Py)   speedup
+----------------------------------------------------------------------------
+detection (total)                 55.11 ms               708.37 ms     12.9x
+track+word (total)                 0.04 ms                 0.32 ms      7.6x
+TOTAL                             55.15 ms               708.69 ms     12.8x
+
+  volterra:   459.25 us/frame detection,  45.92 ns/site
+  python:    5903.09 us/frame detection, 590.31 ns/site
+  braid words match: True  (volterra [2, -1, 2, -1, 2, -1]...)
+
+=== silver (4 defects) ===
+stage                      volterra (Rust)   braid_tracker_v2 (Py)   speedup
+----------------------------------------------------------------------------
+detection (total)                 55.65 ms               729.36 ms     13.1x
+track+word (total)                 0.05 ms                 0.40 ms      7.4x
+TOTAL                             55.70 ms               729.77 ms     13.1x
+
+  volterra:   463.74 us/frame detection,  46.37 ns/site
+  python:    6078.01 us/frame detection, 607.80 ns/site
+  braid words match: True  (volterra [-3, -1, -2, 3, 1, 2]...)
+@@ run code=volterra kind=braid_native rep=1
+Native braid pipeline: 120 frames at 100x100
+
+=== golden (3 defects) ===
+  detection:       3.42 ms total,   28.46 us/frame,   2.85 ns/site  (defects/frame {3})
+  track+word:     0.009 ms total (6 generators over 120 frames)
+
+=== silver (4 defects) ===
+  detection:       3.43 ms total,   28.57 us/frame,   2.86 ns/site  (defects/frame {4})
+  track+word:     0.012 ms total (12 generators over 120 frames)
+@@ run code=volterra kind=braid_python rep=1
+Braid pipeline benchmark: 120 frames at 100x100 (10000 sites/frame)
+
+=== golden (3 defects) ===
+stage                      volterra (Rust)   braid_tracker_v2 (Py)   speedup
+----------------------------------------------------------------------------
+detection (total)                 54.84 ms               762.56 ms     13.9x
+track+word (total)                 0.04 ms                 0.32 ms      8.9x
+TOTAL                             54.88 ms               762.88 ms     13.9x
+
+  volterra:   457.01 us/frame detection,  45.70 ns/site
+  python:    6354.70 us/frame detection, 635.47 ns/site
+  braid words match: True  (volterra [2, -1, 2, -1, 2, -1]...)
+
+=== silver (4 defects) ===
+stage                      volterra (Rust)   braid_tracker_v2 (Py)   speedup
+----------------------------------------------------------------------------
+detection (total)                 54.45 ms               733.74 ms     13.5x
+track+word (total)                 0.04 ms                 0.41 ms      9.1x
+TOTAL                             54.50 ms               734.15 ms     13.5x
+
+  volterra:   453.77 us/frame detection,  45.38 ns/site
+  python:    6114.49 us/frame detection, 611.45 ns/site
+  braid words match: True  (volterra [-3, -1, -2, 3, 1, 2]...)
+@@ run code=volterra kind=braid_native rep=2
+Native braid pipeline: 120 frames at 100x100
+
+=== golden (3 defects) ===
+  detection:       3.45 ms total,   28.74 us/frame,   2.87 ns/site  (defects/frame {3})
+  track+word:     0.009 ms total (6 generators over 120 frames)
+
+=== silver (4 defects) ===
+  detection:       3.49 ms total,   29.08 us/frame,   2.91 ns/site  (defects/frame {4})
+  track+word:     0.013 ms total (12 generators over 120 frames)
+@@ run code=volterra kind=braid_python rep=2
+Braid pipeline benchmark: 120 frames at 100x100 (10000 sites/frame)
+
+=== golden (3 defects) ===
+stage                      volterra (Rust)   braid_tracker_v2 (Py)   speedup
+----------------------------------------------------------------------------
+detection (total)                 53.98 ms               732.59 ms     13.6x
+track+word (total)                 0.04 ms                 0.32 ms      8.6x
+TOTAL                             54.01 ms               732.91 ms     13.6x
+
+  volterra:   449.80 us/frame detection,  44.98 ns/site
+  python:    6104.96 us/frame detection, 610.50 ns/site
+  braid words match: True  (volterra [2, -1, 2, -1, 2, -1]...)
+
+=== silver (4 defects) ===
+stage                      volterra (Rust)   braid_tracker_v2 (Py)   speedup
+----------------------------------------------------------------------------
+detection (total)                 54.17 ms               737.14 ms     13.6x
+track+word (total)                 0.05 ms                 0.40 ms      8.8x
+TOTAL                             54.21 ms               737.54 ms     13.6x
+
+  volterra:   451.38 us/frame detection,  45.14 ns/site
+  python:    6142.83 us/frame detection, 614.28 ns/site
+  braid words match: True  (volterra [-3, -1, -2, 3, 1, 2]...)

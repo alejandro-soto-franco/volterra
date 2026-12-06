@@ -1,0 +1,24 @@
+date: 2026-12-06T14:15:32-05:00
+cpu: AMD Ryzen 9 8940HX with Radeon Graphics
+cores: 16
+threads: 32
+ram_gib: 30.4
+gpu: NVIDIA GeForce RTX 5060 Laptop GPU
+gpu_memory: 8151 MiB
+gpu_compute_capability: 12.0
+driver: 620.73.04
+cuda_toolkit: Cuda compilation tools, release 13.3, V13.3.73
+kernel: 7.3.6-200.fc44.x86_64
+os: Fedora release 44 (Forty Four)
+rustc_workspace: rustc 1.98.1 (48a229cea 2026-09-01)
+rustc_volterra_cuda: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+mpirun: mpirun (Open MPI) 5.0.9
+governor: powersave
+power_profile: 
+ac_online: 1
+volterra: {'sha': '098a5ac', 'base': '25a87eb', 'branch': 'bench-consolidate', 'dirty': False}
+open_qmin: {'sha': 'eb46e1b', 'branch': 'benchmark/fire-tuning-cli', 'dirty': True}
+ludwig: {'sha': '78d83c51', 'branch': 'master', 'dirty': True}
+gpu_other_apps_at_start: 
+load_average_at_start: 2.34 1.40 1.42
+volterra_note: the run used the tree of 098a5ac (git diff against it was empty for tracked files); bench/report.py and the template were untracked and did not affect measurement

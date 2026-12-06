@@ -1,0 +1,45 @@
+@@ gpu_check=free
+@@ run code=volterra device=gpu phase=roofline
+phase: CUDA context + module load  0.1996s
+roofline: measured achieved bandwidth (pure copy, 2048 MiB, 20 reps) = 324.1 GB/s
+roofline: mean kernel launch overhead (1-element launches, 2000 reps) = 1.43 us
+roofline: mean host-to-device upload, N=100 field (40 MB, 20 reps) = 3142.8 us
+roofline: derived floor at N=100, 1008n bytes/iteration (no reset) = 3.110 ms; 1088n (reset) = 3.357 ms
+phase: total process wall-clock (args parse through exit)  1.4971s
+TIME wall=1.58 rss_kb=2275892
+@@ gpu_check=free
+@@ run code=volterra device=gpu phase=kernels
+phase: CUDA context + module load  0.1271s
+[kernels] N=100, 50 reps each, mean ms/launch (no host round trip mid-loop):
+[kernels] split (trq2+force, current)      = 1.4148 ms
+[kernels] force_fused_aos (fused, AoS)      = 0.7627 ms  (-46.1% vs split)
+[kernels] force_fused_soa (fused, SoA)      = 0.7825 ms  (-44.7% vs split)
+phase: total process wall-clock (args parse through exit)  0.3598s
+TIME wall=0.46 rss_kb=295804
+@@ gpu_check=free
+@@ run code=volterra device=gpu phase=roofline_startup rep=1
+phase: CUDA context + module load  0.1297s
+roofline: measured achieved bandwidth (pure copy, 2048 MiB, 20 reps) = 326.8 GB/s
+roofline: mean kernel launch overhead (1-element launches, 2000 reps) = 1.68 us
+roofline: mean host-to-device upload, N=100 field (40 MB, 20 reps) = 3151.9 us
+roofline: derived floor at N=100, 1008n bytes/iteration (no reset) = 3.085 ms; 1088n (reset) = 3.329 ms
+phase: total process wall-clock (args parse through exit)  1.4300s
+TIME wall=1.55 rss_kb=2276056
+@@ gpu_check=free
+@@ run code=volterra device=gpu phase=roofline_startup rep=2
+phase: CUDA context + module load  0.1283s
+roofline: measured achieved bandwidth (pure copy, 2048 MiB, 20 reps) = 324.8 GB/s
+roofline: mean kernel launch overhead (1-element launches, 2000 reps) = 1.45 us
+roofline: mean host-to-device upload, N=100 field (40 MB, 20 reps) = 3122.4 us
+roofline: derived floor at N=100, 1008n bytes/iteration (no reset) = 3.103 ms; 1088n (reset) = 3.350 ms
+phase: total process wall-clock (args parse through exit)  1.4301s
+TIME wall=1.52 rss_kb=2275952
+@@ gpu_check=free
+@@ run code=volterra device=gpu phase=roofline_startup rep=3
+phase: CUDA context + module load  0.1284s
+roofline: measured achieved bandwidth (pure copy, 2048 MiB, 20 reps) = 321.3 GB/s
+roofline: mean kernel launch overhead (1-element launches, 2000 reps) = 1.45 us
+roofline: mean host-to-device upload, N=100 field (40 MB, 20 reps) = 3079.5 us
+roofline: derived floor at N=100, 1008n bytes/iteration (no reset) = 3.137 ms; 1088n (reset) = 3.386 ms
+phase: total process wall-clock (args parse through exit)  1.4364s
+TIME wall=1.55 rss_kb=2275556

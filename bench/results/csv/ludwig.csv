@@ -1,0 +1,7 @@
+section,code,device,kind,preset,n,ranks,threads,steps,target,rep,time_s,t_min,t_max,force_max,us_site_step,proc_wall_s,rss_kb,converged
+ludwig,ludwig,cpu,lb,,100,1,32,20,,0,2.879,,,,0.14395,5.16,1121000,
+ludwig,ludwig,cpu,lb,,100,1,32,20,,1,2.970,,,,0.1485,5.34,1122000,
+ludwig,ludwig,cpu,lb,,100,1,32,20,,2,3.269,,,,0.16345,5.63,1121652,
+ludwig,ludwig,cpu,lb,,100,1,1,20,,0,26.593,,,,1.32965,29.56,1124132,
+ludwig,ludwig,cpu,lb,,100,1,1,20,,1,26.944,,,,1.3472,29.9,1123764,
+ludwig,ludwig,cpu,lb,,100,1,1,20,,2,26.780,,,,1.339,29.74,1124312,
