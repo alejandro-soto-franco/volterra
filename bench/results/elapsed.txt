@@ -1,12 +1,12 @@
-machine 0
-build 2
-matched 147
-throughput 301
+machine 1
+build 24
+matched 685
+throughput 549
 kernels 7
-scaling 67
-memory 48
-convergence 78
+scaling 310
+memory 317
+convergence 341
 braid 6
-ludwig 105
-total 761
+ludwig 111
+total 2351
 BENCH_COMPLETE

@@ -1,61 +1,61 @@
 @@ gpu_check=free
 @@ run code=volterra device=gpu phase=throughput
-phase: CUDA context + module load  0.1943s
-[matched/matched_tuned] N=8 validation: CPU 406 iters force_max=9.373e-10; GPU 406 iters force_max=9.373e-10; max|Q_cpu-Q_gpu|=1.665e-16
-[matched/matched_tuned] N=8 validation PASSED (max diff 1.6653345369377348e-16 <= 1e-9)
-[throughput] N=20 rep=0 steps=1000 wall=0.034760s us_site_step=0.004345
-[throughput] N=20 rep=1 steps=1000 wall=0.034443s us_site_step=0.004305
-[throughput] N=20 rep=2 steps=1000 wall=0.034533s us_site_step=0.004317
-[throughput] N=20 rep=3 steps=1000 wall=0.034308s us_site_step=0.004289
-[throughput] N=20 rep=4 steps=1000 wall=0.034630s us_site_step=0.004329
-[throughput] N=20 rep=5 steps=1000 wall=0.034299s us_site_step=0.004287
-[throughput] N=30 rep=0 steps=1000 wall=0.060529s us_site_step=0.002242
-[throughput] N=30 rep=1 steps=1000 wall=0.060523s us_site_step=0.002242
-[throughput] N=30 rep=2 steps=1000 wall=0.060151s us_site_step=0.002228
-[throughput] N=30 rep=3 steps=1000 wall=0.060235s us_site_step=0.002231
-[throughput] N=30 rep=4 steps=1000 wall=0.060453s us_site_step=0.002239
-[throughput] N=30 rep=5 steps=1000 wall=0.061580s us_site_step=0.002281
-[throughput] N=50 rep=0 steps=500 wall=0.107388s us_site_step=0.001718
-[throughput] N=50 rep=1 steps=500 wall=0.117251s us_site_step=0.001876
-[throughput] N=50 rep=2 steps=500 wall=0.118041s us_site_step=0.001889
-[throughput] N=50 rep=3 steps=500 wall=0.114479s us_site_step=0.001832
-[throughput] N=50 rep=4 steps=500 wall=0.107807s us_site_step=0.001725
-[throughput] N=50 rep=5 steps=500 wall=0.107678s us_site_step=0.001723
-[throughput] N=75 rep=0 steps=200 wall=0.157454s us_site_step=0.001866
-[throughput] N=75 rep=1 steps=200 wall=0.167820s us_site_step=0.001989
-[throughput] N=75 rep=2 steps=200 wall=0.178082s us_site_step=0.002111
-[throughput] N=75 rep=3 steps=200 wall=0.166934s us_site_step=0.001978
-[throughput] N=75 rep=4 steps=200 wall=0.162685s us_site_step=0.001928
-[throughput] N=75 rep=5 steps=200 wall=0.155042s us_site_step=0.001838
-[throughput] N=100 rep=0 steps=100 wall=0.212718s us_site_step=0.002127
-[throughput] N=100 rep=1 steps=100 wall=0.213058s us_site_step=0.002131
-[throughput] N=100 rep=2 steps=100 wall=0.207520s us_site_step=0.002075
-[throughput] N=100 rep=3 steps=100 wall=0.206561s us_site_step=0.002066
-[throughput] N=100 rep=4 steps=100 wall=0.202177s us_site_step=0.002022
-[throughput] N=100 rep=5 steps=100 wall=0.210562s us_site_step=0.002106
-[throughput] N=150 rep=0 steps=40 wall=0.303955s us_site_step=0.002252
-[throughput] N=150 rep=1 steps=40 wall=0.340747s us_site_step=0.002524
-[throughput] N=150 rep=2 steps=40 wall=0.319725s us_site_step=0.002368
-[throughput] N=150 rep=3 steps=40 wall=0.308719s us_site_step=0.002287
-[throughput] N=150 rep=4 steps=40 wall=0.324236s us_site_step=0.002402
-[throughput] N=150 rep=5 steps=40 wall=0.323556s us_site_step=0.002397
-[throughput] N=200 rep=0 steps=20 wall=0.445910s us_site_step=0.002787
-[throughput] N=200 rep=1 steps=20 wall=0.440819s us_site_step=0.002755
-[throughput] N=200 rep=2 steps=20 wall=0.441292s us_site_step=0.002758
-[throughput] N=200 rep=3 steps=20 wall=0.441338s us_site_step=0.002758
-[throughput] N=200 rep=4 steps=20 wall=0.441881s us_site_step=0.002762
-[throughput] N=200 rep=5 steps=20 wall=0.444352s us_site_step=0.002777
-phase: total process wall-clock (args parse through exit)  10.4381s
-TIME wall=10.54 rss_kb=1131688
-@@ load1=1.07 load_ok=1
+phase: CUDA context + module load  0.2542s
+[matched/matched_tuned] N=8 validation: CPU 406 iters force_max=9.373e-10; GPU 406 iters force_max=9.373e-10; max|Q_cpu-Q_gpu|=1.943e-16
+[matched/matched_tuned] N=8 validation PASSED (max diff 1.942890293094024e-16 <= 1e-9)
+[throughput] N=20 rep=0 steps=1000 wall=0.034572s us_site_step=0.004321
+[throughput] N=20 rep=1 steps=1000 wall=0.034561s us_site_step=0.004320
+[throughput] N=20 rep=2 steps=1000 wall=0.034567s us_site_step=0.004321
+[throughput] N=20 rep=3 steps=1000 wall=0.034584s us_site_step=0.004323
+[throughput] N=20 rep=4 steps=1000 wall=0.034519s us_site_step=0.004315
+[throughput] N=20 rep=5 steps=1000 wall=0.034468s us_site_step=0.004308
+[throughput] N=30 rep=0 steps=1000 wall=0.060582s us_site_step=0.002244
+[throughput] N=30 rep=1 steps=1000 wall=0.060723s us_site_step=0.002249
+[throughput] N=30 rep=2 steps=1000 wall=0.061662s us_site_step=0.002284
+[throughput] N=30 rep=3 steps=1000 wall=0.060961s us_site_step=0.002258
+[throughput] N=30 rep=4 steps=1000 wall=0.060477s us_site_step=0.002240
+[throughput] N=30 rep=5 steps=1000 wall=0.060721s us_site_step=0.002249
+[throughput] N=50 rep=0 steps=500 wall=0.101772s us_site_step=0.001628
+[throughput] N=50 rep=1 steps=500 wall=0.107765s us_site_step=0.001724
+[throughput] N=50 rep=2 steps=500 wall=0.112537s us_site_step=0.001801
+[throughput] N=50 rep=3 steps=500 wall=0.112907s us_site_step=0.001807
+[throughput] N=50 rep=4 steps=500 wall=0.107928s us_site_step=0.001727
+[throughput] N=50 rep=5 steps=500 wall=0.106860s us_site_step=0.001710
+[throughput] N=75 rep=0 steps=200 wall=0.154890s us_site_step=0.001836
+[throughput] N=75 rep=1 steps=200 wall=0.155081s us_site_step=0.001838
+[throughput] N=75 rep=2 steps=200 wall=0.168404s us_site_step=0.001996
+[throughput] N=75 rep=3 steps=200 wall=0.167615s us_site_step=0.001987
+[throughput] N=75 rep=4 steps=200 wall=0.162182s us_site_step=0.001922
+[throughput] N=75 rep=5 steps=200 wall=0.154324s us_site_step=0.001829
+[throughput] N=100 rep=0 steps=100 wall=0.197847s us_site_step=0.001978
+[throughput] N=100 rep=1 steps=100 wall=0.205695s us_site_step=0.002057
+[throughput] N=100 rep=2 steps=100 wall=0.206316s us_site_step=0.002063
+[throughput] N=100 rep=3 steps=100 wall=0.210802s us_site_step=0.002108
+[throughput] N=100 rep=4 steps=100 wall=0.193909s us_site_step=0.001939
+[throughput] N=100 rep=5 steps=100 wall=0.198125s us_site_step=0.001981
+[throughput] N=150 rep=0 steps=40 wall=0.296811s us_site_step=0.002199
+[throughput] N=150 rep=1 steps=40 wall=0.308803s us_site_step=0.002287
+[throughput] N=150 rep=2 steps=40 wall=0.305117s us_site_step=0.002260
+[throughput] N=150 rep=3 steps=40 wall=0.298218s us_site_step=0.002209
+[throughput] N=150 rep=4 steps=40 wall=0.302799s us_site_step=0.002243
+[throughput] N=150 rep=5 steps=40 wall=0.309660s us_site_step=0.002294
+[throughput] N=200 rep=0 steps=20 wall=0.439259s us_site_step=0.002745
+[throughput] N=200 rep=1 steps=20 wall=0.434417s us_site_step=0.002715
+[throughput] N=200 rep=2 steps=20 wall=0.434858s us_site_step=0.002718
+[throughput] N=200 rep=3 steps=20 wall=0.434294s us_site_step=0.002714
+[throughput] N=200 rep=4 steps=20 wall=0.434150s us_site_step=0.002713
+[throughput] N=200 rep=5 steps=20 wall=0.434166s us_site_step=0.002714
+phase: total process wall-clock (args parse through exit)  10.1994s
+TIME wall=10.32 rss_kb=1131420
+@@ load1=3.29 load_ok=0
 @@ run code=volterra device=cpu kind=euler n=20 steps=1000
-BENCH euler-steps n=20 threads=32 rep=0 steps=1000 wall=0.102995 us_site_step=0.012874
-BENCH euler-steps n=20 threads=32 rep=1 steps=1000 wall=0.107256 us_site_step=0.013407
-BENCH euler-steps n=20 threads=32 rep=2 steps=1000 wall=0.096856 us_site_step=0.012107
+BENCH euler-steps n=20 threads=32 rep=0 steps=1000 wall=0.021748 us_site_step=0.002719
+BENCH euler-steps n=20 threads=32 rep=1 steps=1000 wall=0.022099 us_site_step=0.002762
+BENCH euler-steps n=20 threads=32 rep=2 steps=1000 wall=0.023727 us_site_step=0.002966
 @@ run code=volterra device=cpu kind=fire n=20 steps=1000
-BENCH fire-steps preset=tuned n=20 threads=32 rep=0 steps=1000 wall=0.248198 us_site_step=0.031025
-BENCH fire-steps preset=tuned n=20 threads=32 rep=1 steps=1000 wall=0.256339 us_site_step=0.032042
-BENCH fire-steps preset=tuned n=20 threads=32 rep=2 steps=1000 wall=0.252174 us_site_step=0.031522
+BENCH fire-steps preset=tuned n=20 threads=32 rep=0 steps=1000 wall=0.034219 us_site_step=0.004277
+BENCH fire-steps preset=tuned n=20 threads=32 rep=1 steps=1000 wall=0.037032 us_site_step=0.004629
+BENCH fire-steps preset=tuned n=20 threads=32 rep=2 steps=1000 wall=0.038852 us_site_step=0.004857
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=20 rep=0 n_steps=1000
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -71,15 +71,15 @@ fire finished: step 1000 max force:4.2e-10 	power: 4.97e-12	 alpha 0.99	 dt 0.04
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 4.20022e-10	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.0602803 per call over 1 calls...total time = 0.0602803
-profiler "total communication time" took an average of 1.8266e-08 per call over 1000 calls...total time = 1.8266e-05
-min  time 0.060280
+profiler "minimization" took an average of 0.059117 per call over 1 calls...total time = 0.059117
+profiler "total communication time" took an average of 1.7617e-08 per call over 1000 calls...total time = 1.7617e-05
+min  time 0.059117
  comm time 0.000018
- percent comm: 0.000303
+ percent comm: 0.000298
 size of configuration 0.00148136
 size of force computer6.4821e-05
 size of fire updater 0.000448154
-TIME wall=1.94 rss_kb=372140
+TIME wall=1.99 rss_kb=371496
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=20 rep=1 n_steps=1000
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -95,15 +95,15 @@ fire finished: step 1000 max force:4.2e-10 	power: 4.97e-12	 alpha 0.99	 dt 0.04
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 4.20022e-10	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.0619009 per call over 1 calls...total time = 0.0619009
-profiler "total communication time" took an average of 1.8607e-08 per call over 1000 calls...total time = 1.8607e-05
-min  time 0.061901
+profiler "minimization" took an average of 0.0610467 per call over 1 calls...total time = 0.0610467
+profiler "total communication time" took an average of 1.8825e-08 per call over 1000 calls...total time = 1.8825e-05
+min  time 0.061047
  comm time 0.000019
- percent comm: 0.000301
+ percent comm: 0.000308
 size of configuration 0.00148136
 size of force computer6.4821e-05
 size of fire updater 0.000448154
-TIME wall=1.87 rss_kb=371980
+TIME wall=1.89 rss_kb=371120
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=20 rep=2 n_steps=1000
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -119,15 +119,15 @@ fire finished: step 1000 max force:4.2e-10 	power: 4.97e-12	 alpha 0.99	 dt 0.04
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 4.20022e-10	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.0605276 per call over 1 calls...total time = 0.0605276
-profiler "total communication time" took an average of 1.8325e-08 per call over 1000 calls...total time = 1.8325e-05
-min  time 0.060528
- comm time 0.000018
- percent comm: 0.000303
+profiler "minimization" took an average of 0.0621393 per call over 1 calls...total time = 0.0621393
+profiler "total communication time" took an average of 1.8714e-08 per call over 1000 calls...total time = 1.8714e-05
+min  time 0.062139
+ comm time 0.000019
+ percent comm: 0.000301
 size of configuration 0.00148136
 size of force computer6.4821e-05
 size of fire updater 0.000448154
-TIME wall=1.89 rss_kb=371524
+TIME wall=1.88 rss_kb=370636
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=20 rep=3 n_steps=1000
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -143,15 +143,15 @@ fire finished: step 1000 max force:4.2e-10 	power: 4.97e-12	 alpha 0.99	 dt 0.04
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 4.20022e-10	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.0593542 per call over 1 calls...total time = 0.0593542
-profiler "total communication time" took an average of 1.8445e-08 per call over 1000 calls...total time = 1.8445e-05
-min  time 0.059354
+profiler "minimization" took an average of 0.0619646 per call over 1 calls...total time = 0.0619646
+profiler "total communication time" took an average of 1.8138e-08 per call over 1000 calls...total time = 1.8138e-05
+min  time 0.061965
  comm time 0.000018
- percent comm: 0.000311
+ percent comm: 0.000293
 size of configuration 0.00148136
 size of force computer6.4821e-05
 size of fire updater 0.000448154
-TIME wall=1.89 rss_kb=371076
+TIME wall=1.90 rss_kb=370612
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=20 rep=4 n_steps=1000
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -167,15 +167,15 @@ fire finished: step 1000 max force:4.2e-10 	power: 4.97e-12	 alpha 0.99	 dt 0.04
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 4.20022e-10	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.0609303 per call over 1 calls...total time = 0.0609303
-profiler "total communication time" took an average of 1.8694e-08 per call over 1000 calls...total time = 1.8694e-05
-min  time 0.060930
- comm time 0.000019
- percent comm: 0.000307
+profiler "minimization" took an average of 0.0616624 per call over 1 calls...total time = 0.0616624
+profiler "total communication time" took an average of 1.811e-08 per call over 1000 calls...total time = 1.811e-05
+min  time 0.061662
+ comm time 0.000018
+ percent comm: 0.000294
 size of configuration 0.00148136
 size of force computer6.4821e-05
 size of fire updater 0.000448154
-TIME wall=1.90 rss_kb=370804
+TIME wall=1.88 rss_kb=371116
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=20 rep=5 n_steps=1000
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -191,15 +191,15 @@ fire finished: step 1000 max force:4.2e-10 	power: 4.97e-12	 alpha 0.99	 dt 0.04
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 4.20022e-10	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.0593714 per call over 1 calls...total time = 0.0593714
-profiler "total communication time" took an average of 1.8043e-08 per call over 1000 calls...total time = 1.8043e-05
-min  time 0.059371
+profiler "minimization" took an average of 0.0619599 per call over 1 calls...total time = 0.0619599
+profiler "total communication time" took an average of 1.8326e-08 per call over 1000 calls...total time = 1.8326e-05
+min  time 0.061960
  comm time 0.000018
- percent comm: 0.000304
+ percent comm: 0.000296
 size of configuration 0.00148136
 size of force computer6.4821e-05
 size of fire updater 0.000448154
-TIME wall=1.89 rss_kb=371472
+TIME wall=1.89 rss_kb=371012
 @@ run code=openqmin device=cpu preset=tuned n=20 rep=0 n_steps=1000
 setting a rectilinear lattice of size (20,20,20)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -212,15 +212,15 @@ fire finished: step 1000 max force:1.32e-06 	power: 2.18e-05	 alpha 0.99	 dt 0.0
 -1784.289488 0.000058 0.000000 0.000000 0.000000
 minimized to 1.31719e-06	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.125384 per call over 1 calls...total time = 0.125384
-profiler "total communication time" took an average of 3.2607e-08 per call over 1000 calls...total time = 3.2607e-05
-min  time 0.125384
- comm time 0.000033
- percent comm: 0.000260
+profiler "minimization" took an average of 0.121932 per call over 1 calls...total time = 0.121932
+profiler "total communication time" took an average of 1.9667e-08 per call over 1000 calls...total time = 1.9667e-05
+min  time 0.121932
+ comm time 0.000020
+ percent comm: 0.000161
 size of configuration 0.00148136
 size of force computer6.4821e-05
 size of fire updater 0.000448154
-TIME wall=1.70 rss_kb=186608
+TIME wall=1.72 rss_kb=186224
 @@ run code=openqmin device=cpu preset=tuned n=20 rep=1 n_steps=1000
 setting a rectilinear lattice of size (20,20,20)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -233,15 +233,15 @@ fire finished: step 1000 max force:1.32e-06 	power: 2.18e-05	 alpha 0.99	 dt 0.0
 -1784.289488 0.000058 0.000000 0.000000 0.000000
 minimized to 1.31719e-06	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.122728 per call over 1 calls...total time = 0.122728
-profiler "total communication time" took an average of 2.9467e-08 per call over 1000 calls...total time = 2.9467e-05
-min  time 0.122728
- comm time 0.000029
- percent comm: 0.000240
+profiler "minimization" took an average of 0.122411 per call over 1 calls...total time = 0.122411
+profiler "total communication time" took an average of 3.601e-08 per call over 1000 calls...total time = 3.601e-05
+min  time 0.122411
+ comm time 0.000036
+ percent comm: 0.000294
 size of configuration 0.00148136
 size of force computer6.4821e-05
 size of fire updater 0.000448154
-TIME wall=1.75 rss_kb=186672
+TIME wall=1.70 rss_kb=186332
 @@ run code=openqmin device=cpu preset=tuned n=20 rep=2 n_steps=1000
 setting a rectilinear lattice of size (20,20,20)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -254,23 +254,23 @@ fire finished: step 1000 max force:1.32e-06 	power: 2.18e-05	 alpha 0.99	 dt 0.0
 -1784.289488 0.000058 0.000000 0.000000 0.000000
 minimized to 1.31719e-06	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.124875 per call over 1 calls...total time = 0.124875
-profiler "total communication time" took an average of 2.8126e-08 per call over 1000 calls...total time = 2.8126e-05
-min  time 0.124875
+profiler "minimization" took an average of 0.121286 per call over 1 calls...total time = 0.121286
+profiler "total communication time" took an average of 2.8239e-08 per call over 1000 calls...total time = 2.8239e-05
+min  time 0.121286
  comm time 0.000028
- percent comm: 0.000225
+ percent comm: 0.000233
 size of configuration 0.00148136
 size of force computer6.4821e-05
 size of fire updater 0.000448154
-TIME wall=1.75 rss_kb=185672
+TIME wall=1.70 rss_kb=186096
 @@ run code=volterra device=cpu kind=euler n=30 steps=1000
-BENCH euler-steps n=30 threads=32 rep=0 steps=1000 wall=0.154957 us_site_step=0.005739
-BENCH euler-steps n=30 threads=32 rep=1 steps=1000 wall=0.146161 us_site_step=0.005413
-BENCH euler-steps n=30 threads=32 rep=2 steps=1000 wall=0.145698 us_site_step=0.005396
+BENCH euler-steps n=30 threads=32 rep=0 steps=1000 wall=0.071518 us_site_step=0.002649
+BENCH euler-steps n=30 threads=32 rep=1 steps=1000 wall=0.069971 us_site_step=0.002592
+BENCH euler-steps n=30 threads=32 rep=2 steps=1000 wall=0.068299 us_site_step=0.002530
 @@ run code=volterra device=cpu kind=fire n=30 steps=1000
-BENCH fire-steps preset=tuned n=30 threads=32 rep=0 steps=1000 wall=0.404023 us_site_step=0.014964
-BENCH fire-steps preset=tuned n=30 threads=32 rep=1 steps=1000 wall=0.392859 us_site_step=0.014550
-BENCH fire-steps preset=tuned n=30 threads=32 rep=2 steps=1000 wall=0.398367 us_site_step=0.014754
+BENCH fire-steps preset=tuned n=30 threads=32 rep=0 steps=1000 wall=0.104154 us_site_step=0.003858
+BENCH fire-steps preset=tuned n=30 threads=32 rep=1 steps=1000 wall=0.104474 us_site_step=0.003869
+BENCH fire-steps preset=tuned n=30 threads=32 rep=2 steps=1000 wall=0.110458 us_site_step=0.004091
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=30 rep=0 n_steps=1000
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -286,15 +286,15 @@ fire finished: step 1000 max force:3.13e-08 	power: 1.28e-07	 alpha 0.99	 dt 0.0
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.12788e-08	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.0993621 per call over 1 calls...total time = 0.0993621
-profiler "total communication time" took an average of 1.8441e-08 per call over 1000 calls...total time = 1.8441e-05
-min  time 0.099362
+profiler "minimization" took an average of 0.0996195 per call over 1 calls...total time = 0.0996195
+profiler "total communication time" took an average of 1.8082e-08 per call over 1000 calls...total time = 1.8082e-05
+min  time 0.099620
  comm time 0.000018
- percent comm: 0.000186
+ percent comm: 0.000182
 size of configuration 0.00471992
 size of force computer0.000216821
 size of fire updater 0.00151215
-TIME wall=1.99 rss_kb=375784
+TIME wall=2.02 rss_kb=375448
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=30 rep=1 n_steps=1000
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -310,15 +310,15 @@ fire finished: step 1000 max force:3.13e-08 	power: 1.28e-07	 alpha 0.99	 dt 0.0
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.12788e-08	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.0992681 per call over 1 calls...total time = 0.0992681
-profiler "total communication time" took an average of 1.8564e-08 per call over 1000 calls...total time = 1.8564e-05
-min  time 0.099268
+profiler "minimization" took an average of 0.100117 per call over 1 calls...total time = 0.100117
+profiler "total communication time" took an average of 1.898e-08 per call over 1000 calls...total time = 1.898e-05
+min  time 0.100117
  comm time 0.000019
- percent comm: 0.000187
+ percent comm: 0.000190
 size of configuration 0.00471992
 size of force computer0.000216821
 size of fire updater 0.00151215
-TIME wall=2.00 rss_kb=376444
+TIME wall=1.93 rss_kb=376016
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=30 rep=2 n_steps=1000
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -334,15 +334,15 @@ fire finished: step 1000 max force:3.13e-08 	power: 1.28e-07	 alpha 0.99	 dt 0.0
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.12788e-08	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.0995297 per call over 1 calls...total time = 0.0995297
-profiler "total communication time" took an average of 1.8316e-08 per call over 1000 calls...total time = 1.8316e-05
-min  time 0.099530
+profiler "minimization" took an average of 0.0996682 per call over 1 calls...total time = 0.0996682
+profiler "total communication time" took an average of 1.8078e-08 per call over 1000 calls...total time = 1.8078e-05
+min  time 0.099668
  comm time 0.000018
- percent comm: 0.000184
+ percent comm: 0.000181
 size of configuration 0.00471992
 size of force computer0.000216821
 size of fire updater 0.00151215
-TIME wall=2.03 rss_kb=375520
+TIME wall=1.93 rss_kb=375444
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=30 rep=3 n_steps=1000
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -358,15 +358,15 @@ fire finished: step 1000 max force:3.13e-08 	power: 1.28e-07	 alpha 0.99	 dt 0.0
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.12788e-08	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.0999786 per call over 1 calls...total time = 0.0999786
-profiler "total communication time" took an average of 1.7914e-08 per call over 1000 calls...total time = 1.7914e-05
-min  time 0.099979
+profiler "minimization" took an average of 0.0994374 per call over 1 calls...total time = 0.0994374
+profiler "total communication time" took an average of 1.8068e-08 per call over 1000 calls...total time = 1.8068e-05
+min  time 0.099437
  comm time 0.000018
- percent comm: 0.000179
+ percent comm: 0.000182
 size of configuration 0.00471992
 size of force computer0.000216821
 size of fire updater 0.00151215
-TIME wall=2.04 rss_kb=374748
+TIME wall=1.92 rss_kb=375928
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=30 rep=4 n_steps=1000
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -382,15 +382,15 @@ fire finished: step 1000 max force:3.13e-08 	power: 1.28e-07	 alpha 0.99	 dt 0.0
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.12788e-08	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.100051 per call over 1 calls...total time = 0.100051
-profiler "total communication time" took an average of 1.7923e-08 per call over 1000 calls...total time = 1.7923e-05
-min  time 0.100051
+profiler "minimization" took an average of 0.099474 per call over 1 calls...total time = 0.099474
+profiler "total communication time" took an average of 1.7908e-08 per call over 1000 calls...total time = 1.7908e-05
+min  time 0.099474
  comm time 0.000018
- percent comm: 0.000179
+ percent comm: 0.000180
 size of configuration 0.00471992
 size of force computer0.000216821
 size of fire updater 0.00151215
-TIME wall=2.05 rss_kb=376032
+TIME wall=1.93 rss_kb=375792
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=30 rep=5 n_steps=1000
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -406,15 +406,15 @@ fire finished: step 1000 max force:3.13e-08 	power: 1.28e-07	 alpha 0.99	 dt 0.0
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.12788e-08	 E=-0.223036	
 fire iterations 1000
-profiler "minimization" took an average of 0.0995547 per call over 1 calls...total time = 0.0995547
-profiler "total communication time" took an average of 1.8182e-08 per call over 1000 calls...total time = 1.8182e-05
-min  time 0.099555
+profiler "minimization" took an average of 0.0990317 per call over 1 calls...total time = 0.0990317
+profiler "total communication time" took an average of 1.7965e-08 per call over 1000 calls...total time = 1.7965e-05
+min  time 0.099032
  comm time 0.000018
- percent comm: 0.000183
+ percent comm: 0.000181
 size of configuration 0.00471992
 size of force computer0.000216821
 size of fire updater 0.00151215
-TIME wall=2.04 rss_kb=376020
+TIME wall=1.92 rss_kb=376172
 @@ run code=openqmin device=cpu preset=tuned n=30 rep=0 n_steps=1000
 setting a rectilinear lattice of size (30,30,30)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -427,15 +427,15 @@ fire finished: step 1000 max force:5.26e-05 	power: 0.237	 alpha 0.99	 dt 0.0451
 -6021.976357 2.406210 0.000000 0.000000 0.000000
 minimized to 5.26171e-05	 E=-0.222947	
 fire iterations 1000
-profiler "minimization" took an average of 0.418383 per call over 1 calls...total time = 0.418383
-profiler "total communication time" took an average of 3.6366e-08 per call over 1000 calls...total time = 3.6366e-05
-min  time 0.418383
- comm time 0.000036
- percent comm: 0.000087
+profiler "minimization" took an average of 0.425206 per call over 1 calls...total time = 0.425206
+profiler "total communication time" took an average of 4.1842e-08 per call over 1000 calls...total time = 4.1842e-05
+min  time 0.425206
+ comm time 0.000042
+ percent comm: 0.000098
 size of configuration 0.00471992
 size of force computer0.000216821
 size of fire updater 0.00151215
-TIME wall=2.12 rss_kb=192268
+TIME wall=2.01 rss_kb=191700
 @@ run code=openqmin device=cpu preset=tuned n=30 rep=1 n_steps=1000
 setting a rectilinear lattice of size (30,30,30)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -448,15 +448,15 @@ fire finished: step 1000 max force:5.26e-05 	power: 0.237	 alpha 0.99	 dt 0.0451
 -6021.976357 2.406210 0.000000 0.000000 0.000000
 minimized to 5.26171e-05	 E=-0.222947	
 fire iterations 1000
-profiler "minimization" took an average of 0.424202 per call over 1 calls...total time = 0.424202
-profiler "total communication time" took an average of 3.7169e-08 per call over 1000 calls...total time = 3.7169e-05
-min  time 0.424202
+profiler "minimization" took an average of 0.417784 per call over 1 calls...total time = 0.417784
+profiler "total communication time" took an average of 3.6919e-08 per call over 1000 calls...total time = 3.6919e-05
+min  time 0.417784
  comm time 0.000037
  percent comm: 0.000088
 size of configuration 0.00471992
 size of force computer0.000216821
 size of fire updater 0.00151215
-TIME wall=2.14 rss_kb=192200
+TIME wall=2.01 rss_kb=191780
 @@ run code=openqmin device=cpu preset=tuned n=30 rep=2 n_steps=1000
 setting a rectilinear lattice of size (30,30,30)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -469,23 +469,23 @@ fire finished: step 1000 max force:5.26e-05 	power: 0.237	 alpha 0.99	 dt 0.0451
 -6021.976357 2.406210 0.000000 0.000000 0.000000
 minimized to 5.26171e-05	 E=-0.222947	
 fire iterations 1000
-profiler "minimization" took an average of 0.428415 per call over 1 calls...total time = 0.428415
-profiler "total communication time" took an average of 3.3477e-08 per call over 1000 calls...total time = 3.3477e-05
-min  time 0.428415
- comm time 0.000033
- percent comm: 0.000078
+profiler "minimization" took an average of 0.420213 per call over 1 calls...total time = 0.420213
+profiler "total communication time" took an average of 3.7739e-08 per call over 1000 calls...total time = 3.7739e-05
+min  time 0.420213
+ comm time 0.000038
+ percent comm: 0.000090
 size of configuration 0.00471992
 size of force computer0.000216821
 size of fire updater 0.00151215
-TIME wall=2.14 rss_kb=192368
+TIME wall=2.00 rss_kb=191724
 @@ run code=volterra device=cpu kind=euler n=50 steps=500
-BENCH euler-steps n=50 threads=32 rep=0 steps=500 wall=0.192834 us_site_step=0.003085
-BENCH euler-steps n=50 threads=32 rep=1 steps=500 wall=0.169817 us_site_step=0.002717
-BENCH euler-steps n=50 threads=32 rep=2 steps=500 wall=0.169932 us_site_step=0.002719
+BENCH euler-steps n=50 threads=32 rep=0 steps=500 wall=0.125486 us_site_step=0.002008
+BENCH euler-steps n=50 threads=32 rep=1 steps=500 wall=0.124938 us_site_step=0.001999
+BENCH euler-steps n=50 threads=32 rep=2 steps=500 wall=0.136524 us_site_step=0.002184
 @@ run code=volterra device=cpu kind=fire n=50 steps=500
-BENCH fire-steps preset=tuned n=50 threads=32 rep=0 steps=500 wall=0.462231 us_site_step=0.007396
-BENCH fire-steps preset=tuned n=50 threads=32 rep=1 steps=500 wall=0.465380 us_site_step=0.007446
-BENCH fire-steps preset=tuned n=50 threads=32 rep=2 steps=500 wall=0.480493 us_site_step=0.007688
+BENCH fire-steps preset=tuned n=50 threads=32 rep=0 steps=500 wall=0.283379 us_site_step=0.004534
+BENCH fire-steps preset=tuned n=50 threads=32 rep=1 steps=500 wall=0.296962 us_site_step=0.004751
+BENCH fire-steps preset=tuned n=50 threads=32 rep=2 steps=500 wall=0.281189 us_site_step=0.004499
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=50 rep=0 n_steps=500
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -500,15 +500,15 @@ fire finished: step 500 max force:3.85e-06 	power: 0.0117	 alpha 0.99	 dt 0.0451
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.84767e-06	 E=-0.223035	
 fire iterations 500
-profiler "minimization" took an average of 0.14588 per call over 1 calls...total time = 0.14588
-profiler "total communication time" took an average of 1.8858e-08 per call over 500 calls...total time = 9.429e-06
-min  time 0.145880
- comm time 0.000009
- percent comm: 0.000065
+profiler "minimization" took an average of 0.143918 per call over 1 calls...total time = 0.143918
+profiler "total communication time" took an average of 1.9724e-08 per call over 500 calls...total time = 9.862e-06
+min  time 0.143918
+ comm time 0.000010
+ percent comm: 0.000069
 size of configuration 0.0208738
 size of force computer0.00100082
 size of fire updater 0.00700015
-TIME wall=2.05 rss_kb=398796
+TIME wall=2.10 rss_kb=398036
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=50 rep=1 n_steps=500
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -523,15 +523,15 @@ fire finished: step 500 max force:3.85e-06 	power: 0.0117	 alpha 0.99	 dt 0.0451
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.84767e-06	 E=-0.223035	
 fire iterations 500
-profiler "minimization" took an average of 0.144777 per call over 1 calls...total time = 0.144777
-profiler "total communication time" took an average of 1.901e-08 per call over 500 calls...total time = 9.505e-06
-min  time 0.144777
- comm time 0.000010
- percent comm: 0.000066
+profiler "minimization" took an average of 0.143875 per call over 1 calls...total time = 0.143875
+profiler "total communication time" took an average of 1.8334e-08 per call over 500 calls...total time = 9.167e-06
+min  time 0.143875
+ comm time 0.000009
+ percent comm: 0.000064
 size of configuration 0.0208738
 size of force computer0.00100082
 size of fire updater 0.00700015
-TIME wall=1.98 rss_kb=398924
+TIME wall=1.98 rss_kb=398832
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=50 rep=2 n_steps=500
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -546,15 +546,15 @@ fire finished: step 500 max force:3.85e-06 	power: 0.0117	 alpha 0.99	 dt 0.0451
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.84767e-06	 E=-0.223035	
 fire iterations 500
-profiler "minimization" took an average of 0.143491 per call over 1 calls...total time = 0.143491
-profiler "total communication time" took an average of 1.825e-08 per call over 500 calls...total time = 9.125e-06
-min  time 0.143491
+profiler "minimization" took an average of 0.139954 per call over 1 calls...total time = 0.139954
+profiler "total communication time" took an average of 1.8686e-08 per call over 500 calls...total time = 9.343e-06
+min  time 0.139954
  comm time 0.000009
- percent comm: 0.000064
+ percent comm: 0.000067
 size of configuration 0.0208738
 size of force computer0.00100082
 size of fire updater 0.00700015
-TIME wall=2.01 rss_kb=398540
+TIME wall=1.98 rss_kb=398312
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=50 rep=3 n_steps=500
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -569,15 +569,15 @@ fire finished: step 500 max force:3.85e-06 	power: 0.0117	 alpha 0.99	 dt 0.0451
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.84767e-06	 E=-0.223035	
 fire iterations 500
-profiler "minimization" took an average of 0.145736 per call over 1 calls...total time = 0.145736
-profiler "total communication time" took an average of 1.9442e-08 per call over 500 calls...total time = 9.721e-06
-min  time 0.145736
- comm time 0.000010
- percent comm: 0.000067
+profiler "minimization" took an average of 0.143325 per call over 1 calls...total time = 0.143325
+profiler "total communication time" took an average of 1.8406e-08 per call over 500 calls...total time = 9.203e-06
+min  time 0.143325
+ comm time 0.000009
+ percent comm: 0.000064
 size of configuration 0.0208738
 size of force computer0.00100082
 size of fire updater 0.00700015
-TIME wall=2.03 rss_kb=398348
+TIME wall=2.00 rss_kb=398588
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=50 rep=4 n_steps=500
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -592,15 +592,15 @@ fire finished: step 500 max force:3.85e-06 	power: 0.0117	 alpha 0.99	 dt 0.0451
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.84767e-06	 E=-0.223035	
 fire iterations 500
-profiler "minimization" took an average of 0.143668 per call over 1 calls...total time = 0.143668
-profiler "total communication time" took an average of 1.9132e-08 per call over 500 calls...total time = 9.566e-06
-min  time 0.143668
+profiler "minimization" took an average of 0.145382 per call over 1 calls...total time = 0.145382
+profiler "total communication time" took an average of 1.9036e-08 per call over 500 calls...total time = 9.518e-06
+min  time 0.145382
  comm time 0.000010
- percent comm: 0.000067
+ percent comm: 0.000065
 size of configuration 0.0208738
 size of force computer0.00100082
 size of fire updater 0.00700015
-TIME wall=1.99 rss_kb=398632
+TIME wall=2.00 rss_kb=397816
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=50 rep=5 n_steps=500
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -615,15 +615,15 @@ fire finished: step 500 max force:3.85e-06 	power: 0.0117	 alpha 0.99	 dt 0.0451
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.84767e-06	 E=-0.223035	
 fire iterations 500
-profiler "minimization" took an average of 0.147175 per call over 1 calls...total time = 0.147175
-profiler "total communication time" took an average of 1.9102e-08 per call over 500 calls...total time = 9.551e-06
-min  time 0.147175
+profiler "minimization" took an average of 0.14409 per call over 1 calls...total time = 0.14409
+profiler "total communication time" took an average of 1.9564e-08 per call over 500 calls...total time = 9.782e-06
+min  time 0.144090
  comm time 0.000010
- percent comm: 0.000065
+ percent comm: 0.000068
 size of configuration 0.0208738
 size of force computer0.00100082
 size of fire updater 0.00700015
-TIME wall=2.05 rss_kb=399024
+TIME wall=1.98 rss_kb=397680
 @@ run code=openqmin device=cpu preset=tuned n=50 rep=0 n_steps=500
 setting a rectilinear lattice of size (50,50,50)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -635,15 +635,15 @@ fire finished: step 500 max force:0.000258 	power: 202	 alpha 0.99	 dt 0.0475 	s
 -27402.768654 2366.224259 0.000000 0.000000 0.000000
 minimized to 0.000258125	 E=-0.200292	
 fire iterations 500
-profiler "minimization" took an average of 1.03146 per call over 1 calls...total time = 1.03146
-profiler "total communication time" took an average of 6.7502e-08 per call over 500 calls...total time = 3.3751e-05
-min  time 1.031457
- comm time 0.000034
- percent comm: 0.000033
+profiler "minimization" took an average of 1.01024 per call over 1 calls...total time = 1.01024
+profiler "total communication time" took an average of 4.3734e-08 per call over 500 calls...total time = 2.1867e-05
+min  time 1.010237
+ comm time 0.000022
+ percent comm: 0.000022
 size of configuration 0.0208738
 size of force computer0.00100082
 size of fire updater 0.00700015
-TIME wall=2.65 rss_kb=217712
+TIME wall=2.62 rss_kb=218248
 @@ run code=openqmin device=cpu preset=tuned n=50 rep=1 n_steps=500
 setting a rectilinear lattice of size (50,50,50)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -655,15 +655,15 @@ fire finished: step 500 max force:0.000258 	power: 202	 alpha 0.99	 dt 0.0475 	s
 -27402.768654 2366.224259 0.000000 0.000000 0.000000
 minimized to 0.000258125	 E=-0.200292	
 fire iterations 500
-profiler "minimization" took an average of 1.10442 per call over 1 calls...total time = 1.10442
-profiler "total communication time" took an average of 6.1166e-08 per call over 500 calls...total time = 3.0583e-05
-min  time 1.104418
- comm time 0.000031
- percent comm: 0.000028
+profiler "minimization" took an average of 1.00652 per call over 1 calls...total time = 1.00652
+profiler "total communication time" took an average of 3.4238e-08 per call over 500 calls...total time = 1.7119e-05
+min  time 1.006521
+ comm time 0.000017
+ percent comm: 0.000017
 size of configuration 0.0208738
 size of force computer0.00100082
 size of fire updater 0.00700015
-TIME wall=2.72 rss_kb=217680
+TIME wall=2.61 rss_kb=217972
 @@ run code=openqmin device=cpu preset=tuned n=50 rep=2 n_steps=500
 setting a rectilinear lattice of size (50,50,50)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -675,23 +675,23 @@ fire finished: step 500 max force:0.000258 	power: 202	 alpha 0.99	 dt 0.0475 	s
 -27402.768654 2366.224259 0.000000 0.000000 0.000000
 minimized to 0.000258125	 E=-0.200292	
 fire iterations 500
-profiler "minimization" took an average of 1.04983 per call over 1 calls...total time = 1.04983
-profiler "total communication time" took an average of 5.0676e-08 per call over 500 calls...total time = 2.5338e-05
-min  time 1.049833
- comm time 0.000025
- percent comm: 0.000024
+profiler "minimization" took an average of 1.01761 per call over 1 calls...total time = 1.01761
+profiler "total communication time" took an average of 3.8724e-08 per call over 500 calls...total time = 1.9362e-05
+min  time 1.017611
+ comm time 0.000019
+ percent comm: 0.000019
 size of configuration 0.0208738
 size of force computer0.00100082
 size of fire updater 0.00700015
-TIME wall=2.66 rss_kb=218212
+TIME wall=2.64 rss_kb=218428
 @@ run code=volterra device=cpu kind=euler n=75 steps=200
-BENCH euler-steps n=75 threads=32 rep=0 steps=200 wall=0.174088 us_site_step=0.002063
-BENCH euler-steps n=75 threads=32 rep=1 steps=200 wall=0.173445 us_site_step=0.002056
-BENCH euler-steps n=75 threads=32 rep=2 steps=200 wall=0.172681 us_site_step=0.002047
+BENCH euler-steps n=75 threads=32 rep=0 steps=200 wall=0.146967 us_site_step=0.001742
+BENCH euler-steps n=75 threads=32 rep=1 steps=200 wall=0.132311 us_site_step=0.001568
+BENCH euler-steps n=75 threads=32 rep=2 steps=200 wall=0.145163 us_site_step=0.001720
 @@ run code=volterra device=cpu kind=fire n=75 steps=200
-BENCH fire-steps preset=tuned n=75 threads=32 rep=0 steps=200 wall=0.582933 us_site_step=0.006909
-BENCH fire-steps preset=tuned n=75 threads=32 rep=1 steps=200 wall=0.580234 us_site_step=0.006877
-BENCH fire-steps preset=tuned n=75 threads=32 rep=2 steps=200 wall=0.572285 us_site_step=0.006783
+BENCH fire-steps preset=tuned n=75 threads=32 rep=0 steps=200 wall=0.391027 us_site_step=0.004634
+BENCH fire-steps preset=tuned n=75 threads=32 rep=1 steps=200 wall=0.385522 us_site_step=0.004569
+BENCH fire-steps preset=tuned n=75 threads=32 rep=2 steps=200 wall=0.390200 us_site_step=0.004625
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=75 rep=0 n_steps=200
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -706,15 +706,15 @@ fire finished: step 200 max force:6.17e-05 	power: 1.54e+03	 alpha 0.196	 dt 0.0
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 6.1697e-05	 E=-0.199348	
 fire iterations 200
-profiler "minimization" took an average of 0.242838 per call over 1 calls...total time = 0.242838
-profiler "total communication time" took an average of 2.145e-08 per call over 200 calls...total time = 4.29e-06
-min  time 0.242838
+profiler "minimization" took an average of 0.223219 per call over 1 calls...total time = 0.223219
+profiler "total communication time" took an average of 2.064e-08 per call over 200 calls...total time = 4.128e-06
+min  time 0.223219
  comm time 0.000004
  percent comm: 0.000018
 size of configuration 0.0688627
 size of force computer0.00337582
 size of fire updater 0.0236252
-TIME wall=2.27 rss_kb=493000
+TIME wall=2.29 rss_kb=493776
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=75 rep=1 n_steps=200
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -729,15 +729,15 @@ fire finished: step 200 max force:6.17e-05 	power: 1.54e+03	 alpha 0.196	 dt 0.0
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 6.1697e-05	 E=-0.199348	
 fire iterations 200
-profiler "minimization" took an average of 0.224751 per call over 1 calls...total time = 0.224751
-profiler "total communication time" took an average of 2.1465e-08 per call over 200 calls...total time = 4.293e-06
-min  time 0.224751
+profiler "minimization" took an average of 0.221583 per call over 1 calls...total time = 0.221583
+profiler "total communication time" took an average of 2.1095e-08 per call over 200 calls...total time = 4.219e-06
+min  time 0.221583
  comm time 0.000004
  percent comm: 0.000019
 size of configuration 0.0688627
 size of force computer0.00337582
 size of fire updater 0.0236252
-TIME wall=2.16 rss_kb=493680
+TIME wall=2.15 rss_kb=493484
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=75 rep=2 n_steps=200
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -752,15 +752,15 @@ fire finished: step 200 max force:6.17e-05 	power: 1.54e+03	 alpha 0.196	 dt 0.0
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 6.1697e-05	 E=-0.199348	
 fire iterations 200
-profiler "minimization" took an average of 0.234037 per call over 1 calls...total time = 0.234037
-profiler "total communication time" took an average of 2.2385e-08 per call over 200 calls...total time = 4.477e-06
-min  time 0.234037
+profiler "minimization" took an average of 0.219847 per call over 1 calls...total time = 0.219847
+profiler "total communication time" took an average of 1.9325e-08 per call over 200 calls...total time = 3.865e-06
+min  time 0.219847
  comm time 0.000004
- percent comm: 0.000019
+ percent comm: 0.000018
 size of configuration 0.0688627
 size of force computer0.00337582
 size of fire updater 0.0236252
-TIME wall=2.17 rss_kb=493168
+TIME wall=2.16 rss_kb=493220
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=75 rep=3 n_steps=200
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -775,15 +775,15 @@ fire finished: step 200 max force:6.17e-05 	power: 1.54e+03	 alpha 0.196	 dt 0.0
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 6.1697e-05	 E=-0.199348	
 fire iterations 200
-profiler "minimization" took an average of 0.231778 per call over 1 calls...total time = 0.231778
-profiler "total communication time" took an average of 2.014e-08 per call over 200 calls...total time = 4.028e-06
-min  time 0.231778
+profiler "minimization" took an average of 0.219747 per call over 1 calls...total time = 0.219747
+profiler "total communication time" took an average of 2.066e-08 per call over 200 calls...total time = 4.132e-06
+min  time 0.219747
  comm time 0.000004
- percent comm: 0.000017
+ percent comm: 0.000019
 size of configuration 0.0688627
 size of force computer0.00337582
 size of fire updater 0.0236252
-TIME wall=2.17 rss_kb=493604
+TIME wall=2.16 rss_kb=493676
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=75 rep=4 n_steps=200
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -798,15 +798,15 @@ fire finished: step 200 max force:6.17e-05 	power: 1.54e+03	 alpha 0.196	 dt 0.0
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 6.1697e-05	 E=-0.199348	
 fire iterations 200
-profiler "minimization" took an average of 0.235206 per call over 1 calls...total time = 0.235206
-profiler "total communication time" took an average of 2.185e-08 per call over 200 calls...total time = 4.37e-06
-min  time 0.235206
+profiler "minimization" took an average of 0.220226 per call over 1 calls...total time = 0.220226
+profiler "total communication time" took an average of 2.1255e-08 per call over 200 calls...total time = 4.251e-06
+min  time 0.220226
  comm time 0.000004
  percent comm: 0.000019
 size of configuration 0.0688627
 size of force computer0.00337582
 size of fire updater 0.0236252
-TIME wall=2.19 rss_kb=493300
+TIME wall=2.16 rss_kb=492784
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=75 rep=5 n_steps=200
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -821,15 +821,15 @@ fire finished: step 200 max force:6.17e-05 	power: 1.54e+03	 alpha 0.196	 dt 0.0
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 6.1697e-05	 E=-0.199348	
 fire iterations 200
-profiler "minimization" took an average of 0.230053 per call over 1 calls...total time = 0.230053
-profiler "total communication time" took an average of 2.1195e-08 per call over 200 calls...total time = 4.239e-06
-min  time 0.230053
+profiler "minimization" took an average of 0.221432 per call over 1 calls...total time = 0.221432
+profiler "total communication time" took an average of 1.8965e-08 per call over 200 calls...total time = 3.793e-06
+min  time 0.221432
  comm time 0.000004
- percent comm: 0.000018
+ percent comm: 0.000017
 size of configuration 0.0688627
 size of force computer0.00337582
 size of fire updater 0.0236252
-TIME wall=2.19 rss_kb=492624
+TIME wall=2.16 rss_kb=492928
 @@ run code=openqmin device=cpu preset=tuned n=75 rep=0 n_steps=200
 setting a rectilinear lattice of size (75,75,75)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -841,15 +841,15 @@ fire finished: step 200 max force:0.00112 	power: -1.18e+04	 alpha 0.99	 dt 0.04
 -76075.270906 15223.380395 0.000000 0.000000 0.000000
 minimized to 0.00112401	 E=-0.144242	
 fire iterations 200
-profiler "minimization" took an average of 2.04457 per call over 1 calls...total time = 2.04457
-profiler "total communication time" took an average of 1.70065e-07 per call over 200 calls...total time = 3.4013e-05
-min  time 2.044565
- comm time 0.000034
- percent comm: 0.000017
+profiler "minimization" took an average of 2.00894 per call over 1 calls...total time = 2.00894
+profiler "total communication time" took an average of 2.09375e-07 per call over 200 calls...total time = 4.1875e-05
+min  time 2.008939
+ comm time 0.000042
+ percent comm: 0.000021
 size of configuration 0.0688627
 size of force computer0.00337582
 size of fire updater 0.0236252
-TIME wall=3.85 rss_kb=313408
+TIME wall=3.73 rss_kb=313148
 @@ run code=openqmin device=cpu preset=tuned n=75 rep=1 n_steps=200
 setting a rectilinear lattice of size (75,75,75)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -861,15 +861,15 @@ fire finished: step 200 max force:0.00112 	power: -1.18e+04	 alpha 0.99	 dt 0.04
 -76075.270906 15223.380395 0.000000 0.000000 0.000000
 minimized to 0.00112401	 E=-0.144242	
 fire iterations 200
-profiler "minimization" took an average of 1.93887 per call over 1 calls...total time = 1.93887
-profiler "total communication time" took an average of 1.5808e-07 per call over 200 calls...total time = 3.1616e-05
-min  time 1.938870
- comm time 0.000032
- percent comm: 0.000016
+profiler "minimization" took an average of 2.07323 per call over 1 calls...total time = 2.07323
+profiler "total communication time" took an average of 1.9185e-07 per call over 200 calls...total time = 3.837e-05
+min  time 2.073229
+ comm time 0.000038
+ percent comm: 0.000019
 size of configuration 0.0688627
 size of force computer0.00337582
 size of fire updater 0.0236252
-TIME wall=3.74 rss_kb=313984
+TIME wall=3.79 rss_kb=313600
 @@ run code=openqmin device=cpu preset=tuned n=75 rep=2 n_steps=200
 setting a rectilinear lattice of size (75,75,75)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -881,23 +881,23 @@ fire finished: step 200 max force:0.00112 	power: -1.18e+04	 alpha 0.99	 dt 0.04
 -76075.270906 15223.380395 0.000000 0.000000 0.000000
 minimized to 0.00112401	 E=-0.144242	
 fire iterations 200
-profiler "minimization" took an average of 2.07433 per call over 1 calls...total time = 2.07433
-profiler "total communication time" took an average of 1.9968e-07 per call over 200 calls...total time = 3.9936e-05
-min  time 2.074326
- comm time 0.000040
- percent comm: 0.000019
+profiler "minimization" took an average of 2.07425 per call over 1 calls...total time = 2.07425
+profiler "total communication time" took an average of 1.6328e-07 per call over 200 calls...total time = 3.2656e-05
+min  time 2.074248
+ comm time 0.000033
+ percent comm: 0.000016
 size of configuration 0.0688627
 size of force computer0.00337582
 size of fire updater 0.0236252
-TIME wall=3.89 rss_kb=313852
+TIME wall=3.78 rss_kb=313972
 @@ run code=volterra device=cpu kind=euler n=100 steps=100
-BENCH euler-steps n=100 threads=32 rep=0 steps=100 wall=0.683366 us_site_step=0.006834
-BENCH euler-steps n=100 threads=32 rep=1 steps=100 wall=0.676780 us_site_step=0.006768
-BENCH euler-steps n=100 threads=32 rep=2 steps=100 wall=0.695216 us_site_step=0.006952
+BENCH euler-steps n=100 threads=32 rep=0 steps=100 wall=0.236698 us_site_step=0.002367
+BENCH euler-steps n=100 threads=32 rep=1 steps=100 wall=0.232709 us_site_step=0.002327
+BENCH euler-steps n=100 threads=32 rep=2 steps=100 wall=0.216628 us_site_step=0.002166
 @@ run code=volterra device=cpu kind=fire n=100 steps=100
-BENCH fire-steps preset=tuned n=100 threads=32 rep=0 steps=100 wall=0.949775 us_site_step=0.009498
-BENCH fire-steps preset=tuned n=100 threads=32 rep=1 steps=100 wall=0.949155 us_site_step=0.009492
-BENCH fire-steps preset=tuned n=100 threads=32 rep=2 steps=100 wall=0.948525 us_site_step=0.009485
+BENCH fire-steps preset=tuned n=100 threads=32 rep=0 steps=100 wall=0.721217 us_site_step=0.007212
+BENCH fire-steps preset=tuned n=100 threads=32 rep=1 steps=100 wall=0.713755 us_site_step=0.007138
+BENCH fire-steps preset=tuned n=100 threads=32 rep=2 steps=100 wall=0.725133 us_site_step=0.007251
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=100 rep=0 n_steps=100
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -912,15 +912,15 @@ fire finished: step 100 max force:0.000209 	power: 2.1e+04	 alpha 0.536	 dt 0.05
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 0.000208576	 E=-0.156319	
 fire iterations 100
-profiler "minimization" took an average of 0.338644 per call over 1 calls...total time = 0.338644
-profiler "total communication time" took an average of 2.425e-08 per call over 100 calls...total time = 2.425e-06
-min  time 0.338644
- comm time 0.000002
- percent comm: 0.000007
+profiler "minimization" took an average of 0.33049 per call over 1 calls...total time = 0.33049
+profiler "total communication time" took an average of 2.502e-08 per call over 100 calls...total time = 2.502e-06
+min  time 0.330490
+ comm time 0.000003
+ percent comm: 0.000008
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=2.50 rss_kb=633532
+TIME wall=2.56 rss_kb=633120
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=100 rep=1 n_steps=100
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -935,15 +935,15 @@ fire finished: step 100 max force:0.000209 	power: 2.1e+04	 alpha 0.536	 dt 0.05
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 0.000208576	 E=-0.156319	
 fire iterations 100
-profiler "minimization" took an average of 0.335479 per call over 1 calls...total time = 0.335479
-profiler "total communication time" took an average of 2.243e-08 per call over 100 calls...total time = 2.243e-06
-min  time 0.335479
+profiler "minimization" took an average of 0.330318 per call over 1 calls...total time = 0.330318
+profiler "total communication time" took an average of 2.122e-08 per call over 100 calls...total time = 2.122e-06
+min  time 0.330318
  comm time 0.000002
- percent comm: 0.000007
+ percent comm: 0.000006
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=2.52 rss_kb=633120
+TIME wall=2.43 rss_kb=633124
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=100 rep=2 n_steps=100
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -958,15 +958,15 @@ fire finished: step 100 max force:0.000209 	power: 2.1e+04	 alpha 0.536	 dt 0.05
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 0.000208576	 E=-0.156319	
 fire iterations 100
-profiler "minimization" took an average of 0.338824 per call over 1 calls...total time = 0.338824
-profiler "total communication time" took an average of 2.253e-08 per call over 100 calls...total time = 2.253e-06
-min  time 0.338824
+profiler "minimization" took an average of 0.327215 per call over 1 calls...total time = 0.327215
+profiler "total communication time" took an average of 2.326e-08 per call over 100 calls...total time = 2.326e-06
+min  time 0.327215
  comm time 0.000002
  percent comm: 0.000007
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=2.55 rss_kb=632968
+TIME wall=2.44 rss_kb=632152
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=100 rep=3 n_steps=100
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -981,15 +981,15 @@ fire finished: step 100 max force:0.000209 	power: 2.1e+04	 alpha 0.536	 dt 0.05
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 0.000208576	 E=-0.156319	
 fire iterations 100
-profiler "minimization" took an average of 0.337824 per call over 1 calls...total time = 0.337824
-profiler "total communication time" took an average of 2.404e-08 per call over 100 calls...total time = 2.404e-06
-min  time 0.337824
+profiler "minimization" took an average of 0.327359 per call over 1 calls...total time = 0.327359
+profiler "total communication time" took an average of 2.364e-08 per call over 100 calls...total time = 2.364e-06
+min  time 0.327359
  comm time 0.000002
  percent comm: 0.000007
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=2.56 rss_kb=632840
+TIME wall=2.43 rss_kb=631508
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=100 rep=4 n_steps=100
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1004,15 +1004,15 @@ fire finished: step 100 max force:0.000209 	power: 2.1e+04	 alpha 0.536	 dt 0.05
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 0.000208576	 E=-0.156319	
 fire iterations 100
-profiler "minimization" took an average of 0.345365 per call over 1 calls...total time = 0.345365
-profiler "total communication time" took an average of 2.385e-08 per call over 100 calls...total time = 2.385e-06
-min  time 0.345365
+profiler "minimization" took an average of 0.330873 per call over 1 calls...total time = 0.330873
+profiler "total communication time" took an average of 2.344e-08 per call over 100 calls...total time = 2.344e-06
+min  time 0.330873
  comm time 0.000002
  percent comm: 0.000007
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=2.54 rss_kb=633736
+TIME wall=2.44 rss_kb=631756
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=100 rep=5 n_steps=100
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1027,15 +1027,15 @@ fire finished: step 100 max force:0.000209 	power: 2.1e+04	 alpha 0.536	 dt 0.05
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 0.000208576	 E=-0.156319	
 fire iterations 100
-profiler "minimization" took an average of 0.338649 per call over 1 calls...total time = 0.338649
-profiler "total communication time" took an average of 2.214e-08 per call over 100 calls...total time = 2.214e-06
-min  time 0.338649
+profiler "minimization" took an average of 0.330616 per call over 1 calls...total time = 0.330616
+profiler "total communication time" took an average of 2.483e-08 per call over 100 calls...total time = 2.483e-06
+min  time 0.330616
  comm time 0.000002
- percent comm: 0.000007
+ percent comm: 0.000008
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=2.53 rss_kb=633500
+TIME wall=2.45 rss_kb=632464
 @@ run code=openqmin device=cpu preset=tuned n=100 rep=0 n_steps=100
 setting a rectilinear lattice of size (100,100,100)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -1047,15 +1047,15 @@ fire finished: step 100 max force:0.000411 	power: -5.97e+03	 alpha 0.99	 dt 0.0
 -8035.782054 2366.772705 0.000000 0.000000 0.000000
 minimized to 0.000410676	 E=-0.005669	
 fire iterations 100
-profiler "minimization" took an average of 2.6972 per call over 1 calls...total time = 2.6972
-profiler "total communication time" took an average of 2.7322e-07 per call over 100 calls...total time = 2.7322e-05
-min  time 2.697205
- comm time 0.000027
- percent comm: 0.000010
+profiler "minimization" took an average of 2.73726 per call over 1 calls...total time = 2.73726
+profiler "total communication time" took an average of 2.896e-07 per call over 100 calls...total time = 2.896e-05
+min  time 2.737260
+ comm time 0.000029
+ percent comm: 0.000011
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=4.70 rss_kb=458924
+TIME wall=4.65 rss_kb=458380
 @@ run code=openqmin device=cpu preset=tuned n=100 rep=1 n_steps=100
 setting a rectilinear lattice of size (100,100,100)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -1067,15 +1067,15 @@ fire finished: step 100 max force:0.000411 	power: -5.97e+03	 alpha 0.99	 dt 0.0
 -8035.782054 2366.772705 0.000000 0.000000 0.000000
 minimized to 0.000410676	 E=-0.005669	
 fire iterations 100
-profiler "minimization" took an average of 2.72766 per call over 1 calls...total time = 2.72766
-profiler "total communication time" took an average of 2.531e-07 per call over 100 calls...total time = 2.531e-05
-min  time 2.727656
- comm time 0.000025
- percent comm: 0.000009
+profiler "minimization" took an average of 2.71251 per call over 1 calls...total time = 2.71251
+profiler "total communication time" took an average of 2.7849e-07 per call over 100 calls...total time = 2.7849e-05
+min  time 2.712512
+ comm time 0.000028
+ percent comm: 0.000010
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=4.75 rss_kb=458684
+TIME wall=4.62 rss_kb=458300
 @@ run code=openqmin device=cpu preset=tuned n=100 rep=2 n_steps=100
 setting a rectilinear lattice of size (100,100,100)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -1087,23 +1087,23 @@ fire finished: step 100 max force:0.000411 	power: -5.97e+03	 alpha 0.99	 dt 0.0
 -8035.782054 2366.772705 0.000000 0.000000 0.000000
 minimized to 0.000410676	 E=-0.005669	
 fire iterations 100
-profiler "minimization" took an average of 2.71166 per call over 1 calls...total time = 2.71166
-profiler "total communication time" took an average of 2.5666e-07 per call over 100 calls...total time = 2.5666e-05
-min  time 2.711656
- comm time 0.000026
- percent comm: 0.000009
+profiler "minimization" took an average of 2.73214 per call over 1 calls...total time = 2.73214
+profiler "total communication time" took an average of 2.678e-07 per call over 100 calls...total time = 2.678e-05
+min  time 2.732137
+ comm time 0.000027
+ percent comm: 0.000010
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=4.71 rss_kb=458788
+TIME wall=4.64 rss_kb=457820
 @@ run code=volterra device=cpu kind=euler n=150 steps=40
-BENCH euler-steps n=150 threads=32 rep=0 steps=40 wall=0.937833 us_site_step=0.006947
-BENCH euler-steps n=150 threads=32 rep=1 steps=40 wall=0.936303 us_site_step=0.006936
-BENCH euler-steps n=150 threads=32 rep=2 steps=40 wall=0.966543 us_site_step=0.007160
+BENCH euler-steps n=150 threads=32 rep=0 steps=40 wall=0.393569 us_site_step=0.002915
+BENCH euler-steps n=150 threads=32 rep=1 steps=40 wall=0.392008 us_site_step=0.002904
+BENCH euler-steps n=150 threads=32 rep=2 steps=40 wall=0.394209 us_site_step=0.002920
 @@ run code=volterra device=cpu kind=fire n=150 steps=40
-BENCH fire-steps preset=tuned n=150 threads=32 rep=0 steps=40 wall=1.689485 us_site_step=0.012515
-BENCH fire-steps preset=tuned n=150 threads=32 rep=1 steps=40 wall=1.690436 us_site_step=0.012522
-BENCH fire-steps preset=tuned n=150 threads=32 rep=2 steps=40 wall=1.698484 us_site_step=0.012581
+BENCH fire-steps preset=tuned n=150 threads=32 rep=0 steps=40 wall=1.058922 us_site_step=0.007844
+BENCH fire-steps preset=tuned n=150 threads=32 rep=1 steps=40 wall=1.054212 us_site_step=0.007809
+BENCH fire-steps preset=tuned n=150 threads=32 rep=2 steps=40 wall=1.052401 us_site_step=0.007796
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=150 rep=0 n_steps=40
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1118,15 +1118,15 @@ fire finished: step 40 max force:3e-05 	power: 1.89e+03	 alpha 0.97	 dt 0.05 	sc
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.00485e-05	 E=-0.000608	
 fire iterations 40
-profiler "minimization" took an average of 0.497396 per call over 1 calls...total time = 0.497396
-profiler "total communication time" took an average of 2.705e-08 per call over 40 calls...total time = 1.082e-06
-min  time 0.497396
+profiler "minimization" took an average of 0.489789 per call over 1 calls...total time = 0.489789
+profiler "total communication time" took an average of 2.905e-08 per call over 40 calls...total time = 1.162e-06
+min  time 0.489789
  comm time 0.000001
  percent comm: 0.000002
 size of configuration 0.538539
 size of force computer0.0270008
 size of fire updater 0.189
-TIME wall=3.37 rss_kb=1279664
+TIME wall=3.40 rss_kb=1279764
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=150 rep=1 n_steps=40
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1141,15 +1141,15 @@ fire finished: step 40 max force:3e-05 	power: 1.89e+03	 alpha 0.97	 dt 0.05 	sc
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.00485e-05	 E=-0.000608	
 fire iterations 40
-profiler "minimization" took an average of 0.496859 per call over 1 calls...total time = 0.496859
-profiler "total communication time" took an average of 2.8275e-08 per call over 40 calls...total time = 1.131e-06
-min  time 0.496859
+profiler "minimization" took an average of 0.487583 per call over 1 calls...total time = 0.487583
+profiler "total communication time" took an average of 2.855e-08 per call over 40 calls...total time = 1.142e-06
+min  time 0.487583
  comm time 0.000001
  percent comm: 0.000002
 size of configuration 0.538539
 size of force computer0.0270008
 size of fire updater 0.189
-TIME wall=3.37 rss_kb=1280240
+TIME wall=3.27 rss_kb=1279868
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=150 rep=2 n_steps=40
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1164,15 +1164,15 @@ fire finished: step 40 max force:3e-05 	power: 1.89e+03	 alpha 0.97	 dt 0.05 	sc
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.00485e-05	 E=-0.000608	
 fire iterations 40
-profiler "minimization" took an average of 0.495251 per call over 1 calls...total time = 0.495251
-profiler "total communication time" took an average of 3.0775e-08 per call over 40 calls...total time = 1.231e-06
-min  time 0.495251
+profiler "minimization" took an average of 0.488864 per call over 1 calls...total time = 0.488864
+profiler "total communication time" took an average of 3.5025e-08 per call over 40 calls...total time = 1.401e-06
+min  time 0.488864
  comm time 0.000001
- percent comm: 0.000002
+ percent comm: 0.000003
 size of configuration 0.538539
 size of force computer0.0270008
 size of fire updater 0.189
-TIME wall=3.38 rss_kb=1279536
+TIME wall=3.30 rss_kb=1280000
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=150 rep=3 n_steps=40
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1187,15 +1187,15 @@ fire finished: step 40 max force:3e-05 	power: 1.89e+03	 alpha 0.97	 dt 0.05 	sc
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.00485e-05	 E=-0.000608	
 fire iterations 40
-profiler "minimization" took an average of 0.495834 per call over 1 calls...total time = 0.495834
-profiler "total communication time" took an average of 2.755e-08 per call over 40 calls...total time = 1.102e-06
-min  time 0.495834
+profiler "minimization" took an average of 0.487259 per call over 1 calls...total time = 0.487259
+profiler "total communication time" took an average of 3.64e-08 per call over 40 calls...total time = 1.456e-06
+min  time 0.487259
  comm time 0.000001
- percent comm: 0.000002
+ percent comm: 0.000003
 size of configuration 0.538539
 size of force computer0.0270008
 size of fire updater 0.189
-TIME wall=3.39 rss_kb=1279596
+TIME wall=3.27 rss_kb=1279360
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=150 rep=4 n_steps=40
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1210,15 +1210,15 @@ fire finished: step 40 max force:3e-05 	power: 1.89e+03	 alpha 0.97	 dt 0.05 	sc
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.00485e-05	 E=-0.000608	
 fire iterations 40
-profiler "minimization" took an average of 0.498618 per call over 1 calls...total time = 0.498618
-profiler "total communication time" took an average of 3.3575e-08 per call over 40 calls...total time = 1.343e-06
-min  time 0.498618
+profiler "minimization" took an average of 0.4877 per call over 1 calls...total time = 0.4877
+profiler "total communication time" took an average of 2.8025e-08 per call over 40 calls...total time = 1.121e-06
+min  time 0.487700
  comm time 0.000001
- percent comm: 0.000003
+ percent comm: 0.000002
 size of configuration 0.538539
 size of force computer0.0270008
 size of fire updater 0.189
-TIME wall=3.41 rss_kb=1279416
+TIME wall=3.29 rss_kb=1279172
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=150 rep=5 n_steps=40
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1233,15 +1233,15 @@ fire finished: step 40 max force:3e-05 	power: 1.89e+03	 alpha 0.97	 dt 0.05 	sc
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 3.00485e-05	 E=-0.000608	
 fire iterations 40
-profiler "minimization" took an average of 0.497736 per call over 1 calls...total time = 0.497736
-profiler "total communication time" took an average of 3.0325e-08 per call over 40 calls...total time = 1.213e-06
-min  time 0.497736
+profiler "minimization" took an average of 0.485184 per call over 1 calls...total time = 0.485184
+profiler "total communication time" took an average of 3.055e-08 per call over 40 calls...total time = 1.222e-06
+min  time 0.485184
  comm time 0.000001
- percent comm: 0.000002
+ percent comm: 0.000003
 size of configuration 0.538539
 size of force computer0.0270008
 size of fire updater 0.189
-TIME wall=3.39 rss_kb=1279672
+TIME wall=3.25 rss_kb=1278248
 @@ run code=openqmin device=cpu preset=tuned n=150 rep=0 n_steps=40
 setting a rectilinear lattice of size (150,150,150)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -1253,15 +1253,15 @@ fire finished: step 40 max force:4.98e-05 	power: 4.49e+03	 alpha 0.961	 dt 0.05
 -4671.072063 5134.432044 0.000000 0.000000 0.000000
 minimized to 4.98221e-05	 E=0.000137	
 fire iterations 40
-profiler "minimization" took an average of 3.84873 per call over 1 calls...total time = 3.84873
-profiler "total communication time" took an average of 3.725e-07 per call over 40 calls...total time = 1.49e-05
-min  time 3.848733
- comm time 0.000015
- percent comm: 0.000004
+profiler "minimization" took an average of 3.88368 per call over 1 calls...total time = 3.88368
+profiler "total communication time" took an average of 4.83e-07 per call over 40 calls...total time = 1.932e-05
+min  time 3.883682
+ comm time 0.000019
+ percent comm: 0.000005
 size of configuration 0.538539
 size of force computer0.0270008
 size of fire updater 0.189
-TIME wall=6.63 rss_kb=1105468
+TIME wall=6.57 rss_kb=1104272
 @@ run code=openqmin device=cpu preset=tuned n=150 rep=1 n_steps=40
 setting a rectilinear lattice of size (150,150,150)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -1273,15 +1273,15 @@ fire finished: step 40 max force:4.98e-05 	power: 4.49e+03	 alpha 0.961	 dt 0.05
 -4671.072063 5134.432044 0.000000 0.000000 0.000000
 minimized to 4.98221e-05	 E=0.000137	
 fire iterations 40
-profiler "minimization" took an average of 3.85086 per call over 1 calls...total time = 3.85086
-profiler "total communication time" took an average of 3.44425e-07 per call over 40 calls...total time = 1.3777e-05
-min  time 3.850858
+profiler "minimization" took an average of 3.91901 per call over 1 calls...total time = 3.91901
+profiler "total communication time" took an average of 3.6075e-07 per call over 40 calls...total time = 1.443e-05
+min  time 3.919005
  comm time 0.000014
  percent comm: 0.000004
 size of configuration 0.538539
 size of force computer0.0270008
 size of fire updater 0.189
-TIME wall=6.63 rss_kb=1104620
+TIME wall=6.61 rss_kb=1104404
 @@ run code=openqmin device=cpu preset=tuned n=150 rep=2 n_steps=40
 setting a rectilinear lattice of size (150,150,150)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -1293,23 +1293,23 @@ fire finished: step 40 max force:4.98e-05 	power: 4.49e+03	 alpha 0.961	 dt 0.05
 -4671.072063 5134.432044 0.000000 0.000000 0.000000
 minimized to 4.98221e-05	 E=0.000137	
 fire iterations 40
-profiler "minimization" took an average of 3.86208 per call over 1 calls...total time = 3.86208
-profiler "total communication time" took an average of 3.94525e-07 per call over 40 calls...total time = 1.5781e-05
-min  time 3.862083
- comm time 0.000016
+profiler "minimization" took an average of 3.84916 per call over 1 calls...total time = 3.84916
+profiler "total communication time" took an average of 3.68025e-07 per call over 40 calls...total time = 1.4721e-05
+min  time 3.849164
+ comm time 0.000015
  percent comm: 0.000004
 size of configuration 0.538539
 size of force computer0.0270008
 size of fire updater 0.189
-TIME wall=6.63 rss_kb=1105128
+TIME wall=6.55 rss_kb=1104740
 @@ run code=volterra device=cpu kind=euler n=200 steps=20
-BENCH euler-steps n=200 threads=32 rep=0 steps=20 wall=1.097780 us_site_step=0.006861
-BENCH euler-steps n=200 threads=32 rep=1 steps=20 wall=1.103337 us_site_step=0.006896
-BENCH euler-steps n=200 threads=32 rep=2 steps=20 wall=1.132778 us_site_step=0.007080
+BENCH euler-steps n=200 threads=32 rep=0 steps=20 wall=0.457466 us_site_step=0.002859
+BENCH euler-steps n=200 threads=32 rep=1 steps=20 wall=0.453037 us_site_step=0.002831
+BENCH euler-steps n=200 threads=32 rep=2 steps=20 wall=0.460807 us_site_step=0.002880
 @@ run code=volterra device=cpu kind=fire n=200 steps=20
-BENCH fire-steps preset=tuned n=200 threads=32 rep=0 steps=20 wall=2.173183 us_site_step=0.013582
-BENCH fire-steps preset=tuned n=200 threads=32 rep=1 steps=20 wall=2.164503 us_site_step=0.013528
-BENCH fire-steps preset=tuned n=200 threads=32 rep=2 steps=20 wall=2.164693 us_site_step=0.013529
+BENCH fire-steps preset=tuned n=200 threads=32 rep=0 steps=20 wall=1.322108 us_site_step=0.008263
+BENCH fire-steps preset=tuned n=200 threads=32 rep=1 steps=20 wall=1.324637 us_site_step=0.008279
+BENCH fire-steps preset=tuned n=200 threads=32 rep=2 steps=20 wall=1.328335 us_site_step=0.008302
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=200 rep=0 n_steps=20
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1324,15 +1324,15 @@ fire finished: step 20 max force:6.7e-05 	power: 7.63e+04	 alpha 0.97	 dt 0.05 	
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 6.69952e-05	 E=0.001191	
 fire iterations 20
-profiler "minimization" took an average of 0.643811 per call over 1 calls...total time = 0.643811
-profiler "total communication time" took an average of 4.265e-08 per call over 20 calls...total time = 8.53e-07
-min  time 0.643811
+profiler "minimization" took an average of 0.639434 per call over 1 calls...total time = 0.639434
+profiler "total communication time" took an average of 4.255e-08 per call over 20 calls...total time = 8.51e-07
+min  time 0.639434
  comm time 0.000001
  percent comm: 0.000001
 size of configuration 1.26933
 size of force computer0.0640008
 size of fire updater 0.448
-TIME wall=4.89 rss_kb=2472972
+TIME wall=4.94 rss_kb=2473260
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=200 rep=1 n_steps=20
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1347,15 +1347,15 @@ fire finished: step 20 max force:6.7e-05 	power: 7.63e+04	 alpha 0.97	 dt 0.05 	
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 6.69952e-05	 E=0.001191	
 fire iterations 20
-profiler "minimization" took an average of 0.651461 per call over 1 calls...total time = 0.651461
-profiler "total communication time" took an average of 4.155e-08 per call over 20 calls...total time = 8.31e-07
-min  time 0.651461
+profiler "minimization" took an average of 0.641408 per call over 1 calls...total time = 0.641408
+profiler "total communication time" took an average of 4.215e-08 per call over 20 calls...total time = 8.43e-07
+min  time 0.641408
  comm time 0.000001
  percent comm: 0.000001
 size of configuration 1.26933
 size of force computer0.0640008
 size of fire updater 0.448
-TIME wall=4.85 rss_kb=2472432
+TIME wall=4.83 rss_kb=2472596
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=200 rep=2 n_steps=20
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1370,15 +1370,15 @@ fire finished: step 20 max force:6.7e-05 	power: 7.63e+04	 alpha 0.97	 dt 0.05 	
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 6.69952e-05	 E=0.001191	
 fire iterations 20
-profiler "minimization" took an average of 0.649681 per call over 1 calls...total time = 0.649681
-profiler "total communication time" took an average of 3.66e-08 per call over 20 calls...total time = 7.32e-07
-min  time 0.649681
+profiler "minimization" took an average of 0.639866 per call over 1 calls...total time = 0.639866
+profiler "total communication time" took an average of 3.37e-08 per call over 20 calls...total time = 6.74e-07
+min  time 0.639866
  comm time 0.000001
  percent comm: 0.000001
 size of configuration 1.26933
 size of force computer0.0640008
 size of fire updater 0.448
-TIME wall=4.88 rss_kb=2472544
+TIME wall=4.83 rss_kb=2471680
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=200 rep=3 n_steps=20
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1393,15 +1393,15 @@ fire finished: step 20 max force:6.7e-05 	power: 7.63e+04	 alpha 0.97	 dt 0.05 	
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 6.69952e-05	 E=0.001191	
 fire iterations 20
-profiler "minimization" took an average of 0.65014 per call over 1 calls...total time = 0.65014
-profiler "total communication time" took an average of 4.01e-08 per call over 20 calls...total time = 8.02e-07
-min  time 0.650140
+profiler "minimization" took an average of 0.642729 per call over 1 calls...total time = 0.642729
+profiler "total communication time" took an average of 4.625e-08 per call over 20 calls...total time = 9.25e-07
+min  time 0.642729
  comm time 0.000001
  percent comm: 0.000001
 size of configuration 1.26933
 size of force computer0.0640008
 size of fire updater 0.448
-TIME wall=4.84 rss_kb=2472132
+TIME wall=4.83 rss_kb=2471692
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=200 rep=4 n_steps=20
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1416,15 +1416,15 @@ fire finished: step 20 max force:6.7e-05 	power: 7.63e+04	 alpha 0.97	 dt 0.05 	
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 6.69952e-05	 E=0.001191	
 fire iterations 20
-profiler "minimization" took an average of 0.648523 per call over 1 calls...total time = 0.648523
-profiler "total communication time" took an average of 4.155e-08 per call over 20 calls...total time = 8.31e-07
-min  time 0.648523
+profiler "minimization" took an average of 0.641264 per call over 1 calls...total time = 0.641264
+profiler "total communication time" took an average of 4.355e-08 per call over 20 calls...total time = 8.71e-07
+min  time 0.641264
  comm time 0.000001
  percent comm: 0.000001
 size of configuration 1.26933
 size of force computer0.0640008
 size of fire updater 0.448
-TIME wall=4.90 rss_kb=2472872
+TIME wall=4.81 rss_kb=2472004
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=200 rep=5 n_steps=20
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -1439,15 +1439,15 @@ fire finished: step 20 max force:6.7e-05 	power: 7.63e+04	 alpha 0.97	 dt 0.05 	
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 6.69952e-05	 E=0.001191	
 fire iterations 20
-profiler "minimization" took an average of 0.652432 per call over 1 calls...total time = 0.652432
-profiler "total communication time" took an average of 4.61e-08 per call over 20 calls...total time = 9.22e-07
-min  time 0.652432
+profiler "minimization" took an average of 0.640427 per call over 1 calls...total time = 0.640427
+profiler "total communication time" took an average of 4.11e-08 per call over 20 calls...total time = 8.22e-07
+min  time 0.640427
  comm time 0.000001
  percent comm: 0.000001
 size of configuration 1.26933
 size of force computer0.0640008
 size of fire updater 0.448
-TIME wall=4.85 rss_kb=2472960
+TIME wall=4.82 rss_kb=2472364
 @@ run code=openqmin device=cpu preset=tuned n=200 rep=0 n_steps=20
 setting a rectilinear lattice of size (200,200,200)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -1459,15 +1459,15 @@ fire finished: step 20 max force:0.000132 	power: 1.38e+05	 alpha 0.98	 dt 0.05 
 -21770.577510 59158.662747 0.000000 0.000000 0.000000
 minimized to 0.000131956	 E=0.004674	
 fire iterations 20
-profiler "minimization" took an average of 4.74923 per call over 1 calls...total time = 4.74923
-profiler "total communication time" took an average of 4.5515e-07 per call over 20 calls...total time = 9.103e-06
-min  time 4.749231
+profiler "minimization" took an average of 4.70908 per call over 1 calls...total time = 4.70908
+profiler "total communication time" took an average of 4.5695e-07 per call over 20 calls...total time = 9.139e-06
+min  time 4.709079
  comm time 0.000009
  percent comm: 0.000002
 size of configuration 1.26933
 size of force computer0.0640008
 size of fire updater 0.448
-TIME wall=9.02 rss_kb=2298244
+TIME wall=8.97 rss_kb=2297308
 @@ run code=openqmin device=cpu preset=tuned n=200 rep=1 n_steps=20
 setting a rectilinear lattice of size (200,200,200)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -1479,15 +1479,15 @@ fire finished: step 20 max force:0.000132 	power: 1.38e+05	 alpha 0.98	 dt 0.05 
 -21770.577510 59158.662747 0.000000 0.000000 0.000000
 minimized to 0.000131956	 E=0.004674	
 fire iterations 20
-profiler "minimization" took an average of 4.89831 per call over 1 calls...total time = 4.89831
-profiler "total communication time" took an average of 3.8375e-07 per call over 20 calls...total time = 7.675e-06
-min  time 4.898309
- comm time 0.000008
+profiler "minimization" took an average of 4.7444 per call over 1 calls...total time = 4.7444
+profiler "total communication time" took an average of 4.5085e-07 per call over 20 calls...total time = 9.017e-06
+min  time 4.744403
+ comm time 0.000009
  percent comm: 0.000002
 size of configuration 1.26933
 size of force computer0.0640008
 size of fire updater 0.448
-TIME wall=9.18 rss_kb=2298672
+TIME wall=8.98 rss_kb=2297548
 @@ run code=openqmin device=cpu preset=tuned n=200 rep=2 n_steps=20
 setting a rectilinear lattice of size (200,200,200)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -1499,16 +1499,16 @@ fire finished: step 20 max force:0.000132 	power: 1.38e+05	 alpha 0.98	 dt 0.05 
 -21770.577510 59158.662747 0.000000 0.000000 0.000000
 minimized to 0.000131956	 E=0.004674	
 fire iterations 20
-profiler "minimization" took an average of 4.92213 per call over 1 calls...total time = 4.92213
-profiler "total communication time" took an average of 4.5335e-07 per call over 20 calls...total time = 9.067e-06
-min  time 4.922126
- comm time 0.000009
+profiler "minimization" took an average of 4.7275 per call over 1 calls...total time = 4.7275
+profiler "total communication time" took an average of 3.8915e-07 per call over 20 calls...total time = 7.783e-06
+min  time 4.727499
+ comm time 0.000008
  percent comm: 0.000002
 size of configuration 1.26933
 size of force computer0.0640008
 size of fire updater 0.448
-TIME wall=9.19 rss_kb=2298832
+TIME wall=8.96 rss_kb=2297536
 @@ run code=volterra device=cpu kind=runner n=100 steps=10
-BENCH runner-steps n=100 threads=32 rep=0 steps=10 wall=2.756928 us_site_step=0.275693
-BENCH runner-steps n=100 threads=32 rep=1 steps=10 wall=2.735759 us_site_step=0.273576
-BENCH runner-steps n=100 threads=32 rep=2 steps=10 wall=2.748139 us_site_step=0.274814
+BENCH runner-steps n=100 threads=32 rep=0 steps=10 wall=2.730918 us_site_step=0.273092
+BENCH runner-steps n=100 threads=32 rep=1 steps=10 wall=2.717038 us_site_step=0.271704
+BENCH runner-steps n=100 threads=32 rep=2 steps=10 wall=2.720429 us_site_step=0.272043

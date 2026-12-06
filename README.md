@@ -98,8 +98,8 @@ The Cartesian-grid solver, the DEC manifold solver and `ActiveNematicEngine` (op
 
 | Device | open-Qmin | volterra | Ratio |
 |--------|-----------|----------|-------|
-| GPU (RTX 5060 Laptop) | 0.0650 s | 0.0485 s | 1.34 |
-| CPU (open-Qmin 1 rank, volterra 16 threads) | 0.4790 s | 0.1896 s | 2.53 |
+| GPU (RTX 5060 Laptop) | 0.0634 s | 0.0477 s | 1.33 |
+| CPU (open-Qmin 1 rank, volterra 16 threads) | 0.4742 s | 0.1364 s | 3.48 |
 
 ## Visualisation
 

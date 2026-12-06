@@ -1,3 +1,9 @@
 section,note
 matched,validation passed (matched)
+matched,load1=3.20 load_ok=0
 matched,mpi_probe_rc=124
+matched,load1=3.03 load_ok=0
+throughput,load1=3.29 load_ok=0
+scaling,load1=3.08 load_ok=0
+memory,load1=3.51 load_ok=0
+convergence,load1=3.43 load_ok=0

@@ -1,30 +1,30 @@
 @@ run code=ludwig n=100 steps=20 threads=32 rep=0
-               Total:      3.591      3.591      3.591   3.590600 (1 call)
-      Time step loop:      0.122      0.441      2.879   0.143975 (20 calls)
+               Total:      5.139      5.139      5.139   5.139149 (1 call)
+      Time step loop:      0.153      0.530      4.343   0.217160 (20 calls)
 Ludwig finished normally.
-TIME wall=5.16 rss_kb=1121000
+TIME wall=6.73 rss_kb=1121052
 @@ run code=ludwig n=100 steps=20 threads=32 rep=1
-               Total:      3.673      3.673      3.673   3.673351 (1 call)
-      Time step loop:      0.122      0.407      2.970   0.148513 (20 calls)
+               Total:      5.382      5.382      5.382   5.381577 (1 call)
+      Time step loop:      0.172      0.518      4.573   0.228643 (20 calls)
 Ludwig finished normally.
-TIME wall=5.34 rss_kb=1122000
+TIME wall=6.96 rss_kb=1121032
 @@ run code=ludwig n=100 steps=20 threads=32 rep=2
-               Total:      3.991      3.991      3.991   3.990727 (1 call)
-      Time step loop:      0.124      0.403      3.269   0.163437 (20 calls)
+               Total:      5.384      5.384      5.384   5.383640 (1 call)
+      Time step loop:      0.178      0.533      4.609   0.230468 (20 calls)
 Ludwig finished normally.
-TIME wall=5.63 rss_kb=1121652
+TIME wall=6.96 rss_kb=1120948
 @@ run code=ludwig n=100 steps=20 threads=1 rep=0
-               Total:     27.899     27.899     27.899  27.899136 (1 call)
-      Time step loop:      1.291      1.861     26.593   1.329671 (20 calls)
+               Total:     28.482     28.482     28.482  28.481524 (1 call)
+      Time step loop:      1.322      1.886     27.173   1.358626 (20 calls)
 Ludwig finished normally.
-TIME wall=29.56 rss_kb=1124132
+TIME wall=30.06 rss_kb=1123336
 @@ run code=ludwig n=100 steps=20 threads=1 rep=1
-               Total:     28.252     28.252     28.252  28.252368 (1 call)
-      Time step loop:      1.311      1.865     26.944   1.347191 (20 calls)
+               Total:     28.396     28.396     28.396  28.396430 (1 call)
+      Time step loop:      1.312      1.889     27.090   1.354523 (20 calls)
 Ludwig finished normally.
-TIME wall=29.90 rss_kb=1123764
+TIME wall=29.99 rss_kb=1123888
 @@ run code=ludwig n=100 steps=20 threads=1 rep=2
-               Total:     28.082     28.082     28.082  28.081937 (1 call)
-      Time step loop:      1.301      1.856     26.780   1.339004 (20 calls)
+               Total:     28.511     28.511     28.511  28.510618 (1 call)
+      Time step loop:      1.324      1.882     27.187   1.359350 (20 calls)
 Ludwig finished normally.
-TIME wall=29.74 rss_kb=1124312
+TIME wall=30.10 rss_kb=1124196

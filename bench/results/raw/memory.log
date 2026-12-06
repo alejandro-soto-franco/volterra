@@ -1,7 +1,7 @@
-@@ load1=1.04 load_ok=1
+@@ load1=3.51 load_ok=0
 @@ run code=volterra device=cpu what=memory n=100 rep=0
-BENCH fire-target preset=tuned target=1e-3 n=100 threads=32 rep=0 steps=16 force_max=6.628180e-4 converged=true wall=0.211487
-TIME wall=0.48 rss_kb=157816
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=32 rep=0 steps=16 force_max=6.628180e-4 converged=true wall=0.140431
+TIME wall=0.32 rss_kb=157576
 @@ run code=openqmin device=cpu preset=tuned n=100 rep=0 what=memory
 setting a rectilinear lattice of size (100,100,100)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -13,41 +13,18 @@ fire finished: step 17 max force:0.000837 	power: 1.27e+05	 alpha 0.98	 dt 0.05 
 -3202.307546 9723.231798 0.000000 0.000000 0.000000
 minimized to 0.000836808	 E=0.006521	
 fire iterations 17
-profiler "minimization" took an average of 0.49018 per call over 1 calls...total time = 0.49018
-profiler "total communication time" took an average of 3.04235e-07 per call over 17 calls...total time = 5.172e-06
-min  time 0.490180
- comm time 0.000005
- percent comm: 0.000011
-size of configuration 0.161387
-size of force computer0.00800082
-size of fire updater 0.0560002
-TIME wall=2.40 rss_kb=458744
-@@ run code=volterra device=cpu what=memory n=100 rep=1
-BENCH fire-target preset=tuned target=1e-3 n=100 threads=32 rep=0 steps=16 force_max=6.628180e-4 converged=true wall=0.214053
-TIME wall=0.47 rss_kb=157660
-@@ run code=openqmin device=cpu preset=tuned n=100 rep=0 what=memory
-setting a rectilinear lattice of size (100,100,100)
-relative phase constants: -1.000000	-12.325581	10.058140
-using 1-constant approximation: 4.640000 
-setting random configuration with S0 = 0.532865
-initialization done
-not using any custom boundary conditions
-fire finished: step 17 max force:0.000837 	power: 1.27e+05	 alpha 0.98	 dt 0.05 	scaling 0.19 
--3202.307546 9723.231798 0.000000 0.000000 0.000000
-minimized to 0.000836808	 E=0.006521	
-fire iterations 17
-profiler "minimization" took an average of 0.52869 per call over 1 calls...total time = 0.52869
-profiler "total communication time" took an average of 3.54118e-07 per call over 17 calls...total time = 6.02e-06
-min  time 0.528690
+profiler "minimization" took an average of 0.475957 per call over 1 calls...total time = 0.475957
+profiler "total communication time" took an average of 3.74118e-07 per call over 17 calls...total time = 6.36e-06
+min  time 0.475957
  comm time 0.000006
- percent comm: 0.000011
+ percent comm: 0.000013
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=2.45 rss_kb=458804
-@@ run code=volterra device=cpu what=memory n=100 rep=2
-BENCH fire-target preset=tuned target=1e-3 n=100 threads=32 rep=0 steps=16 force_max=6.628180e-4 converged=true wall=0.239113
-TIME wall=0.52 rss_kb=157384
+TIME wall=2.36 rss_kb=458640
+@@ run code=volterra device=cpu what=memory n=100 rep=1
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=32 rep=0 steps=16 force_max=6.628180e-4 converged=true wall=0.143672
+TIME wall=0.32 rss_kb=156868
 @@ run code=openqmin device=cpu preset=tuned n=100 rep=0 what=memory
 setting a rectilinear lattice of size (100,100,100)
 relative phase constants: -1.000000	-12.325581	10.058140
@@ -59,15 +36,38 @@ fire finished: step 17 max force:0.000837 	power: 1.27e+05	 alpha 0.98	 dt 0.05 
 -3202.307546 9723.231798 0.000000 0.000000 0.000000
 minimized to 0.000836808	 E=0.006521	
 fire iterations 17
-profiler "minimization" took an average of 0.475034 per call over 1 calls...total time = 0.475034
-profiler "total communication time" took an average of 2.76941e-07 per call over 17 calls...total time = 4.708e-06
-min  time 0.475034
+profiler "minimization" took an average of 0.473464 per call over 1 calls...total time = 0.473464
+profiler "total communication time" took an average of 3.03588e-07 per call over 17 calls...total time = 5.161e-06
+min  time 0.473464
  comm time 0.000005
- percent comm: 0.000010
+ percent comm: 0.000011
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=2.39 rss_kb=458388
+TIME wall=2.38 rss_kb=458152
+@@ run code=volterra device=cpu what=memory n=100 rep=2
+BENCH fire-target preset=tuned target=1e-3 n=100 threads=32 rep=0 steps=16 force_max=6.628180e-4 converged=true wall=0.144325
+TIME wall=0.33 rss_kb=156292
+@@ run code=openqmin device=cpu preset=tuned n=100 rep=0 what=memory
+setting a rectilinear lattice of size (100,100,100)
+relative phase constants: -1.000000	-12.325581	10.058140
+using 1-constant approximation: 4.640000 
+setting random configuration with S0 = 0.532865
+initialization done
+not using any custom boundary conditions
+fire finished: step 17 max force:0.000837 	power: 1.27e+05	 alpha 0.98	 dt 0.05 	scaling 0.19 
+-3202.307546 9723.231798 0.000000 0.000000 0.000000
+minimized to 0.000836808	 E=0.006521	
+fire iterations 17
+profiler "minimization" took an average of 0.469692 per call over 1 calls...total time = 0.469692
+profiler "total communication time" took an average of 3.06294e-07 per call over 17 calls...total time = 5.207e-06
+min  time 0.469692
+ comm time 0.000005
+ percent comm: 0.000011
+size of configuration 0.161387
+size of force computer0.00800082
+size of fire updater 0.0560002
+TIME wall=2.37 rss_kb=458580
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=100 rep=0 what=memory
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -82,15 +82,15 @@ fire finished: step 15 max force:0.000674 	power: 1.93e+05	 alpha 0.961	 dt 0.05
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 0.000674211	 E=0.010933	
 fire iterations 15
-profiler "minimization" took an average of 0.0643523 per call over 1 calls...total time = 0.0643523
-profiler "total communication time" took an average of 6.56e-08 per call over 15 calls...total time = 9.84e-07
-min  time 0.064352
+profiler "minimization" took an average of 0.0643697 per call over 1 calls...total time = 0.0643697
+profiler "total communication time" took an average of 5.08e-08 per call over 15 calls...total time = 7.62e-07
+min  time 0.064370
  comm time 0.000001
- percent comm: 0.000015
+ percent comm: 0.000012
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=2.34 rss_kb=632516
+TIME wall=2.26 rss_kb=632128
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=100 rep=1 what=memory
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -105,15 +105,15 @@ fire finished: step 15 max force:0.000674 	power: 1.93e+05	 alpha 0.961	 dt 0.05
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 0.000674211	 E=0.010933	
 fire iterations 15
-profiler "minimization" took an average of 0.0665462 per call over 1 calls...total time = 0.0665462
-profiler "total communication time" took an average of 4.47333e-08 per call over 15 calls...total time = 6.71e-07
-min  time 0.066546
+profiler "minimization" took an average of 0.0666916 per call over 1 calls...total time = 0.0666916
+profiler "total communication time" took an average of 5.60667e-08 per call over 15 calls...total time = 8.41e-07
+min  time 0.066692
  comm time 0.000001
- percent comm: 0.000010
+ percent comm: 0.000013
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=2.28 rss_kb=633604
+TIME wall=2.21 rss_kb=632176
 @@ gpu_check=free
 @@ run code=openqmin device=gpu preset=tuned n=100 rep=2 what=memory
 using NVIDIA GeForce RTX 5060 Laptop GPU	 ClockRate = 12001000 memBusWidth = 128
@@ -128,36 +128,36 @@ fire finished: step 15 max force:0.000674 	power: 1.93e+05	 alpha 0.961	 dt 0.05
 NOTE: gpu_computeAllEnergyTerms DOES NOT correctly account for spatially varying external fields... if you have applied such a field, recompute the energy on the CPU
 minimized to 0.000674211	 E=0.010933	
 fire iterations 15
-profiler "minimization" took an average of 0.0658288 per call over 1 calls...total time = 0.0658288
-profiler "total communication time" took an average of 5.07333e-08 per call over 15 calls...total time = 7.61e-07
-min  time 0.065829
+profiler "minimization" took an average of 0.0667627 per call over 1 calls...total time = 0.0667627
+profiler "total communication time" took an average of 4.20667e-08 per call over 15 calls...total time = 6.31e-07
+min  time 0.066763
  comm time 0.000001
- percent comm: 0.000012
+ percent comm: 0.000009
 size of configuration 0.161387
 size of force computer0.00800082
 size of fire updater 0.0560002
-TIME wall=2.28 rss_kb=633448
+TIME wall=2.17 rss_kb=633072
 @@ gpu_check=free
 @@ run code=volterra device=gpu what=memory n=100 rep=0
-phase: CUDA context + module load  0.1543s
-[matched/matched_tuned] N=8 validation: CPU 406 iters force_max=9.373e-10; GPU 406 iters force_max=9.373e-10; max|Q_cpu-Q_gpu|=2.220e-16
-[matched/matched_tuned] N=8 validation PASSED (max diff 2.220446049250313e-16 <= 1e-9)
-[throughput] N=100 rep=0 steps=20 wall=0.055818s us_site_step=0.002791
-phase: total process wall-clock (args parse through exit)  0.4001s
-TIME wall=0.52 rss_kb=295188
-@@ gpu_check=free
-@@ run code=volterra device=gpu what=memory n=100 rep=1
-phase: CUDA context + module load  0.1360s
-[matched/matched_tuned] N=8 validation: CPU 406 iters force_max=9.373e-10; GPU 406 iters force_max=9.373e-10; max|Q_cpu-Q_gpu|=1.665e-16
-[matched/matched_tuned] N=8 validation PASSED (max diff 1.6653345369377348e-16 <= 1e-9)
-[throughput] N=100 rep=0 steps=20 wall=0.055607s us_site_step=0.002780
-phase: total process wall-clock (args parse through exit)  0.3547s
-TIME wall=0.47 rss_kb=295696
-@@ gpu_check=free
-@@ run code=volterra device=gpu what=memory n=100 rep=2
-phase: CUDA context + module load  0.1365s
+phase: CUDA context + module load  0.1417s
 [matched/matched_tuned] N=8 validation: CPU 406 iters force_max=9.373e-10; GPU 406 iters force_max=9.373e-10; max|Q_cpu-Q_gpu|=1.943e-16
 [matched/matched_tuned] N=8 validation PASSED (max diff 1.942890293094024e-16 <= 1e-9)
-[throughput] N=100 rep=0 steps=20 wall=0.057057s us_site_step=0.002853
-phase: total process wall-clock (args parse through exit)  0.3600s
-TIME wall=0.48 rss_kb=295984
+[throughput] N=100 rep=0 steps=20 wall=0.055907s us_site_step=0.002795
+phase: total process wall-clock (args parse through exit)  0.3287s
+TIME wall=0.47 rss_kb=295872
+@@ gpu_check=free
+@@ run code=volterra device=gpu what=memory n=100 rep=1
+phase: CUDA context + module load  0.1452s
+[matched/matched_tuned] N=8 validation: CPU 406 iters force_max=9.373e-10; GPU 406 iters force_max=9.373e-10; max|Q_cpu-Q_gpu|=1.943e-16
+[matched/matched_tuned] N=8 validation PASSED (max diff 1.942890293094024e-16 <= 1e-9)
+[throughput] N=100 rep=0 steps=20 wall=0.055414s us_site_step=0.002771
+phase: total process wall-clock (args parse through exit)  0.3294s
+TIME wall=0.45 rss_kb=295660
+@@ gpu_check=free
+@@ run code=volterra device=gpu what=memory n=100 rep=2
+phase: CUDA context + module load  0.1417s
+[matched/matched_tuned] N=8 validation: CPU 406 iters force_max=9.373e-10; GPU 406 iters force_max=9.373e-10; max|Q_cpu-Q_gpu|=1.943e-16
+[matched/matched_tuned] N=8 validation PASSED (max diff 1.942890293094024e-16 <= 1e-9)
+[throughput] N=100 rep=0 steps=20 wall=0.058119s us_site_step=0.002906
+phase: total process wall-clock (args parse through exit)  0.3298s
+TIME wall=0.48 rss_kb=295580

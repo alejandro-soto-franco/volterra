@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-06T14:15:32-05:00",
+  "date": "2026-12-06T15:53:14-05:00",
   "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
   "cores": 16,
   "threads": 32,
@@ -18,10 +18,9 @@
   "power_profile": "",
   "ac_online": "1",
   "volterra": {
-    "sha": "098a5ac",
-    "base": "25a87eb",
-    "branch": "bench-consolidate",
-    "dirty": false
+    "sha": "f1b53f3",
+    "branch": "perf-cpu",
+    "dirty": true
   },
   "open_qmin": {
     "sha": "eb46e1b",
@@ -34,6 +33,5 @@
     "dirty": true
   },
   "gpu_other_apps_at_start": "",
-  "load_average_at_start": "2.34 1.40 1.42",
-  "volterra_note": "the run used the tree of 098a5ac (git diff against it was empty for tracked files); bench/report.py and the template were untracked and did not affect measurement"
+  "load_average_at_start": "16.12 11.82 9.04"
 }
