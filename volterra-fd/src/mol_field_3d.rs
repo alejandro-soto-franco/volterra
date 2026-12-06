@@ -76,6 +76,8 @@
 //! The nonlinear term -2 xi Q Tr(Q*D) keeps Q within eigenvalue bounds [-1/3, 2/3].
 //! Do NOT replace with -(2/3)Tr(DQ)I -- that form is incorrect (Ball 2010).
 
+use std::sync::Mutex;
+
 use nalgebra::SMatrix;
 use rayon::prelude::*;
 use volterra_core::ActiveNematicParams3D;
@@ -156,6 +158,262 @@ fn field_term(p: &ActiveNematicParams3D, t: f64) -> [f64; 5] {
     ]
 }
 
+/// The site-independent constants of `scale * H`, the dry molecular field
+/// scaled by `scale` (`gamma_r` for the Beris–Edwards right-hand side).
+#[derive(Clone, Copy)]
+pub(crate) struct FieldCoeffs {
+    a_eff: f64,
+    c: f64,
+    b_landau: f64,
+    k_r: f64,
+    inv_dx2: f64,
+    scale: f64,
+    h_mag: [f64; 5],
+}
+
+impl FieldCoeffs {
+    pub(crate) fn new(p: &ActiveNematicParams3D, t: f64, scale: f64, dx: f64) -> Self {
+        Self {
+            a_eff: p.a_eff(),
+            c: p.c_landau,
+            b_landau: p.b_landau,
+            k_r: p.k_r,
+            inv_dx2: 1.0 / (dx * dx),
+            scale,
+            h_mag: field_term(p, t),
+        }
+    }
+
+    /// `scale * H` at one site from its value and its six neighbours, in the
+    /// order `+x, -x, +y, -y, +z, -z`. The arithmetic is that of
+    /// [`molecular_field_3d_par_into`] operation for operation.
+    #[inline(always)]
+    pub(crate) fn site(&self, qk: [f64; 5], nb: [&[f64; 5]; 6]) -> [f64; 5] {
+        let [q11, q12, q13, q22, q23] = qk;
+        let q33 = -(q11 + q22);
+        let tr_q2 = q11 * q11 + q22 * q22 + q33 * q33 + 2.0 * (q12 * q12 + q13 * q13 + q23 * q23);
+        let bulk = -self.a_eff - 2.0 * self.c * tr_q2;
+        let h_cubic = cubic_bulk_term(q11, q12, q13, q22, q23, q33, tr_q2, self.b_landau);
+        let mut h = [0.0_f64; 5];
+        for comp in 0..5 {
+            let lap =
+                (nb[0][comp] + nb[1][comp] + nb[2][comp] + nb[3][comp] + nb[4][comp] + nb[5][comp]
+                    - 6.0 * qk[comp])
+                    * self.inv_dx2;
+            h[comp] =
+                self.scale * (self.k_r * lap + bulk * qk[comp] + h_cubic[comp] + self.h_mag[comp]);
+        }
+        h
+    }
+}
+
+/// Visit every site of rows `j0..j1` of one x-slab with its six-point
+/// neighbourhood. `rows(j)` returns the rows (each `nz` sites) that row `j`
+/// reads: `[+x, -x, +y, -y, centre]`. The callback receives the in-slab index
+/// `j * nz + l`, the site value and its neighbours in the order
+/// `+x, -x, +y, -y, +z, -z`. The z direction is periodic within the row.
+///
+/// Walking rows avoids decoding a flat index into `(i, j, l)`, which costs a
+/// handful of integer divisions per site and dominated the serial kernels.
+#[inline(always)]
+pub(crate) fn for_each_row_site<'a, R, F>(
+    j0: usize,
+    j1: usize,
+    nz: usize,
+    mut rows: R,
+    mut visit: F,
+) where
+    R: FnMut(usize) -> [&'a [[f64; 5]]; 5],
+    F: FnMut(usize, [f64; 5], [&[f64; 5]; 6]),
+{
+    for j in j0..j1 {
+        let [ra, rb, rp, rm, row] = rows(j);
+        let (ra, rb, rp, rm, row) = (&ra[..nz], &rb[..nz], &rp[..nz], &rm[..nz], &row[..nz]);
+        let r = j * nz;
+        for l in 0..nz {
+            let lp = if l + 1 == nz { 0 } else { l + 1 };
+            let lm = if l == 0 { nz - 1 } else { l - 1 };
+            visit(
+                r + l,
+                row[l],
+                [&ra[l], &rb[l], &rp[l], &rm[l], &row[lp], &row[lm]],
+            );
+        }
+    }
+}
+
+/// Visit every site of one x-slab (`ny * nz` sites) with its periodic
+/// six-point neighbourhood, as [`for_each_row_site`]. `below`, `cur` and
+/// `above` are the slabs at `x - 1`, `x` and `x + 1`.
+#[inline(always)]
+pub(crate) fn for_each_slab_site<F>(
+    below: &[[f64; 5]],
+    cur: &[[f64; 5]],
+    above: &[[f64; 5]],
+    ny: usize,
+    nz: usize,
+    visit: F,
+) where
+    F: FnMut(usize, [f64; 5], [&[f64; 5]; 6]),
+{
+    fn row(s: &[[f64; 5]], j: usize, nz: usize) -> &[[f64; 5]] {
+        &s[j * nz..(j + 1) * nz]
+    }
+    for_each_row_site(
+        0,
+        ny,
+        nz,
+        |j| {
+            let jp = if j + 1 == ny { 0 } else { j + 1 };
+            let jm = if j == 0 { ny - 1 } else { j - 1 };
+            [
+                row(above, j, nz),
+                row(below, j, nz),
+                row(cur, jp, nz),
+                row(cur, jm, nz),
+                row(cur, j, nz),
+            ]
+        },
+        visit,
+    );
+}
+
+/// Sites per y-block of the cache-blocked 3D sweeps. A sweep walks a block
+/// of rows through every slab of its chunk before moving to the next block,
+/// so the few slabs' worth of rows it keeps live stay in cache. At `100^3`
+/// a whole slab is one block. At `200^3` a slab of 40,000 sites per field
+/// overflows a core's share of L3 and is cut into three blocks.
+pub(crate) const BLOCK_SITES: usize = 4_096;
+
+/// Number of y-blocks a slab of `ny` rows of `nz` sites is cut into.
+pub(crate) fn y_blocks(ny: usize, nz: usize) -> usize {
+    ny.div_ceil((BLOCK_SITES / nz).max(1)).max(1)
+}
+
+/// The row range `[j0, j1)` of y-block `b` out of `blocks`.
+#[inline]
+pub(crate) fn block_rows(ny: usize, blocks: usize, b: usize) -> (usize, usize) {
+    (b * ny / blocks, (b + 1) * ny / blocks)
+}
+
+/// Grids with fewer sites than this run the 3D slab kernels on the calling
+/// thread. Below it a rayon fork and join per pass costs more than the
+/// arithmetic it spreads (measured on a 16-core Zen 4: serial wins at
+/// `20^3` and parallel at `30^3`). `FD_FORCE_PARALLEL` and `FD_FORCE_SERIAL`
+/// override it as for the 2D kernels.
+pub(crate) const PAR_THRESHOLD_3D: usize = 4_000;
+
+/// Number of x-slab chunks the 3D slab kernels split a grid into, `1` for a
+/// serial run. One chunk per worker thread, capped at the physical core count
+/// (the second hardware thread of a core adds only contention to a
+/// bandwidth-bound sweep) and at one chunk per three slabs, since each chunk
+/// boundary costs extra traffic.
+pub(crate) fn slab_chunks(nx: usize, ny: usize, nz: usize) -> usize {
+    if !crate::par_gate::use_parallel_sites(nx * ny * nz, PAR_THRESHOLD_3D) {
+        return 1;
+    }
+    rayon::current_num_threads().min(max_slab_chunks(nx))
+}
+
+/// The most chunks [`slab_chunks`] cuts `nx` slabs into on any pool.
+pub(crate) fn max_slab_chunks(nx: usize) -> usize {
+    crate::par_gate::physical_cores().min(nx / 3).max(1)
+}
+
+/// The x-slab range `[start, end)` of chunk `c` out of `chunks`.
+#[inline]
+pub(crate) fn chunk_range(nx: usize, chunks: usize, c: usize) -> (usize, usize) {
+    (c * nx / chunks, (c + 1) * nx / chunks)
+}
+
+/// A raw pointer that rayon tasks may share. Every use writes or reads a
+/// range no other task touches at the same time; each call site states why.
+#[derive(Clone, Copy)]
+pub(crate) struct SharedPtr(pub(crate) *mut [f64; 5]);
+// SAFETY: the pointer is only dereferenced over disjoint ranges per task, as
+// argued at each use.
+unsafe impl Send for SharedPtr {}
+unsafe impl Sync for SharedPtr {}
+
+impl SharedPtr {
+    /// Slab `i` (`len` sites) as a shared slice.
+    ///
+    /// # Safety
+    /// No task may write slab `i` while the slice lives.
+    #[inline]
+    pub(crate) unsafe fn slab<'a>(self, i: usize, len: usize) -> &'a [[f64; 5]] {
+        unsafe { std::slice::from_raw_parts(self.0.add(i * len), len) }
+    }
+
+    /// Sites `start..start + n` as a shared slice.
+    ///
+    /// # Safety
+    /// No task may write the range while the slice lives.
+    #[inline]
+    pub(crate) unsafe fn range<'a>(self, start: usize, n: usize) -> &'a [[f64; 5]] {
+        unsafe { std::slice::from_raw_parts(self.0.add(start), n) }
+    }
+
+    /// Sites `start..start + n` as an exclusive slice.
+    ///
+    /// # Safety
+    /// No other reference to the range may exist while the slice lives.
+    #[inline]
+    #[allow(clippy::mut_from_ref)]
+    pub(crate) unsafe fn range_mut<'a>(self, start: usize, n: usize) -> &'a mut [[f64; 5]] {
+        unsafe { std::slice::from_raw_parts_mut(self.0.add(start), n) }
+    }
+
+    /// Slab `i` (`len` sites) as an exclusive slice.
+    ///
+    /// # Safety
+    /// No other reference to slab `i` may exist while the slice lives.
+    #[inline]
+    #[allow(clippy::mut_from_ref)]
+    pub(crate) unsafe fn slab_mut<'a>(self, i: usize, len: usize) -> &'a mut [[f64; 5]] {
+        unsafe { std::slice::from_raw_parts_mut(self.0.add(i * len), len) }
+    }
+}
+
+/// Run `body(c)` for every chunk `0..chunks`, on rayon when there is more
+/// than one.
+#[inline]
+pub(crate) fn for_each_chunk<F: Fn(usize) + Sync + Send>(chunks: usize, body: F) {
+    if chunks == 1 {
+        body(0);
+    } else {
+        (0..chunks).into_par_iter().for_each(body);
+    }
+}
+
+/// `scale * H` over the whole grid into `out`, slab by slab. Bit-identical
+/// to [`molecular_field_3d_par_into`].
+pub(crate) fn field_into_slabs(q: &QField3D, coeffs: &FieldCoeffs, out: &mut QField3D) {
+    let (nx, ny, nz) = (q.nx, q.ny, q.nz);
+    let len = ny * nz;
+    let chunks = slab_chunks(nx, ny, nz);
+    let out_ptr = SharedPtr(out.q.as_mut_ptr());
+    let q_data = &q.q;
+    for_each_chunk(chunks, |c| {
+        let (s, e) = chunk_range(nx, chunks, c);
+        for i in s..e {
+            let im = (i + nx - 1) % nx;
+            let ip = (i + 1) % nx;
+            // SAFETY: chunks partition the slabs, so slab `i` of `out` is
+            // written by this task alone.
+            let o = unsafe { out_ptr.slab_mut(i, len) };
+            for_each_slab_site(
+                &q_data[im * len..(im + 1) * len],
+                &q_data[i * len..(i + 1) * len],
+                &q_data[ip * len..(ip + 1) * len],
+                ny,
+                nz,
+                |k, qk, nb| o[k] = coeffs.site(qk, nb),
+            );
+        }
+    });
+}
+
 /// Compute the active molecular field H at each vertex.
 ///
 /// Returns a QField3D with the same dimensions as `q`.
@@ -203,72 +461,9 @@ pub fn molecular_field_3d(q: &QField3D, p: &ActiveNematicParams3D, t: f64) -> QF
 /// bulk Landau–de Gennes terms. Avoids allocating an intermediate
 /// Laplacian field.
 pub fn molecular_field_3d_par(q: &QField3D, p: &ActiveNematicParams3D, t: f64) -> QField3D {
-    let a_eff = p.a_eff();
-    let c = p.c_landau;
-    let b_landau = p.b_landau;
-    let k_r = p.k_r;
-    let inv_dx2 = 1.0 / (q.dx * q.dx);
-    let nx = q.nx;
-    let ny = q.ny;
-    let nz = q.nz;
-    let n = nx * ny * nz;
-
-    // External fields, magnetic and electric, the same for every vertex.
-    let h_mag = field_term(p, t);
-
-    // Parallel computation: each vertex computes its own Laplacian stencil
-    // and combines with bulk terms in one shot.
-    let q_data = &q.q;
-    let nynz = ny * nz;
-
-    let out_data: Vec<[f64; 5]> = (0..n)
-        .into_par_iter()
-        .map(|k| {
-            // Decode (i, j, l) from flat index k = (i*ny + j)*nz + l.
-            let l = k % nz;
-            let ij = k / nz;
-            let j = ij % ny;
-            let i = ij / ny;
-
-            // 6-point stencil neighbours (periodic).
-            let ip = ((i + 1) % nx) * nynz + j * nz + l;
-            let im = ((i + nx - 1) % nx) * nynz + j * nz + l;
-            let jp = i * nynz + ((j + 1) % ny) * nz + l;
-            let jm = i * nynz + ((j + ny - 1) % ny) * nz + l;
-            let lp = i * nynz + j * nz + (l + 1) % nz;
-            let lm = i * nynz + j * nz + (l + nz - 1) % nz;
-
-            let qk = q_data[k];
-            let [q11, q12, q13, q22, q23] = qk;
-            let q33 = -(q11 + q22);
-            let tr_q2 =
-                q11 * q11 + q22 * q22 + q33 * q33 + 2.0 * (q12 * q12 + q13 * q13 + q23 * q23);
-            let bulk = -a_eff - 2.0 * c * tr_q2;
-            let h_cubic = cubic_bulk_term(q11, q12, q13, q22, q23, q33, tr_q2, b_landau);
-
-            let mut h = [0.0_f64; 5];
-            for comp in 0..5 {
-                let lap = (q_data[ip][comp]
-                    + q_data[im][comp]
-                    + q_data[jp][comp]
-                    + q_data[jm][comp]
-                    + q_data[lp][comp]
-                    + q_data[lm][comp]
-                    - 6.0 * qk[comp])
-                    * inv_dx2;
-                h[comp] = k_r * lap + bulk * qk[comp] + h_cubic[comp] + h_mag[comp];
-            }
-            h
-        })
-        .collect();
-
-    QField3D {
-        q: out_data,
-        nx,
-        ny,
-        nz,
-        dx: q.dx,
-    }
+    let mut out = QField3D::zeros(q.nx, q.ny, q.nz, q.dx);
+    field_into_slabs(q, &FieldCoeffs::new(p, t, 1.0, q.dx), &mut out);
+    out
 }
 
 /// `scale * H` written into an existing buffer, allocating nothing.
@@ -290,177 +485,222 @@ pub fn molecular_field_3d_par_into(
     out: &mut QField3D,
 ) {
     assert_eq!(out.q.len(), q.q.len(), "out must match q's grid");
-    let a_eff = p.a_eff();
-    let c = p.c_landau;
-    let b_landau = p.b_landau;
-    let k_r = p.k_r;
-    let inv_dx2 = 1.0 / (q.dx * q.dx);
-    let (nx, ny, nz) = (q.nx, q.ny, q.nz);
+    field_into_slabs(q, &FieldCoeffs::new(p, t, scale, q.dx), out);
+}
 
-    // External fields, magnetic and electric, the same for every vertex.
-    let h_mag = field_term(p, t);
+/// The site-independent constants of the fused Euler update, pre-scaled by
+/// `dt * gamma_r`.
+struct EulerCoeffs {
+    a_eff: f64,
+    c_ldg: f64,
+    b_landau: f64,
+    dt_gr: f64,
+    elastic_coeff: f64,
+    dt_hmag: [f64; 5],
+}
 
-    let q_data = &q.q;
-    let nynz = ny * nz;
-
-    out.q.par_iter_mut().enumerate().for_each(|(k, out_k)| {
-        let l = k % nz;
-        let ij = k / nz;
-        let j = ij % ny;
-        let i = ij / ny;
-
-        let ip = ((i + 1) % nx) * nynz + j * nz + l;
-        let im = ((i + nx - 1) % nx) * nynz + j * nz + l;
-        let jp = i * nynz + ((j + 1) % ny) * nz + l;
-        let jm = i * nynz + ((j + ny - 1) % ny) * nz + l;
-        let lp = i * nynz + j * nz + (l + 1) % nz;
-        let lm = i * nynz + j * nz + (l + nz - 1) % nz;
-
-        let qk = q_data[k];
+impl EulerCoeffs {
+    /// The updated value of one site from its value and its six neighbours,
+    /// in the order `+x, -x, +y, -y, +z, -z`.
+    #[inline(always)]
+    fn site(&self, qk: [f64; 5], nb: [&[f64; 5]; 6]) -> [f64; 5] {
         let [q11, q12, q13, q22, q23] = qk;
         let q33 = -(q11 + q22);
         let tr_q2 = q11 * q11 + q22 * q22 + q33 * q33 + 2.0 * (q12 * q12 + q13 * q13 + q23 * q23);
-        let bulk = -a_eff - 2.0 * c * tr_q2;
-        let h_cubic = cubic_bulk_term(q11, q12, q13, q22, q23, q33, tr_q2, b_landau);
+        // Bulk LdG: dt * gamma_r * (-a_eff - 2c Tr(Q^2))
+        let dt_bulk = self.dt_gr * (-self.a_eff - 2.0 * self.c_ldg * tr_q2);
 
-        for comp in 0..5 {
-            let lap = (q_data[ip][comp]
-                + q_data[im][comp]
-                + q_data[jp][comp]
-                + q_data[jm][comp]
-                + q_data[lp][comp]
-                + q_data[lm][comp]
-                - 6.0 * qk[comp])
-                * inv_dx2;
-            out_k[comp] = scale * (k_r * lap + bulk * qk[comp] + h_cubic[comp] + h_mag[comp]);
+        // Cubic bulk term is not proportional to q_ij (unlike the a/c
+        // terms above). It cannot fold into the self-coefficient
+        // `sc` below; it is added as its own dt*gamma_r-scaled term.
+        // Zero cost when b_landau == 0.0 (`cubic_bulk_term` short-circuits).
+        let h_cubic = cubic_bulk_term(q11, q12, q13, q22, q23, q33, tr_q2, self.b_landau);
+
+        // Combined self-coefficient:
+        // q_new[c] = q[c] * (1 + dt_bulk - 6*elastic_coeff)
+        //          + elastic_coeff * sum_neighbours + dt_cubic[c] + dt_hmag[c]
+        let sc = 1.0 + dt_bulk - 6.0 * self.elastic_coeff;
+        let mut out = [0.0_f64; 5];
+        for c in 0..5 {
+            out[c] = qk[c] * sc
+                + self.elastic_coeff
+                    * (nb[0][c] + nb[1][c] + nb[2][c] + nb[3][c] + nb[4][c] + nb[5][c])
+                + self.dt_gr * h_cubic[c]
+                + self.dt_hmag[c];
         }
-    });
+        out
+    }
 }
 
+/// Scratch for [`euler_step_fused_par`], kept between calls so a step
+/// allocates nothing. A call that finds it in use by another thread
+/// allocates its own.
+static EULER_SCRATCH: Mutex<Vec<[f64; 5]>> = Mutex::new(Vec::new());
+
 /// Fused Euler step: computes the molecular field and applies the Euler
-/// update `Q <- Q + dt * gamma_r * H` in a single parallel pass.
+/// update `Q <- Q + dt * gamma_r * H` in a single pass, in place.
 ///
 /// Combines the Laplacian stencil, bulk Landau–de Gennes terms, magnetic
-/// torque, and time integration into one kernel per vertex. Allocates a
-/// single output vector (the updated Q) with no intermediate fields.
+/// torque, and time integration into one kernel per vertex. The grid is cut
+/// into chunks of consecutive x-slabs, one task each, and every slab into
+/// y-blocks of rows ([`y_blocks`]). A chunk takes one y-block at a time
+/// through all its slabs: it computes the block's rows of slab `i` into a
+/// buffer and writes those of slab `i - 1` back once slab `i` no longer needs
+/// their old values. The field is read and written once per step and no
+/// field-sized buffer is allocated.
+///
+/// Old values that another chunk or block reads after their owner has
+/// written them are copied aside first: the first and last slab of every
+/// chunk and, with more than one y-block, the first and last row of every
+/// block.
 pub fn euler_step_fused_par(q: &mut QField3D, p: &ActiveNematicParams3D, t: f64) {
-    let a_eff = p.a_eff();
-    let c_ldg = p.c_landau;
-    let b_landau = p.b_landau;
-    let k_r = p.k_r;
-    let gamma_r = p.gamma_r;
-    let dt = p.dt;
-    let inv_dx2 = 1.0 / (q.dx * q.dx);
-    let nx = q.nx;
-    let ny = q.ny;
-    let nz = q.nz;
-    let n = nx * ny * nz;
+    if slab_chunks(q.nx, q.ny, q.nz) == 1 {
+        euler_sweep(q, p, t);
+    } else {
+        crate::par_gate::on_sized_pool(max_slab_chunks(q.nx), || euler_sweep(q, p, t));
+    }
+}
 
-    // Precompute the combined coefficient: dt * gamma_r * k_r * inv_dx2
-    let dt_gr = dt * gamma_r;
-    let elastic_coeff = dt_gr * k_r * inv_dx2;
-
-    // External fields, magnetic and electric, the same for every vertex.
+/// The body of [`euler_step_fused_par`], on whatever pool it is called from.
+fn euler_sweep(q: &mut QField3D, p: &ActiveNematicParams3D, t: f64) {
+    let dt_gr = p.dt * p.gamma_r;
     let h_mag = field_term(p, t);
-    // Pre-scale magnetic torque by dt * gamma_r
-    let dt_hmag = [
-        dt_gr * h_mag[0],
-        dt_gr * h_mag[1],
-        dt_gr * h_mag[2],
-        dt_gr * h_mag[3],
-        dt_gr * h_mag[4],
-    ];
+    let coeffs = EulerCoeffs {
+        a_eff: p.a_eff(),
+        c_ldg: p.c_landau,
+        b_landau: p.b_landau,
+        dt_gr,
+        elastic_coeff: dt_gr * p.k_r * (1.0 / (q.dx * q.dx)),
+        dt_hmag: h_mag.map(|h| dt_gr * h),
+    };
 
-    let nynz = ny * nz;
-    let q_src = &q.q;
+    let (nx, ny, nz) = (q.nx, q.ny, q.nz);
+    let len = ny * nz;
+    let chunks = slab_chunks(nx, ny, nz);
+    let blocks = y_blocks(ny, nz);
+    let block_len = ny.div_ceil(blocks) * nz;
+    // Per chunk: two slab copies, two block buffers and, with more than one
+    // block, a copy of the first and last row of every block of every slab.
+    let row_copies = |c: usize| {
+        let (s, e) = chunk_range(nx, chunks, c);
+        if blocks > 1 {
+            (e - s) * blocks * 2 * nz
+        } else {
+            0
+        }
+    };
+    let mut base = Vec::with_capacity(chunks + 1);
+    base.push(0);
+    for c in 0..chunks {
+        base.push(base[c] + 2 * len + 2 * block_len + row_copies(c));
+    }
 
-    // Parallel fused step: each vertex computes its own stencil, bulk LdG terms,
-    // and Euler update in one map closure. The output is collected into a new Vec
-    // (one allocation, replacing the two allocations of the old separate RHS + Euler).
-    // The inner loop is manually unrolled for all 5 Q-components and uses pre-scaled
-    // coefficients to minimise FLOPs per vertex.
-    let out: Vec<[f64; 5]> = (0..n)
-        .into_par_iter()
-        .map(|k| {
-            let l = k % nz;
-            let ij = k / nz;
-            let j = ij % ny;
-            let i = ij / ny;
+    let mut guard = EULER_SCRATCH.try_lock();
+    let mut local = Vec::new();
+    let scratch: &mut Vec<[f64; 5]> = match guard {
+        Ok(ref mut g) => g,
+        Err(_) => &mut local,
+    };
+    if scratch.len() < base[chunks] {
+        scratch.resize(base[chunks], [0.0; 5]);
+    }
+    let (qp, sp) = (SharedPtr(q.q.as_mut_ptr()), SharedPtr(scratch.as_mut_ptr()));
+    let slab_copy = |c: usize, which: usize| base[c] + which * len;
+    let buf = |c: usize, i: usize| base[c] + 2 * len + (i % 2) * block_len;
+    let row_copy = |c: usize, i: usize, b: usize, which: usize| {
+        let s = chunk_range(nx, chunks, c).0;
+        base[c] + 2 * len + 2 * block_len + (((i - s) * blocks + b) * 2 + which) * nz
+    };
 
-            // 6-point stencil neighbours (periodic).
-            let ip = ((i + 1) % nx) * nynz + j * nz + l;
-            let im = ((i + nx - 1) % nx) * nynz + j * nz + l;
-            let jp = i * nynz + ((j + 1) % ny) * nz + l;
-            let jm = i * nynz + ((j + ny - 1) % ny) * nz + l;
-            let lp = i * nynz + j * nz + (l + 1) % nz;
-            let lm = i * nynz + j * nz + (l + nz - 1) % nz;
+    // Phase 1: copy aside the old values read out of order.
+    for_each_chunk(chunks, |c| {
+        let (s, e) = chunk_range(nx, chunks, c);
+        // SAFETY: the scratch regions written are this chunk's; q is only
+        // read in this phase.
+        unsafe {
+            sp.range_mut(slab_copy(c, 0), len)
+                .copy_from_slice(qp.slab(s, len));
+            sp.range_mut(slab_copy(c, 1), len)
+                .copy_from_slice(qp.slab(e - 1, len));
+            if blocks > 1 {
+                for i in s..e {
+                    for b in 0..blocks {
+                        let (j0, j1) = block_rows(ny, blocks, b);
+                        for (which, j) in [(0, j0), (1, j1 - 1)] {
+                            sp.range_mut(row_copy(c, i, b, which), nz)
+                                .copy_from_slice(qp.range(i * len + j * nz, nz));
+                        }
+                    }
+                }
+            }
+        }
+    });
 
-            let qk = q_src[k];
-
-            // Bulk LdG: dt * gamma_r * (-a_eff - 2c Tr(Q^2))
-            let q11 = qk[0];
-            let q12 = qk[1];
-            let q13 = qk[2];
-            let q22 = qk[3];
-            let q23 = qk[4];
-            let q33 = -(q11 + q22);
-            let tr_q2 =
-                q11 * q11 + q22 * q22 + q33 * q33 + 2.0 * (q12 * q12 + q13 * q13 + q23 * q23);
-            let dt_bulk = dt_gr * (-a_eff - 2.0 * c_ldg * tr_q2);
-
-            // Cubic bulk term is not proportional to q_ij (unlike the a/c
-            // terms above). It cannot fold into the self-coefficient
-            // `sc` below; it is added as its own dt*gamma_r-scaled term.
-            // Zero cost when b_landau == 0.0 (`cubic_bulk_term` short-circuits).
-            let h_cubic = cubic_bulk_term(q11, q12, q13, q22, q23, q33, tr_q2, b_landau);
-            let dt_cubic = [
-                dt_gr * h_cubic[0],
-                dt_gr * h_cubic[1],
-                dt_gr * h_cubic[2],
-                dt_gr * h_cubic[3],
-                dt_gr * h_cubic[4],
-            ];
-
-            // Combined self-coefficient:
-            // q_new[c] = q[c] * (1 + dt_bulk - 6*elastic_coeff)
-            //          + elastic_coeff * sum_neighbours + dt_cubic[c] + dt_hmag[c]
-            let sc = 1.0 + dt_bulk - 6.0 * elastic_coeff;
-
-            // Load 6 neighbours.
-            let n0 = q_src[ip];
-            let n1 = q_src[im];
-            let n2 = q_src[jp];
-            let n3 = q_src[jm];
-            let n4 = q_src[lp];
-            let n5 = q_src[lm];
-
-            // Fused stencil + bulk + cubic + magnetic + Euler, unrolled.
-            [
-                qk[0] * sc
-                    + elastic_coeff * (n0[0] + n1[0] + n2[0] + n3[0] + n4[0] + n5[0])
-                    + dt_cubic[0]
-                    + dt_hmag[0],
-                qk[1] * sc
-                    + elastic_coeff * (n0[1] + n1[1] + n2[1] + n3[1] + n4[1] + n5[1])
-                    + dt_cubic[1]
-                    + dt_hmag[1],
-                qk[2] * sc
-                    + elastic_coeff * (n0[2] + n1[2] + n2[2] + n3[2] + n4[2] + n5[2])
-                    + dt_cubic[2]
-                    + dt_hmag[2],
-                qk[3] * sc
-                    + elastic_coeff * (n0[3] + n1[3] + n2[3] + n3[3] + n4[3] + n5[3])
-                    + dt_cubic[3]
-                    + dt_hmag[3],
-                qk[4] * sc
-                    + elastic_coeff * (n0[4] + n1[4] + n2[4] + n3[4] + n4[4] + n5[4])
-                    + dt_cubic[4]
-                    + dt_hmag[4],
-            ]
-        })
-        .collect();
-
-    q.q = out;
+    // Phase 2: each chunk updates its slabs in place, block by block, one slab
+    // behind.
+    for_each_chunk(chunks, |c| {
+        let (s, e) = chunk_range(nx, chunks, c);
+        let (prev, next) = ((c + chunks - 1) % chunks, (c + 1) % chunks);
+        // SAFETY (all reads below): the neighbouring chunks' slab copies and
+        // this chunk's row copies are written only in phase 1. Rows of q read
+        // directly still hold their old values: rows `j0..j1` of slab `i - 1`
+        // are written back only after this block of slab `i` is computed,
+        // slabs `i` and `i + 1` of this block later still, and rows outside
+        // the block come from the row copies when there is more than one
+        // block. The buffers are this chunk's.
+        let row = |at: usize| unsafe { sp.range(at, nz) };
+        let qrow = |slab: usize, j: usize| unsafe { qp.range(slab * len + j * nz, nz) };
+        for b in 0..blocks {
+            let (j0, j1) = block_rows(ny, blocks, b);
+            let n = (j1 - j0) * nz;
+            let (bn, bp) = ((b + 1) % blocks, (b + blocks - 1) % blocks);
+            for i in s..e {
+                let out = unsafe { sp.range_mut(buf(c, i), n) };
+                for_each_row_site(
+                    j0,
+                    j1,
+                    nz,
+                    |j| {
+                        let below = if i == s {
+                            row(slab_copy(prev, 1) + j * nz)
+                        } else {
+                            qrow(i - 1, j)
+                        };
+                        let above = if i + 1 == e {
+                            row(slab_copy(next, 0) + j * nz)
+                        } else {
+                            qrow(i + 1, j)
+                        };
+                        let yp = if blocks > 1 && j + 1 == j1 {
+                            row(row_copy(c, i, bn, 0))
+                        } else {
+                            qrow(i, if j + 1 == ny { 0 } else { j + 1 })
+                        };
+                        let ym = if blocks > 1 && j == j0 {
+                            row(row_copy(c, i, bp, 1))
+                        } else {
+                            qrow(i, if j == 0 { ny - 1 } else { j - 1 })
+                        };
+                        [above, below, yp, ym, qrow(i, j)]
+                    },
+                    |k, qk, nb| out[k - j0 * nz] = coeffs.site(qk, nb),
+                );
+                if i > s {
+                    // SAFETY: rows `j0..j1` of slab `i - 1` are this chunk's
+                    // and no longer read.
+                    unsafe {
+                        qp.range_mut((i - 1) * len + j0 * nz, n)
+                            .copy_from_slice(sp.range(buf(c, i - 1), n));
+                    }
+                }
+            }
+            // SAFETY: as above, for slab `e - 1`.
+            unsafe {
+                qp.range_mut((e - 1) * len + j0 * nz, n)
+                    .copy_from_slice(sp.range(buf(c, e - 1), n));
+            }
+        }
+    });
 }
 
 /// Compute the co-rotation tensor S(D, Omega, Q) at each vertex.
@@ -581,6 +821,41 @@ mod tests {
         for k in 0..s.len() {
             for c in 0..5 {
                 assert!(s.q[k][c].abs() < 1e-10);
+            }
+        }
+    }
+
+    /// The in-place, chunked and y-blocked Euler step against the formula
+    /// evaluated into a fresh field, on a grid with several chunks and two
+    /// y-blocks, and the slab-walking field against the serial reference on
+    /// a grid with three different sizes.
+    #[test]
+    fn slab_kernels_match_references() {
+        let (nx, ny, nz) = (11, 70, 64);
+        assert!(y_blocks(ny, nz) > 1);
+        let mut p = ActiveNematicParams3D::default_test();
+        p.b_landau = -2.12;
+        p.b0 = 0.3;
+        p.dt = 0.001;
+        let q0 = QField3D::random_perturbation(nx, ny, nz, 1.0, 0.2, 5);
+        let h = molecular_field_3d(&q0, &p, 0.3);
+        let mut q = q0.clone();
+        euler_step_fused_par(&mut q, &p, 0.3);
+        let mut worst = 0.0_f64;
+        for k in 0..q.len() {
+            for c in 0..5 {
+                let want = q0.q[k][c] + p.dt * p.gamma_r * h.q[k][c];
+                worst = worst.max((q.q[k][c] - want).abs());
+            }
+        }
+        assert!(worst < 1e-12, "Euler step differs by {worst}");
+
+        let q = QField3D::random_perturbation(9, 7, 5, 1.0, 0.2, 3);
+        let serial = molecular_field_3d(&q, &p, 0.1);
+        let slab = super::molecular_field_3d_par(&q, &p, 0.1);
+        for k in 0..q.len() {
+            for c in 0..5 {
+                assert!((serial.q[k][c] - slab.q[k][c]).abs() < 1e-12);
             }
         }
     }

@@ -45,7 +45,11 @@ use rayon::prelude::*;
 use volterra_core::ActiveNematicParams3D;
 use volterra_core::QField3D;
 
-use crate::beris_3d::{beris_edwards_rhs_3d_par_dry, beris_edwards_rhs_3d_par_dry_into};
+use crate::beris_3d::beris_edwards_rhs_3d_par_dry;
+use crate::mol_field_3d::{
+    FieldCoeffs, SharedPtr, block_rows, chunk_range, for_each_chunk, for_each_row_site,
+    max_slab_chunks, slab_chunks, y_blocks,
+};
 
 /// FIRE tuning parameters, matching open-Qmin's own defaults
 /// (`openQmin.cpp`'s `energyMinimizerFIRE` construction) unless overridden.
@@ -215,6 +219,174 @@ pub fn force_max_metric(f: &QField3D) -> f64 {
     sum_sq.sqrt() / (n as f64)
 }
 
+/// The coefficients of one velocity-Verlet position update, with the
+/// previous iteration's deferred velocity mix.
+struct Kick {
+    dt: f64,
+    half_dt: f64,
+    half_dt2: f64,
+    mix_v: f64,
+    mix_f: f64,
+}
+
+impl Kick {
+    /// The previous iteration's velocity mix, the position update and the first
+    /// half-kick on one slab. The mix is deferred to here so it shares this
+    /// update's reads of `v` and `f`. Both mix coefficients are zero on a
+    /// reset, as zeroing the velocity requires.
+    #[inline]
+    fn advance(&self, q: &mut [[f64; 5]], v: &mut [[f64; 5]], f: &[[f64; 5]]) {
+        for ((qk, vk), fk) in q.iter_mut().zip(v.iter_mut()).zip(f) {
+            for c in 0..5 {
+                let vm = self.mix_v * vk[c] + self.mix_f * fk[c];
+                qk[c] += self.dt * vm + self.half_dt2 * fk[c];
+                vk[c] = vm + self.half_dt * fk[c];
+            }
+        }
+    }
+}
+
+/// One velocity-Verlet step over the whole grid in a single sweep, returning
+/// `[sum |f|^2, sum |v|^2, sum f.v]` at the new configuration.
+///
+/// The grid is cut into chunks of consecutive x-slabs, one task each, and
+/// every slab into y-blocks of rows ([`y_blocks`]). A chunk takes one y-block
+/// at a time through all its slabs. The position update runs one slab ahead
+/// of the force: block rows of slab `i + 1` are advanced, then the force on
+/// the same rows of slab `i` is evaluated, which needs the advanced slabs
+/// `i - 1`, `i` and `i + 1`, and the second half-kick and the three
+/// reductions follow on those rows while they are in cache. Each iteration so
+/// streams `q`, `v` and `f` through memory about once. Separate passes for
+/// the update, the force and the kick stream them three times.
+///
+/// Sites another block or chunk reads before its owner reaches them are
+/// advanced first, in a pass of their own: the first and last slab of every
+/// chunk and, with more than one y-block, the first and last row of every
+/// block.
+///
+/// The reductions are summed per block row range of each slab and those
+/// partial sums in a fixed order, so the result does not depend on the
+/// number of chunks or threads.
+fn fire_sweep(
+    q: &mut QField3D,
+    v: &mut QField3D,
+    f: &mut QField3D,
+    kick: &Kick,
+    coeffs: &FieldCoeffs,
+) -> [f64; 3] {
+    let (nx, ny, nz) = (q.nx, q.ny, q.nz);
+    let len = ny * nz;
+    let chunks = slab_chunks(nx, ny, nz);
+    let blocks = y_blocks(ny, nz);
+    let (qp, vp, fp) = (
+        SharedPtr(q.q.as_mut_ptr()),
+        SharedPtr(v.q.as_mut_ptr()),
+        SharedPtr(f.q.as_mut_ptr()),
+    );
+    // SAFETY (all three): `advance` touches rows `j0..j1` of slab `i` of q, v
+    // and f only, sites of this task's chunk that no other task touches in
+    // this phase.
+    let advance = |i: usize, j0: usize, j1: usize| unsafe {
+        let (start, n) = (i * len + j0 * nz, (j1 - j0) * nz);
+        kick.advance(
+            qp.range_mut(start, n),
+            vp.range_mut(start, n),
+            fp.range(start, n),
+        );
+    };
+    // Rows of a block that phase 1 does not advance.
+    let inner = |j0: usize, j1: usize| {
+        if blocks == 1 {
+            (j0, j1)
+        } else {
+            (j0 + 1, (j1 - 1).max(j0 + 1))
+        }
+    };
+
+    // Phase 1: chunk-boundary slabs and block-boundary rows.
+    for_each_chunk(chunks, |c| {
+        let (s, e) = chunk_range(nx, chunks, c);
+        for i in s..e {
+            if i == s || i + 1 == e {
+                advance(i, 0, ny);
+            } else if blocks > 1 {
+                for b in 0..blocks {
+                    let (j0, j1) = block_rows(ny, blocks, b);
+                    let (r0, r1) = inner(j0, j1);
+                    advance(i, j0, r0);
+                    advance(i, r1, j1);
+                }
+            }
+        }
+    });
+
+    // Phase 2: per block, inner rows advanced one slab ahead of the force.
+    let mut sums = vec![[0.0_f64; 3]; nx * blocks];
+    let sums_ptr = sums.as_mut_ptr() as usize;
+    let half_dt = kick.half_dt;
+    for_each_chunk(chunks, |c| {
+        let (s, e) = chunk_range(nx, chunks, c);
+        for b in 0..blocks {
+            let (j0, j1) = block_rows(ny, blocks, b);
+            let (r0, r1) = inner(j0, j1);
+            for i in s..e {
+                if i + 2 < e {
+                    advance(i + 1, r0, r1);
+                }
+                let (im, ip) = ((i + nx - 1) % nx, (i + 1) % nx);
+                // SAFETY: every q row read here is advanced already and no
+                // task writes it again in this phase. Rows of slabs
+                // `i - 1..=i + 1` in this block are advanced by phase 1 or
+                // above. The rows `j0 - 1` and `j1` outside the block are
+                // block-boundary rows (phase 1) or, with one block, inside it.
+                // Rows `j0..j1` of slab `i` of v and f are this chunk's and
+                // `advance` is done with them. `sums[b * nx + i]` belongs to
+                // this chunk.
+                let (vs, fs, acc) = unsafe {
+                    let (start, n) = (i * len + j0 * nz, (j1 - j0) * nz);
+                    (
+                        vp.range_mut(start, n),
+                        fp.range_mut(start, n),
+                        &mut *(sums_ptr as *mut [f64; 3]).add(b * nx + i),
+                    )
+                };
+                let row = |slab: usize, j: usize| unsafe { qp.range(slab * len + j * nz, nz) };
+                let (mut f2, mut v2, mut pw) = (0.0_f64, 0.0_f64, 0.0_f64);
+                let base = j0 * nz;
+                for_each_row_site(
+                    j0,
+                    j1,
+                    nz,
+                    |j| {
+                        let jp = if j + 1 == ny { 0 } else { j + 1 };
+                        let jm = if j == 0 { ny - 1 } else { j - 1 };
+                        [row(ip, j), row(im, j), row(i, jp), row(i, jm), row(i, j)]
+                    },
+                    |k, qk, nb| {
+                        let h = coeffs.site(qk, nb);
+                        let vk = &mut vs[k - base];
+                        let (mut a, mut bb, mut d) = (0.0_f64, 0.0_f64, 0.0_f64);
+                        for c in 0..5 {
+                            vk[c] += half_dt * h[c];
+                            a += h[c] * h[c];
+                            bb += vk[c] * vk[c];
+                            d += h[c] * vk[c];
+                        }
+                        fs[k - base] = h;
+                        f2 += a;
+                        v2 += bb;
+                        pw += d;
+                    },
+                );
+                *acc = [f2, v2, pw];
+            }
+        }
+    });
+
+    sums.iter()
+        .fold([0.0; 3], |t, s| [t[0] + s[0], t[1] + s[1], t[2] + s[2]])
+}
+
 /// One FIRE iteration: velocity-Verlet against `beris_edwards_rhs_3d_par_dry`,
 /// then the FIRE velocity mix and adaptive-timestep rule.
 ///
@@ -231,58 +403,17 @@ pub fn fire_step_3d_par(
 ) -> f64 {
     let n = q.len();
     let dt = state.delta_t;
-
-    // velocity-Verlet step (mass = 1), against the old force.
-    // The position update and the first half-kick read the same `v` and `f`
-    // and write `q` and `v` and run as one pass in place. Collecting a
-    // fresh `q` would allocate 40 MB per iteration at N=100 and fault the
-    // pages in again each time.
-    let half_dt = 0.5 * dt;
-    let half_dt2 = half_dt * dt;
-    let (mix_v, mix_f) = (state.mix_v, state.mix_f);
-    q.q.par_iter_mut()
-        .zip(state.v.q.par_iter_mut())
-        .zip(f.q.par_iter())
-        .for_each(|((qk, vk), fk)| {
-            for c in 0..5 {
-                // The previous iteration's velocity mix, deferred to here so it
-                // shares this pass's reads of v and f and needs no pass
-                // of its own. Both coefficients are zero on a reset, as zeroing
-                // the velocity requires.
-                let vm = mix_v * vk[c] + mix_f * fk[c];
-                qk[c] += dt * vm + half_dt2 * fk[c];
-                vk[c] = vm + half_dt * fk[c];
-            }
-        });
-
-    // recompute the force at the new configuration, into the buffer already
-    // in use.
-    beris_edwards_rhs_3d_par_dry_into(q, p, t, f);
-
-    // second half-kick and the FIRE reductions, in one pass.
-    // The reduction reads exactly the `f` and `v` the half-kick just touched.
-    // Running them separately reads both fields twice.
-    let (force_norm, velocity_norm, power) = state
-        .v
-        .q
-        .par_iter_mut()
-        .zip(f.q.par_iter())
-        .map(|(vk, fk)| {
-            let mut fs = 0.0_f64;
-            let mut vs = 0.0_f64;
-            let mut ps = 0.0_f64;
-            for c in 0..5 {
-                vk[c] += half_dt * fk[c];
-                fs += fk[c] * fk[c];
-                vs += vk[c] * vk[c];
-                ps += fk[c] * vk[c];
-            }
-            (fs, vs, ps)
-        })
-        .reduce(
-            || (0.0_f64, 0.0_f64, 0.0_f64),
-            |a, b| (a.0 + b.0, a.1 + b.1, a.2 + b.2),
-        );
+    assert_eq!(f.q.len(), n, "f must match q's grid");
+    assert_eq!(state.v.q.len(), n, "v must match q's grid");
+    let kick = Kick {
+        dt,
+        half_dt: 0.5 * dt,
+        half_dt2: 0.5 * dt * dt,
+        mix_v: state.mix_v,
+        mix_f: state.mix_f,
+    };
+    let coeffs = FieldCoeffs::new(p, t, p.gamma_r, q.dx);
+    let [force_norm, velocity_norm, power] = fire_sweep(q, &mut state.v, f, &kick, &coeffs);
 
     let force_max = force_norm.sqrt() / (n as f64);
     let scaling = if force_norm > 0.0 {
@@ -336,12 +467,17 @@ pub fn fire_minimize_3d_par(
     let mut f = beris_edwards_rhs_3d_par_dry(&q, p, t);
     let mut state = FireState::new(&q, params);
 
-    loop {
-        let force_max = fire_step_3d_par(&mut q, &mut f, &mut state, params, p, t);
-        if state.iterations >= params.max_iterations || force_max <= params.force_cutoff {
-            break;
+    // The iterations run on a rayon worker, so each sweep's chunks go to the
+    // worker's own queue. Called from outside the pool, every sweep would
+    // otherwise inject its jobs and park the calling thread until they finish.
+    crate::par_gate::on_sized_pool(max_slab_chunks(q.nx), || {
+        loop {
+            let force_max = fire_step_3d_par(&mut q, &mut f, &mut state, params, p, t);
+            if state.iterations >= params.max_iterations || force_max <= params.force_cutoff {
+                break;
+            }
         }
-    }
+    });
 
     FireResult {
         q,
@@ -376,6 +512,82 @@ mod tests {
             result.converged,
             "FIRE did not converge: force_max={}",
             result.force_max
+        );
+    }
+
+    /// The fused, chunked and y-blocked sweep against the three separate passes
+    /// it replaces, on a grid with several chunks and two y-blocks.
+    #[test]
+    fn fused_sweep_matches_separate_passes() {
+        let (nx, ny, nz) = (11, 70, 64);
+        assert!(crate::mol_field_3d::y_blocks(ny, nz) > 1);
+        let mut p = ActiveNematicParams3D::default_test();
+        p.zeta_eff = 0.0;
+        p.b_landau = -2.12;
+        let q0 = QField3D::random_perturbation(nx, ny, nz, 1.0, 0.2, 9);
+        let params = FireParams::matched_tuned(0.005, 0.0, 6);
+
+        let mut q = q0.clone();
+        let mut f = beris_edwards_rhs_3d_par_dry(&q, &p, 0.0);
+        let mut state = FireState::new(&q, &params);
+
+        let mut qr = q0.clone();
+        let mut fr = beris_edwards_rhs_3d_par_dry(&qr, &p, 0.0);
+        let mut vr = QField3D::zeros(nx, ny, nz, 1.0);
+        let (mut mix_v, mut mix_f) = (state.mix_v, state.mix_f);
+
+        for _ in 0..6 {
+            let dt = state.delta_t;
+            let alpha = state.alpha;
+            fire_step_3d_par(&mut q, &mut f, &mut state, &params, &p, 0.0);
+
+            for k in 0..qr.len() {
+                for c in 0..5 {
+                    let vm = mix_v * vr.q[k][c] + mix_f * fr.q[k][c];
+                    qr.q[k][c] += dt * vm + 0.5 * dt * dt * fr.q[k][c];
+                    vr.q[k][c] = vm + 0.5 * dt * fr.q[k][c];
+                }
+            }
+            fr = beris_edwards_rhs_3d_par_dry(&qr, &p, 0.0);
+            let (mut fs, mut vs) = (0.0, 0.0);
+            for k in 0..qr.len() {
+                for c in 0..5 {
+                    vr.q[k][c] += 0.5 * dt * fr.q[k][c];
+                    fs += fr.q[k][c] * fr.q[k][c];
+                    vs += vr.q[k][c] * vr.q[k][c];
+                }
+            }
+            let fm = fs.sqrt() / qr.len() as f64;
+            assert!(
+                (fm - state.force_max).abs() <= 1e-12 * fm,
+                "{fm} vs {}",
+                state.force_max
+            );
+            (mix_v, mix_f) = (1.0 - alpha, alpha * (vs / fs).sqrt());
+            if state.mix_v == 0.0 {
+                (mix_v, mix_f) = (0.0, 0.0);
+            }
+        }
+        let max_diff = |a: &QField3D, b: &QField3D| {
+            a.q.iter()
+                .zip(&b.q)
+                .flat_map(|(x, y)| x.iter().zip(y).map(|(u, w)| (u - w).abs()))
+                .fold(0.0_f64, f64::max)
+        };
+        assert!(
+            max_diff(&q, &qr) < 1e-12,
+            "q differs by {}",
+            max_diff(&q, &qr)
+        );
+        assert!(
+            max_diff(&f, &fr) < 1e-10,
+            "f differs by {}",
+            max_diff(&f, &fr)
+        );
+        assert!(
+            max_diff(&state.v, &vr) < 1e-12,
+            "v differs by {}",
+            max_diff(&state.v, &vr)
         );
     }
 }

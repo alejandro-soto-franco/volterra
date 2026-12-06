@@ -14,7 +14,7 @@
 //! Noise injection (`Q += noise_amp * sqrt(dt) * W`) is applied by the
 //! integrators and is absent from the RHS, matching the 2D convention.
 
-use crate::mol_field_3d::{co_rotation_3d, molecular_field_3d, molecular_field_3d_par};
+use crate::mol_field_3d::{co_rotation_3d, molecular_field_3d};
 use rayon::prelude::*;
 use volterra_core::ActiveNematicParams3D;
 use volterra_core::{QField3D, VelocityField3D};
@@ -162,17 +162,8 @@ fn add_scaled(q: &QField3D, dq: &QField3D, scale: f64) -> QField3D {
 // Parallel versions (rayon)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Parallel Beris–Edwards RHS for the **dry** active nematic (no flow).
-///
-/// Uses the fused molecular field (`molecular_field_3d_par`) which computes
-/// the Laplacian stencil and bulk LdG terms in a single parallel pass.
-/// For the wet case (with flow), use [`beris_edwards_rhs_3d`] which handles
-/// advection and co-rotation.
-/// The dry right-hand side written into an existing buffer without allocating.
-///
-/// `gamma_r * H` in a single pass. [`beris_edwards_rhs_3d_par_dry`] allocates
-/// twice for the same result, once for the molecular field and once more to
-/// scale it. That is 80 MB per call at `N = 100`.
+/// The dry right-hand side `gamma_r * H` written into an existing buffer in
+/// one pass, allocating nothing.
 pub fn beris_edwards_rhs_3d_par_dry_into(
     q: &QField3D,
     p: &ActiveNematicParams3D,
@@ -182,29 +173,15 @@ pub fn beris_edwards_rhs_3d_par_dry_into(
     crate::mol_field_3d::molecular_field_3d_par_into(q, p, t, p.gamma_r, out);
 }
 
+/// Parallel Beris–Edwards RHS for the **dry** active nematic (no flow).
+///
+/// Computes the Laplacian stencil and bulk LdG terms in a single parallel
+/// pass into a fresh field. For the wet case (with flow), use
+/// [`beris_edwards_rhs_3d`] which handles advection and co-rotation.
 pub fn beris_edwards_rhs_3d_par_dry(q: &QField3D, p: &ActiveNematicParams3D, t: f64) -> QField3D {
-    let h = molecular_field_3d_par(q, p, t);
-    let gamma_r = p.gamma_r;
-    let n = q.len();
-
-    let out_data: Vec<[f64; 5]> = (0..n)
-        .into_par_iter()
-        .map(|k| {
-            let mut r = [0.0_f64; 5];
-            for c in 0..5 {
-                r[c] = gamma_r * h.q[k][c];
-            }
-            r
-        })
-        .collect();
-
-    QField3D {
-        q: out_data,
-        nx: q.nx,
-        ny: q.ny,
-        nz: q.nz,
-        dx: q.dx,
-    }
+    let mut out = QField3D::zeros(q.nx, q.ny, q.nz, q.dx);
+    beris_edwards_rhs_3d_par_dry_into(q, p, t, &mut out);
+    out
 }
 
 /// Parallel Euler step: Q_new = Q + dt * RHS.
@@ -294,7 +271,7 @@ mod tests {
         let q = QField3D::random_perturbation(8, 8, 8, 1.0, 0.1, 42);
 
         let h_seq = molecular_field_3d(&q, &p, 0.5);
-        let h_par = molecular_field_3d_par(&q, &p, 0.5);
+        let h_par = crate::mol_field_3d::molecular_field_3d_par(&q, &p, 0.5);
 
         let max_diff: f64 = h_seq
             .q
