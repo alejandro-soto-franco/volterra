@@ -1,0 +1,37 @@
+code,part,grid,dt,sim_time,wall_s,s_per_time_unit,threads,note
+volterra,dispersion,256x4x4,1,4000,11.1154,0.00277886,8,
+ludwig,dispersion,256x4x4,1,4000,20.917,0.00522925,8,
+dedalus,dispersion,256x4x4,4,4000,83.7416,0.0209354,1,"volterra model, RK443"
+volterra,dispersion,256x4x4,1,4000,10.6419,0.00266048,8,
+ludwig,dispersion,256x4x4,1,4000,13.247,0.00331175,8,
+dedalus,dispersion,256x4x4,4,4000,83.847,0.0209617,1,"volterra model, RK443"
+volterra,dispersion,256x4x4,1,4000,11.0976,0.00277441,8,
+ludwig,dispersion,256x4x4,1,4000,15.675,0.00391875,8,
+dedalus,dispersion,256x4x4,4,4000,101.983,0.0254956,1,"volterra model, RK443"
+dedalus,fields_active,24^3,1,200,36.4813,0.182406,1,"volterra model, RK443"
+dedalus,fields_active,32^3,1,200,102.735,0.513676,1,"volterra model, RK443"
+dedalus,fields_active,16^3,1,200,67.9485,0.339742,1,"be model, RK443"
+dedalus,fields_active,24^3,1,200,120.397,0.601987,1,"be model, RK443"
+volterra,fields_active,16^3,0.1,200,3.94184,0.0197092,8,
+volterra,fields_active,32^3,0.1,200,33.0975,0.165488,8,
+volterra,fields_active,64^3,0.1,200,349.855,1.74927,8,
+ludwig,fields_active,16^3,1,200,0.324,0.00162,8,
+ludwig,fields_active,32^3,1,200,1.696,0.00848,8,
+dedalus,fields_passive,24^3,1,200,27.6469,0.138235,1,"volterra model, RK443"
+dedalus,fields_passive,32^3,1,200,135.089,0.675445,1,"volterra model, RK443"
+dedalus,fields_passive,16^3,1,200,70.4726,0.352363,1,"be model, RK443"
+dedalus,fields_passive,24^3,1,200,85.2959,0.426479,1,"be model, RK443"
+volterra,fields_passive,16^3,0.1,200,2.27233,0.0113616,8,dry runner
+volterra,fields_passive,16^3,0.1,200,3.65572,0.0182786,8,
+volterra,fields_passive,32^3,0.1,200,20.1372,0.100686,8,dry runner
+volterra,fields_passive,32^3,0.1,200,29.9711,0.149856,8,
+volterra,fields_passive,64^3,0.1,200,136.423,0.682116,8,dry runner
+volterra,fields_passive,64^3,0.1,200,251.344,1.25672,8,
+ludwig,fields_passive,16^3,1,200,0.236,0.00118,8,
+ludwig,fields_passive,32^3,1,200,1.444,0.00722,8,
+volterra,turbulence,32^3,1,24000,391.231,0.0163013,8,
+volterra,turbulence,32^3,1,24000,394.636,0.0164432,8,
+ludwig,turbulence,32^3,1,24000,193.869,0.00807787,8,
+ludwig,turbulence,32^3,1,24000,214.902,0.00895425,8,
+volterra,turbulence,48^3,1,16000,1025.95,0.0641217,8,
+ludwig,turbulence,48^3,1,16000,559.172,0.0349483,8,

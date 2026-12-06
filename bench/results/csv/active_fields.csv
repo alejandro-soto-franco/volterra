@@ -1,0 +1,17 @@
+set,code,n,dx,against,err_dq,err_u,wall_s,u_max,order_dq,order_u,note
+active,dedalus_volterra,24,0.666667,dedalus_volterra n=32,2.72947e-06,1.2214e-12,nan,,,,
+active,dedalus_be,16,1,dedalus_be n=24,0.000910877,2.22916e-07,nan,,,,
+active,volterra,16,1,dedalus_volterra n=32,0.0169208,0.0320325,3.94184,0.00357635,,,
+active,volterra,32,0.5,dedalus_volterra n=32,0.00419413,0.00824322,33.0975,0.00349897,2.01235,1.95826,
+active,volterra,64,0.25,dedalus_volterra n=32,0.0011879,0.002435,349.855,0.00348152,1.81996,1.75929,
+active,ludwig,16,1,dedalus_be n=24,0.0231592,0.163247,0.324,0.00385597,,,
+active,ludwig,32,0.5,dedalus_be n=24,0.2568,5.10187,1.696,0.0523436,-3.47099,-4.9659,
+active,ludwig,64,0.25,dedalus_be n=24,nan,nan,27.127,nan,,,diverged
+passive,dedalus_volterra,24,0.666667,dedalus_volterra n=32,2.77109e-06,nan,nan,,,,
+passive,dedalus_be,16,1,dedalus_be n=24,0.000798344,4.68635e-07,nan,,,,
+passive,volterra,16,1,dedalus_volterra n=32,0.0145578,nan,3.65572,0,,,
+passive,volterra,32,0.5,dedalus_volterra n=32,0.00347244,nan,29.9711,0,2.06778,,
+passive,volterra,64,0.25,dedalus_volterra n=32,0.000762321,nan,251.344,0,2.18748,,
+passive,ludwig,16,1,dedalus_be n=24,0.0151643,0.113285,0.236,0.00115099,,,
+passive,ludwig,32,0.5,dedalus_be n=24,0.00605827,0.122113,1.444,0.00125139,1.3237,-0.108257,
+passive,ludwig,64,0.25,dedalus_be n=24,nan,nan,23.52,nan,,,diverged

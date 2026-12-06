@@ -1,0 +1,434 @@
+@@ active start quick=0 threads=8 parts=dispersion,fields,turbulence
+@@ dispersion set=passive grid=256x4x4 zeta=0.0 xi=0.0 modes=1..16 fit_window=1500..4000
+WALL_S 11.115424 STEPS 4000 SITES 4096
+ludwig Time step loop total 20.917 s for 4000 steps on (256, 4, 4)
+WALL_S 83.741597 STEPS 1000 SITES 4096
+  set=passive zeta=0 xi=0 mode=1 k=0.02454 theory_volterra=-8.132e-06 theory_volterra_discrete=-8.132e-06 theory_be_stokes=-1.039e-05 theory_be_inertia=-1.042e-05 volterra=-8.132e-06 ludwig=-1.014e-05 dedalus=-8.132e-06
+  set=passive zeta=0 xi=0 mode=2 k=0.04909 theory_volterra=-3.253e-05 theory_volterra_discrete=-3.252e-05 theory_be_stokes=-4.157e-05 theory_be_inertia=-4.168e-05 volterra=-3.252e-05 ludwig=-4.169e-05 dedalus=-3.253e-05
+  set=passive zeta=0 xi=0 mode=3 k=0.07363 theory_volterra=-7.319e-05 theory_volterra_discrete=-7.316e-05 theory_be_stokes=-9.352e-05 theory_be_inertia=-9.379e-05 volterra=-7.316e-05 ludwig=-9.384e-05 dedalus=-7.319e-05
+  set=passive zeta=0 xi=0 mode=4 k=0.09817 theory_volterra=-0.0001301 theory_volterra_discrete=-0.00013 theory_be_stokes=-0.0001663 theory_be_inertia=-0.0001667 volterra=-0.00013 ludwig=-0.0001669 dedalus=-0.0001301
+  set=passive zeta=0 xi=0 mode=5 k=0.1227 theory_volterra=-0.0002033 theory_volterra_discrete=-0.0002031 theory_be_stokes=-0.0002598 theory_be_inertia=-0.0002605 volterra=-0.0002031 ludwig=-0.0002609 dedalus=-0.0002033
+  set=passive zeta=0 xi=0 mode=6 k=0.1473 theory_volterra=-0.0002928 theory_volterra_discrete=-0.0002923 theory_be_stokes=-0.0003741 theory_be_inertia=-0.0003752 volterra=-0.0002923 ludwig=-0.000376 dedalus=-0.0002928
+  set=passive zeta=0 xi=0 mode=7 k=0.1718 theory_volterra=-0.0003985 theory_volterra_discrete=-0.0003976 theory_be_stokes=-0.0005092 theory_be_inertia=-0.0005106 volterra=-0.0003976 ludwig=-0.0005121 dedalus=-0.0003985
+  set=passive zeta=0 xi=0 mode=8 k=0.1963 theory_volterra=-0.0005205 theory_volterra_discrete=-0.0005189 theory_be_stokes=-0.000665 theory_be_inertia=-0.0006669 volterra=-0.0005189 ludwig=-0.0006695 dedalus=-0.0005205
+  set=passive zeta=0 xi=0 mode=9 k=0.2209 theory_volterra=-0.0006587 theory_volterra_discrete=-0.0006563 theory_be_stokes=-0.0008417 theory_be_inertia=-0.0008441 volterra=-0.0006563 ludwig=-0.0008481 dedalus=-0.0006587
+  set=passive zeta=0 xi=0 mode=10 k=0.2454 theory_volterra=-0.0008132 theory_volterra_discrete=-0.0008095 theory_be_stokes=-0.001039 theory_be_inertia=-0.001042 volterra=-0.0008095 ludwig=-0.001048 dedalus=-0.0008132
+  set=passive zeta=0 xi=0 mode=11 k=0.27 theory_volterra=-0.000984 theory_volterra_discrete=-0.0009785 theory_be_stokes=-0.001257 theory_be_inertia=-0.001261 volterra=-0.0009785 ludwig=-0.00127 dedalus=-0.000984
+  set=passive zeta=0 xi=0 mode=12 k=0.2945 theory_volterra=-0.001171 theory_volterra_discrete=-0.001163 theory_be_stokes=-0.001496 theory_be_inertia=-0.001501 volterra=-0.001163 ludwig=-0.001513 dedalus=-0.001171
+  set=passive zeta=0 xi=0 mode=13 k=0.3191 theory_volterra=-0.001374 theory_volterra_discrete=-0.001364 theory_be_stokes=-0.001756 theory_be_inertia=-0.001761 volterra=-0.001364 ludwig=-0.001778 dedalus=-0.001374
+  set=passive zeta=0 xi=0 mode=14 k=0.3436 theory_volterra=-0.001594 theory_volterra_discrete=-0.00158 theory_be_stokes=-0.002037 theory_be_inertia=-0.002043 volterra=-0.00158 ludwig=-0.002065 dedalus=-0.001594
+  set=passive zeta=0 xi=0 mode=15 k=0.3682 theory_volterra=-0.00183 theory_volterra_discrete=-0.001811 theory_be_stokes=-0.002338 theory_be_inertia=-0.002345 volterra=-0.001811 ludwig=-0.002374 dedalus=-0.00183
+  set=passive zeta=0 xi=0 mode=16 k=0.3927 theory_volterra=-0.002082 theory_volterra_discrete=-0.002057 theory_be_stokes=-0.00266 theory_be_inertia=-0.002668 volterra=-0.002057 ludwig=-0.002705 dedalus=-0.002082
+@@ dispersion set=active_xi0 grid=256x4x4 zeta=0.0025 xi=0.0 modes=1..16 fit_window=1500..4000
+WALL_S 10.641907 STEPS 4000 SITES 4096
+ludwig Time step loop total 13.247 s for 4000 steps on (256, 4, 4)
+WALL_S 83.846965 STEPS 1000 SITES 4096
+  set=active_xi0 zeta=0.0025 xi=0 mode=1 k=0.02454 theory_volterra=0.0004606 theory_volterra_discrete=0.0004605 theory_be_stokes=0.0004584 theory_be_inertia=0.0003242 volterra=0.0004605 ludwig=0.0003138 dedalus=0.0004607
+  set=active_xi0 zeta=0.0025 xi=0 mode=2 k=0.04909 theory_volterra=0.0004362 theory_volterra_discrete=0.0004361 theory_be_stokes=0.0004272 theory_be_inertia=0.0003787 volterra=0.0004361 ludwig=0.0003796 dedalus=0.0004363
+  set=active_xi0 zeta=0.0025 xi=0 mode=3 k=0.07363 theory_volterra=0.0003956 theory_volterra_discrete=0.0003955 theory_be_stokes=0.0003752 theory_be_inertia=0.0003543 volterra=0.0003955 ludwig=0.0003564 dedalus=0.0003956
+  set=active_xi0 zeta=0.0025 xi=0 mode=4 k=0.09817 theory_volterra=0.0003386 theory_volterra_discrete=0.0003387 theory_be_stokes=0.0003025 theory_be_inertia=0.0002929 volterra=0.0003387 ludwig=0.0002965 dedalus=0.0003387
+  set=active_xi0 zeta=0.0025 xi=0 mode=5 k=0.1227 theory_volterra=0.0002655 theory_volterra_discrete=0.0002657 theory_be_stokes=0.000209 theory_be_inertia=0.0002048 volterra=0.0002657 ludwig=0.0002103 dedalus=0.0002655
+  set=active_xi0 zeta=0.0025 xi=0 mode=6 k=0.1473 theory_volterra=0.000176 theory_volterra_discrete=0.0001765 theory_be_stokes=9.467e-05 theory_be_inertia=9.343e-05 volterra=0.0001765 ludwig=0.000101 dedalus=0.000176
+  set=active_xi0 zeta=0.0025 xi=0 mode=7 k=0.1718 theory_volterra=7.028e-05 theory_volterra_discrete=7.126e-05 theory_be_stokes=-4.041e-05 theory_be_inertia=-4.005e-05 volterra=7.126e-05 ludwig=-3.019e-05 dedalus=7.028e-05
+  set=active_xi0 zeta=0.0025 xi=0 mode=8 k=0.1963 theory_volterra=-5.171e-05 theory_volterra_discrete=-5.004e-05 theory_be_stokes=-0.0001963 theory_be_inertia=-0.000195 volterra=-5.004e-05 ludwig=-0.0001828 dedalus=-5.171e-05
+  set=active_xi0 zeta=0.0025 xi=0 mode=9 k=0.2209 theory_volterra=-0.00019 theory_volterra_discrete=-0.0001873 theory_be_stokes=-0.0003729 theory_be_inertia=-0.0003713 volterra=-0.0001873 ludwig=-0.0003567 dedalus=-0.00019
+  set=active_xi0 zeta=0.0025 xi=0 mode=10 k=0.2454 theory_volterra=-0.0003445 theory_volterra_discrete=-0.0003405 theory_be_stokes=-0.0005704 theory_be_inertia=-0.0005686 volterra=-0.0003405 ludwig=-0.0005519 dedalus=-0.0003445
+  set=active_xi0 zeta=0.0025 xi=0 mode=11 k=0.27 theory_volterra=-0.0005152 theory_volterra_discrete=-0.0005094 theory_be_stokes=-0.0007886 theory_be_inertia=-0.000787 volterra=-0.0005094 ludwig=-0.0007683 dedalus=-0.0005153
+  set=active_xi0 zeta=0.0025 xi=0 mode=12 k=0.2945 theory_volterra=-0.0007023 theory_volterra_discrete=-0.0006941 theory_be_stokes=-0.001028 theory_be_inertia=-0.001026 volterra=-0.0006941 ludwig=-0.001006 dedalus=-0.0007023
+  set=active_xi0 zeta=0.0025 xi=0 mode=13 k=0.3191 theory_volterra=-0.0009056 theory_volterra_discrete=-0.0008944 theory_be_stokes=-0.001287 theory_be_inertia=-0.001287 volterra=-0.0008944 ludwig=-0.001265 dedalus=-0.0009056
+  set=active_xi0 zeta=0.0025 xi=0 mode=14 k=0.3436 theory_volterra=-0.001125 theory_volterra_discrete=-0.00111 theory_be_stokes=-0.001568 theory_be_inertia=-0.001568 volterra=-0.00111 ludwig=-0.001546 dedalus=-0.001125
+  set=active_xi0 zeta=0.0025 xi=0 mode=15 k=0.3682 theory_volterra=-0.001361 theory_volterra_discrete=-0.001341 theory_be_stokes=-0.001869 theory_be_inertia=-0.00187 volterra=-0.001341 ludwig=-0.001849 dedalus=-0.001361
+  set=active_xi0 zeta=0.0025 xi=0 mode=16 k=0.3927 theory_volterra=-0.001613 theory_volterra_discrete=-0.001588 theory_be_stokes=-0.002191 theory_be_inertia=-0.002193 volterra=-0.001588 ludwig=-0.002173 dedalus=-0.001613
+@@ dispersion set=active_xi07 grid=256x4x4 zeta=0.0025 xi=0.7 modes=1..16 fit_window=1500..4000
+WALL_S 11.097621 STEPS 4000 SITES 4096
+ludwig Time step loop total 15.675 s for 4000 steps on (256, 4, 4)
+WALL_S 101.982527 STEPS 1000 SITES 4096
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=1 k=0.02454 theory_volterra=0.00057 theory_volterra_discrete=0.0005698 theory_be_stokes=0.0009969 theory_be_inertia=0.0005768 volterra=0.0005698 ludwig=0.0005705 dedalus=0.00057
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=2 k=0.04909 theory_volterra=0.0005456 theory_volterra_discrete=0.0005455 theory_be_stokes=0.0009407 theory_be_inertia=0.0007554 volterra=0.0005455 ludwig=0.0007572 dedalus=0.0005456
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=3 k=0.07363 theory_volterra=0.0005049 theory_volterra_discrete=0.0005049 theory_be_stokes=0.000847 theory_be_inertia=0.0007595 volterra=0.0005049 ludwig=0.0007637 dedalus=0.000505
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=4 k=0.09817 theory_volterra=0.000448 theory_volterra_discrete=0.000448 theory_be_stokes=0.0007159 theory_be_inertia=0.0006737 volterra=0.000448 ludwig=0.0006808 dedalus=0.0004481
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=5 k=0.1227 theory_volterra=0.0003748 theory_volterra_discrete=0.000375 theory_be_stokes=0.0005472 theory_be_inertia=0.000528 volterra=0.000375 ludwig=0.000538 dedalus=0.0003749
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=6 k=0.1473 theory_volterra=0.0002854 theory_volterra_discrete=0.0002859 theory_be_stokes=0.0003411 theory_be_inertia=0.0003339 volterra=0.0002859 ludwig=0.0003464 dedalus=0.0002854
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=7 k=0.1718 theory_volterra=0.0001797 theory_volterra_discrete=0.0001806 theory_be_stokes=9.753e-05 theory_be_inertia=9.632e-05 volterra=0.0001806 ludwig=0.0001105 dedalus=0.0001797
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=8 k=0.1963 theory_volterra=5.767e-05 theory_volterra_discrete=5.934e-05 theory_be_stokes=-0.0001835 theory_be_inertia=-0.0001823 volterra=5.934e-05 ludwig=-0.0001679 dedalus=5.768e-05
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=9 k=0.2209 theory_volterra=-8.058e-05 theory_volterra_discrete=-7.791e-05 theory_be_stokes=-0.0005021 theory_be_inertia=-0.0005008 volterra=-7.791e-05 ludwig=-0.0004885 dedalus=-8.058e-05
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=10 k=0.2454 theory_volterra=-0.0002351 theory_volterra_discrete=-0.000231 theory_be_stokes=-0.0008581 theory_be_inertia=-0.0008586 volterra=-0.000231 ludwig=-0.0008514 dedalus=-0.0002351
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=11 k=0.27 theory_volterra=-0.0004059 theory_volterra_discrete=-0.0004 theory_be_stokes=-0.001252 theory_be_inertia=-0.001255 volterra=-0.0004 ludwig=-0.001257 dedalus=-0.0004059
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=12 k=0.2945 theory_volterra=-0.0005929 theory_volterra_discrete=-0.0005846 theory_be_stokes=-0.001683 theory_be_inertia=-0.00169 volterra=-0.0005846 ludwig=-0.001706 dedalus=-0.0005929
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=13 k=0.3191 theory_volterra=-0.0007962 theory_volterra_discrete=-0.0007849 theory_be_stokes=-0.002151 theory_be_inertia=-0.002164 volterra=-0.0007849 ludwig=-0.002199 dedalus=-0.0007963
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=14 k=0.3436 theory_volterra=-0.001016 theory_volterra_discrete=-0.001001 theory_be_stokes=-0.002657 theory_be_inertia=-0.002675 volterra=-0.001001 ludwig=-0.002737 dedalus=-0.001016
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=15 k=0.3682 theory_volterra=-0.001252 theory_volterra_discrete=-0.001232 theory_be_stokes=-0.0032 theory_be_inertia=-0.003225 volterra=-0.001232 ludwig=-0.003322 dedalus=-0.001252
+  set=active_xi07 zeta=0.0025 xi=0.7 mode=16 k=0.3927 theory_volterra=-0.001504 theory_volterra_discrete=-0.001478 theory_be_stokes=-0.003781 theory_be_inertia=-0.003813 volterra=-0.001478 ludwig=-0.003953 dedalus=-0.001504
+@@ fields set=active box=16.0 T=200.0 zeta=0.01 xi=0.7
+WALL_S 36.481278 STEPS 200 SITES 13824
+WALL_S 102.735237 STEPS 200 SITES 32768
+  {'set': 'active', 'code': 'dedalus_volterra', 'n': 24, 'dx': 0.6666666666666666, 'against': 'dedalus_volterra n=32', 'err_dq': 2.7294715066291063e-06, 'err_u': 1.2213997658055596e-12, 'wall_s': nan}
+WALL_S 67.948451 STEPS 200 SITES 4096
+WALL_S 120.397317 STEPS 200 SITES 13824
+  {'set': 'active', 'code': 'dedalus_be', 'n': 16, 'dx': 1.0, 'against': 'dedalus_be n=24', 'err_dq': 0.0009108766873187345, 'err_u': 2.22915935899639e-07, 'wall_s': nan}
+WALL_S 3.941837 STEPS 2000 SITES 4096
+  {'set': 'active', 'code': 'volterra', 'n': 16, 'dx': 1.0, 'against': 'dedalus_volterra n=32', 'err_dq': 0.01692079292529916, 'err_u': 0.03203249988868613, 'wall_s': 3.941837, 'u_max': 0.0035763462173026266}
+WALL_S 33.097523 STEPS 2000 SITES 32768
+  {'set': 'active', 'code': 'volterra', 'n': 32, 'dx': 0.5, 'against': 'dedalus_volterra n=32', 'err_dq': 0.004194132774734355, 'err_u': 0.008243220944174923, 'wall_s': 33.097523, 'u_max': 0.003498966698349874}
+WALL_S 349.854811 STEPS 2000 SITES 262144
+  {'set': 'active', 'code': 'volterra', 'n': 64, 'dx': 0.25, 'against': 'dedalus_volterra n=32', 'err_dq': 0.0011878975404929363, 'err_u': 0.0024349993719864124, 'wall_s': 349.854811, 'u_max': 0.0034815242622064603}
+ludwig Time step loop total 0.324 s for 200 steps on (16, 16, 16)
+  {'set': 'active', 'code': 'ludwig', 'n': 16, 'dx': 1.0, 'against': 'dedalus_be n=24', 'err_dq': 0.023159207896153347, 'err_u': 0.1632471008063249, 'wall_s': 0.324, 'u_max': 0.0038559671628387135}
+ludwig Time step loop total 1.696 s for 200 steps on (32, 32, 32)
+  {'set': 'active', 'code': 'ludwig', 'n': 32, 'dx': 0.5, 'against': 'dedalus_be n=24', 'err_dq': 0.25680031591073516, 'err_u': 5.101874429001516, 'wall_s': 1.696, 'u_max': 0.05234360675102123}
+ludwig Time step loop total 27.127 s for 400 steps on (64, 64, 64)
+  ludwig n=64 h=0.25 s=0.5: the run diverged (non-finite Q at T)
+@@ fields set=passive box=16.0 T=200.0 zeta=0.0 xi=0.7
+WALL_S 27.646905 STEPS 200 SITES 13824
+WALL_S 135.089002 STEPS 200 SITES 32768
+  {'set': 'passive', 'code': 'dedalus_volterra', 'n': 24, 'dx': 0.6666666666666666, 'against': 'dedalus_volterra n=32', 'err_dq': 2.7710865137634424e-06, 'err_u': nan, 'wall_s': nan}
+WALL_S 70.472602 STEPS 200 SITES 4096
+WALL_S 85.295877 STEPS 200 SITES 13824
+  {'set': 'passive', 'code': 'dedalus_be', 'n': 16, 'dx': 1.0, 'against': 'dedalus_be n=24', 'err_dq': 0.0007983438406740558, 'err_u': 4.6863459820619756e-07, 'wall_s': nan}
+WALL_S 3.655717 STEPS 2000 SITES 4096
+WALL_S 2.272328 STEPS 2000 SITES 4096
+  volterra wet against dry at zeta=0, n=16: max |dQ| = 2.554e-15, max |u| = 0.000e+00
+  {'set': 'passive', 'code': 'volterra', 'n': 16, 'dx': 1.0, 'against': 'dedalus_volterra n=32', 'err_dq': 0.014557841063383961, 'err_u': nan, 'wall_s': 3.655717, 'u_max': 0.0}
+WALL_S 29.971147 STEPS 2000 SITES 32768
+WALL_S 20.137199 STEPS 2000 SITES 32768
+  volterra wet against dry at zeta=0, n=32: max |dQ| = 8.049e-15, max |u| = 0.000e+00
+  {'set': 'passive', 'code': 'volterra', 'n': 32, 'dx': 0.5, 'against': 'dedalus_volterra n=32', 'err_dq': 0.0034724364594030587, 'err_u': nan, 'wall_s': 29.971147, 'u_max': 0.0}
+WALL_S 251.344290 STEPS 2000 SITES 262144
+WALL_S 136.423289 STEPS 2000 SITES 262144
+  volterra wet against dry at zeta=0, n=64: max |dQ| = 6.384e-15, max |u| = 0.000e+00
+  {'set': 'passive', 'code': 'volterra', 'n': 64, 'dx': 0.25, 'against': 'dedalus_volterra n=32', 'err_dq': 0.0007623206623574547, 'err_u': nan, 'wall_s': 251.34429, 'u_max': 0.0}
+ludwig Time step loop total 0.236 s for 200 steps on (16, 16, 16)
+  {'set': 'passive', 'code': 'ludwig', 'n': 16, 'dx': 1.0, 'against': 'dedalus_be n=24', 'err_dq': 0.015164303775143193, 'err_u': 0.11328537784850289, 'wall_s': 0.236, 'u_max': 0.0011509942293302712}
+ludwig Time step loop total 1.444 s for 200 steps on (32, 32, 32)
+  {'set': 'passive', 'code': 'ludwig', 'n': 32, 'dx': 0.5, 'against': 'dedalus_be n=24', 'err_dq': 0.006058265763290927, 'err_u': 0.12211319723514569, 'wall_s': 1.444, 'u_max': 0.0012513914519882972}
+ludwig Time step loop total 23.520 s for 400 steps on (64, 64, 64)
+  ludwig n=64 h=0.25 s=0.5: the run diverged (non-finite Q at T)
+@@ turbulence grid=32^3 A0=0.1 kappa=0.02 zeta=0.01 xi=0 T=24000 burn=4000 every=400 seeds=[101, 202]
+WALL_S 391.231219 STEPS 24000 SITES 32768
+  volterra n=32 seed=101 t=400 line_density=0.6412 u_rms=0.003716 ell_q=5.06 ell_u=8.18 mean_s=0.3973
+  volterra n=32 seed=101 t=800 line_density=0.5741 u_rms=0.004277 ell_q=5.93 ell_u=8.65 mean_s=0.4285
+  volterra n=32 seed=101 t=1200 line_density=0.5193 u_rms=0.00433 ell_q=6.47 ell_u=8.65 mean_s=0.4457
+  volterra n=32 seed=101 t=1600 line_density=0.5026 u_rms=0.004273 ell_q=6.73 ell_u=8.57 mean_s=0.4518
+  volterra n=32 seed=101 t=2000 line_density=0.5142 u_rms=0.00427 ell_q=6.78 ell_u=8.6 mean_s=0.4535
+  volterra n=32 seed=101 t=2400 line_density=0.5103 u_rms=0.004271 ell_q=6.75 ell_u=8.74 mean_s=0.4534
+  volterra n=32 seed=101 t=2800 line_density=0.5226 u_rms=0.004278 ell_q=6.71 ell_u=8.94 mean_s=0.4538
+  volterra n=32 seed=101 t=3200 line_density=0.5385 u_rms=0.004242 ell_q=6.68 ell_u=9.13 mean_s=0.4539
+  volterra n=32 seed=101 t=3600 line_density=0.5497 u_rms=0.004116 ell_q=6.7 ell_u=9.28 mean_s=0.4531
+  volterra n=32 seed=101 t=4000 line_density=0.5503 u_rms=0.004051 ell_q=6.82 ell_u=9.46 mean_s=0.4536
+  volterra n=32 seed=101 t=4400 line_density=0.5567 u_rms=0.004278 ell_q=6.99 ell_u=9.71 mean_s=0.4582
+  volterra n=32 seed=101 t=4800 line_density=0.5408 u_rms=0.00474 ell_q=7.11 ell_u=9.92 mean_s=0.4604
+  volterra n=32 seed=101 t=5200 line_density=0.5334 u_rms=0.005155 ell_q=7.05 ell_u=10 mean_s=0.4608
+  volterra n=32 seed=101 t=5600 line_density=0.5233 u_rms=0.005258 ell_q=6.89 ell_u=10 mean_s=0.4605
+  volterra n=32 seed=101 t=6000 line_density=0.5083 u_rms=0.005002 ell_q=6.77 ell_u=9.98 mean_s=0.46
+  volterra n=32 seed=101 t=6400 line_density=0.4767 u_rms=0.004605 ell_q=6.74 ell_u=9.79 mean_s=0.4589
+  volterra n=32 seed=101 t=6800 line_density=0.5035 u_rms=0.004277 ell_q=6.77 ell_u=9.56 mean_s=0.4586
+  volterra n=32 seed=101 t=7200 line_density=0.4893 u_rms=0.004083 ell_q=6.85 ell_u=9.39 mean_s=0.4618
+  volterra n=32 seed=101 t=7600 line_density=0.467 u_rms=0.004061 ell_q=7 ell_u=9.38 mean_s=0.4624
+  volterra n=32 seed=101 t=8000 line_density=0.4503 u_rms=0.004301 ell_q=7.32 ell_u=9.55 mean_s=0.4644
+  volterra n=32 seed=101 t=8400 line_density=0.4352 u_rms=0.004761 ell_q=7.55 ell_u=9.74 mean_s=0.4684
+  volterra n=32 seed=101 t=8800 line_density=0.4332 u_rms=0.005196 ell_q=7.51 ell_u=9.88 mean_s=0.4686
+  volterra n=32 seed=101 t=9200 line_density=0.4358 u_rms=0.005526 ell_q=7.33 ell_u=9.99 mean_s=0.4671
+  volterra n=32 seed=101 t=9600 line_density=0.44 u_rms=0.0056 ell_q=7.07 ell_u=10.1 mean_s=0.464
+  volterra n=32 seed=101 t=10000 line_density=0.4483 u_rms=0.005418 ell_q=6.85 ell_u=10.1 mean_s=0.4606
+  volterra n=32 seed=101 t=10400 line_density=0.4722 u_rms=0.005116 ell_q=6.68 ell_u=10.1 mean_s=0.4577
+  volterra n=32 seed=101 t=10800 line_density=0.4954 u_rms=0.004874 ell_q=6.55 ell_u=10 mean_s=0.4559
+  volterra n=32 seed=101 t=11200 line_density=0.5044 u_rms=0.004742 ell_q=6.43 ell_u=9.94 mean_s=0.4564
+  volterra n=32 seed=101 t=11600 line_density=0.5091 u_rms=0.004683 ell_q=6.33 ell_u=9.9 mean_s=0.457
+  volterra n=32 seed=101 t=12000 line_density=0.5209 u_rms=0.00468 ell_q=6.26 ell_u=9.87 mean_s=0.4567
+  volterra n=32 seed=101 t=12400 line_density=0.5271 u_rms=0.004572 ell_q=6.2 ell_u=9.76 mean_s=0.4546
+  volterra n=32 seed=101 t=12800 line_density=0.5359 u_rms=0.004311 ell_q=6.21 ell_u=9.56 mean_s=0.4515
+  volterra n=32 seed=101 t=13200 line_density=0.5492 u_rms=0.004065 ell_q=6.33 ell_u=9.36 mean_s=0.4504
+  volterra n=32 seed=101 t=13600 line_density=0.5495 u_rms=0.004019 ell_q=6.51 ell_u=9.28 mean_s=0.4533
+  volterra n=32 seed=101 t=14000 line_density=0.5446 u_rms=0.004257 ell_q=6.69 ell_u=9.41 mean_s=0.4581
+  volterra n=32 seed=101 t=14400 line_density=0.5426 u_rms=0.004608 ell_q=6.75 ell_u=9.58 mean_s=0.4632
+  volterra n=32 seed=101 t=14800 line_density=0.5232 u_rms=0.004846 ell_q=6.7 ell_u=9.73 mean_s=0.4631
+  volterra n=32 seed=101 t=15200 line_density=0.5077 u_rms=0.004986 ell_q=6.7 ell_u=9.9 mean_s=0.4625
+  volterra n=32 seed=101 t=15600 line_density=0.5131 u_rms=0.00502 ell_q=6.73 ell_u=10 mean_s=0.4605
+  volterra n=32 seed=101 t=16000 line_density=0.5295 u_rms=0.005032 ell_q=6.72 ell_u=10 mean_s=0.4579
+  volterra n=32 seed=101 t=16400 line_density=0.5383 u_rms=0.005043 ell_q=6.61 ell_u=9.95 mean_s=0.4549
+  volterra n=32 seed=101 t=16800 line_density=0.5272 u_rms=0.004979 ell_q=6.44 ell_u=9.88 mean_s=0.4526
+  volterra n=32 seed=101 t=17200 line_density=0.4875 u_rms=0.004789 ell_q=6.25 ell_u=9.86 mean_s=0.4515
+  volterra n=32 seed=101 t=17600 line_density=0.4652 u_rms=0.004603 ell_q=6.16 ell_u=9.9 mean_s=0.4513
+  volterra n=32 seed=101 t=18000 line_density=0.4332 u_rms=0.004528 ell_q=6.14 ell_u=9.97 mean_s=0.4511
+  volterra n=32 seed=101 t=18400 line_density=0.3961 u_rms=0.00456 ell_q=6.17 ell_u=9.97 mean_s=0.4531
+  volterra n=32 seed=101 t=18800 line_density=0.3947 u_rms=0.004564 ell_q=6.17 ell_u=9.91 mean_s=0.4556
+  volterra n=32 seed=101 t=19200 line_density=0.3864 u_rms=0.004426 ell_q=6.17 ell_u=9.87 mean_s=0.4568
+  volterra n=32 seed=101 t=19600 line_density=0.3802 u_rms=0.00428 ell_q=6.29 ell_u=9.96 mean_s=0.4574
+  volterra n=32 seed=101 t=20000 line_density=0.3992 u_rms=0.00433 ell_q=6.56 ell_u=10.1 mean_s=0.4605
+  volterra n=32 seed=101 t=20400 line_density=0.4233 u_rms=0.004608 ell_q=6.77 ell_u=10.1 mean_s=0.4619
+  volterra n=32 seed=101 t=20800 line_density=0.4421 u_rms=0.005027 ell_q=6.89 ell_u=10.2 mean_s=0.4618
+  volterra n=32 seed=101 t=21200 line_density=0.4452 u_rms=0.005266 ell_q=6.93 ell_u=10.2 mean_s=0.4605
+  volterra n=32 seed=101 t=21600 line_density=0.4809 u_rms=0.005132 ell_q=6.81 ell_u=10.2 mean_s=0.4592
+  volterra n=32 seed=101 t=22000 line_density=0.4919 u_rms=0.004872 ell_q=6.69 ell_u=10.1 mean_s=0.4574
+  volterra n=32 seed=101 t=22400 line_density=0.5085 u_rms=0.004899 ell_q=6.76 ell_u=10.2 mean_s=0.4584
+  volterra n=32 seed=101 t=22800 line_density=0.5336 u_rms=0.005276 ell_q=6.94 ell_u=10.3 mean_s=0.4586
+  volterra n=32 seed=101 t=23200 line_density=0.5396 u_rms=0.005794 ell_q=7.12 ell_u=10.4 mean_s=0.4595
+  volterra n=32 seed=101 t=23600 line_density=0.5211 u_rms=0.006008 ell_q=6.99 ell_u=10.4 mean_s=0.4582
+  volterra n=32 seed=101 t=24000 line_density=0.5117 u_rms=0.005835 ell_q=6.73 ell_u=10.4 mean_s=0.4561
+WALL_S 394.636174 STEPS 24000 SITES 32768
+  volterra n=32 seed=202 t=400 line_density=0.6802 u_rms=0.003131 ell_q=4.92 ell_u=7.64 mean_s=0.3917
+  volterra n=32 seed=202 t=800 line_density=0.634 u_rms=0.003902 ell_q=5.6 ell_u=8.38 mean_s=0.4225
+  volterra n=32 seed=202 t=1200 line_density=0.5854 u_rms=0.004552 ell_q=6.07 ell_u=8.82 mean_s=0.4401
+  volterra n=32 seed=202 t=1600 line_density=0.5476 u_rms=0.005027 ell_q=6.39 ell_u=9.21 mean_s=0.4473
+  volterra n=32 seed=202 t=2000 line_density=0.5055 u_rms=0.005208 ell_q=6.5 ell_u=9.44 mean_s=0.4496
+  volterra n=32 seed=202 t=2400 line_density=0.4976 u_rms=0.005139 ell_q=6.5 ell_u=9.52 mean_s=0.4499
+  volterra n=32 seed=202 t=2800 line_density=0.5021 u_rms=0.004984 ell_q=6.55 ell_u=9.59 mean_s=0.4513
+  volterra n=32 seed=202 t=3200 line_density=0.5262 u_rms=0.004752 ell_q=6.67 ell_u=9.69 mean_s=0.4526
+  volterra n=32 seed=202 t=3600 line_density=0.538 u_rms=0.004501 ell_q=6.85 ell_u=9.78 mean_s=0.4535
+  volterra n=32 seed=202 t=4000 line_density=0.5213 u_rms=0.00433 ell_q=7.02 ell_u=9.78 mean_s=0.4574
+  volterra n=32 seed=202 t=4400 line_density=0.502 u_rms=0.0043 ell_q=6.99 ell_u=9.65 mean_s=0.4606
+  volterra n=32 seed=202 t=4800 line_density=0.4787 u_rms=0.004446 ell_q=6.76 ell_u=9.49 mean_s=0.4639
+  volterra n=32 seed=202 t=5200 line_density=0.4833 u_rms=0.00452 ell_q=6.41 ell_u=9.46 mean_s=0.4627
+  volterra n=32 seed=202 t=5600 line_density=0.5117 u_rms=0.004471 ell_q=6.12 ell_u=9.53 mean_s=0.4588
+  volterra n=32 seed=202 t=6000 line_density=0.5331 u_rms=0.004349 ell_q=5.97 ell_u=9.62 mean_s=0.4536
+  volterra n=32 seed=202 t=6400 line_density=0.5404 u_rms=0.004245 ell_q=5.97 ell_u=9.69 mean_s=0.4484
+  volterra n=32 seed=202 t=6800 line_density=0.5472 u_rms=0.00417 ell_q=6.15 ell_u=9.66 mean_s=0.4462
+  volterra n=32 seed=202 t=7200 line_density=0.543 u_rms=0.004098 ell_q=6.35 ell_u=9.51 mean_s=0.4504
+  volterra n=32 seed=202 t=7600 line_density=0.5376 u_rms=0.00397 ell_q=6.39 ell_u=9.24 mean_s=0.4533
+  volterra n=32 seed=202 t=8000 line_density=0.5286 u_rms=0.00395 ell_q=6.4 ell_u=9.03 mean_s=0.4545
+  volterra n=32 seed=202 t=8400 line_density=0.5348 u_rms=0.00406 ell_q=6.51 ell_u=8.98 mean_s=0.4535
+  volterra n=32 seed=202 t=8800 line_density=0.5328 u_rms=0.004249 ell_q=6.73 ell_u=9.04 mean_s=0.4528
+  volterra n=32 seed=202 t=9200 line_density=0.521 u_rms=0.004504 ell_q=6.93 ell_u=9.13 mean_s=0.4543
+  volterra n=32 seed=202 t=9600 line_density=0.5184 u_rms=0.004743 ell_q=6.92 ell_u=9.17 mean_s=0.4576
+  volterra n=32 seed=202 t=10000 line_density=0.5325 u_rms=0.004831 ell_q=6.75 ell_u=9.2 mean_s=0.4578
+  volterra n=32 seed=202 t=10400 line_density=0.5365 u_rms=0.004817 ell_q=6.59 ell_u=9.28 mean_s=0.4564
+  volterra n=32 seed=202 t=10800 line_density=0.518 u_rms=0.004719 ell_q=6.4 ell_u=9.43 mean_s=0.455
+  volterra n=32 seed=202 t=11200 line_density=0.5245 u_rms=0.004581 ell_q=6.22 ell_u=9.54 mean_s=0.4526
+  volterra n=32 seed=202 t=11600 line_density=0.5291 u_rms=0.004475 ell_q=6.08 ell_u=9.58 mean_s=0.4501
+  volterra n=32 seed=202 t=12000 line_density=0.53 u_rms=0.004433 ell_q=6.01 ell_u=9.57 mean_s=0.4468
+  volterra n=32 seed=202 t=12400 line_density=0.5328 u_rms=0.004494 ell_q=6.04 ell_u=9.54 mean_s=0.4446
+  volterra n=32 seed=202 t=12800 line_density=0.531 u_rms=0.004657 ell_q=6.13 ell_u=9.52 mean_s=0.4448
+  volterra n=32 seed=202 t=13200 line_density=0.5525 u_rms=0.004775 ell_q=6.24 ell_u=9.53 mean_s=0.4465
+  volterra n=32 seed=202 t=13600 line_density=0.5519 u_rms=0.004729 ell_q=6.44 ell_u=9.59 mean_s=0.4501
+  volterra n=32 seed=202 t=14000 line_density=0.5227 u_rms=0.004569 ell_q=6.7 ell_u=9.66 mean_s=0.4537
+  volterra n=32 seed=202 t=14400 line_density=0.5172 u_rms=0.004475 ell_q=6.92 ell_u=9.68 mean_s=0.4554
+  volterra n=32 seed=202 t=14800 line_density=0.504 u_rms=0.004526 ell_q=7.05 ell_u=9.65 mean_s=0.457
+  volterra n=32 seed=202 t=15200 line_density=0.5085 u_rms=0.004633 ell_q=7.02 ell_u=9.56 mean_s=0.4591
+  volterra n=32 seed=202 t=15600 line_density=0.5096 u_rms=0.004677 ell_q=6.81 ell_u=9.38 mean_s=0.4587
+  volterra n=32 seed=202 t=16000 line_density=0.5222 u_rms=0.00458 ell_q=6.48 ell_u=9.19 mean_s=0.456
+  volterra n=32 seed=202 t=16400 line_density=0.5437 u_rms=0.00443 ell_q=6.2 ell_u=9.13 mean_s=0.4531
+  volterra n=32 seed=202 t=16800 line_density=0.5445 u_rms=0.00437 ell_q=6.12 ell_u=9.27 mean_s=0.4507
+  volterra n=32 seed=202 t=17200 line_density=0.5318 u_rms=0.004415 ell_q=6.26 ell_u=9.44 mean_s=0.4501
+  volterra n=32 seed=202 t=17600 line_density=0.511 u_rms=0.004498 ell_q=6.6 ell_u=9.55 mean_s=0.451
+  volterra n=32 seed=202 t=18000 line_density=0.4957 u_rms=0.004649 ell_q=7 ell_u=9.68 mean_s=0.4559
+  volterra n=32 seed=202 t=18400 line_density=0.4979 u_rms=0.0047 ell_q=7.16 ell_u=9.73 mean_s=0.4603
+  volterra n=32 seed=202 t=18800 line_density=0.4901 u_rms=0.004669 ell_q=7.08 ell_u=9.68 mean_s=0.4606
+  volterra n=32 seed=202 t=19200 line_density=0.4718 u_rms=0.00469 ell_q=6.96 ell_u=9.59 mean_s=0.4615
+  volterra n=32 seed=202 t=19600 line_density=0.4727 u_rms=0.004748 ell_q=6.83 ell_u=9.51 mean_s=0.4618
+  volterra n=32 seed=202 t=20000 line_density=0.4902 u_rms=0.00482 ell_q=6.62 ell_u=9.4 mean_s=0.4601
+  volterra n=32 seed=202 t=20400 line_density=0.5213 u_rms=0.004855 ell_q=6.41 ell_u=9.29 mean_s=0.4561
+  volterra n=32 seed=202 t=20800 line_density=0.541 u_rms=0.00482 ell_q=6.28 ell_u=9.21 mean_s=0.4524
+  volterra n=32 seed=202 t=21200 line_density=0.5521 u_rms=0.004694 ell_q=6.21 ell_u=9.17 mean_s=0.4499
+  volterra n=32 seed=202 t=21600 line_density=0.5531 u_rms=0.004529 ell_q=6.25 ell_u=9.23 mean_s=0.4473
+  volterra n=32 seed=202 t=22000 line_density=0.557 u_rms=0.004475 ell_q=6.49 ell_u=9.48 mean_s=0.4472
+  volterra n=32 seed=202 t=22400 line_density=0.5446 u_rms=0.004519 ell_q=6.75 ell_u=9.71 mean_s=0.4526
+  volterra n=32 seed=202 t=22800 line_density=0.5308 u_rms=0.004505 ell_q=6.82 ell_u=9.65 mean_s=0.4555
+  volterra n=32 seed=202 t=23200 line_density=0.5232 u_rms=0.004501 ell_q=6.85 ell_u=9.51 mean_s=0.4569
+  volterra n=32 seed=202 t=23600 line_density=0.5074 u_rms=0.004572 ell_q=6.92 ell_u=9.48 mean_s=0.4584
+  volterra n=32 seed=202 t=24000 line_density=0.4957 u_rms=0.004676 ell_q=7.06 ell_u=9.63 mean_s=0.4595
+ludwig Time step loop total 193.869 s for 24000 steps on (32, 32, 32)
+  ludwig n=32 seed=101 t=400 line_density=0.6273 u_rms=0.003897 ell_q=5.34 ell_u=8.2 mean_s=0.3922
+  ludwig n=32 seed=101 t=800 line_density=0.5584 u_rms=0.004407 ell_q=6.34 ell_u=8.75 mean_s=0.4282
+  ludwig n=32 seed=101 t=1200 line_density=0.5026 u_rms=0.004395 ell_q=6.86 ell_u=8.75 mean_s=0.4445
+  ludwig n=32 seed=101 t=1600 line_density=0.4943 u_rms=0.004336 ell_q=7.1 ell_u=8.71 mean_s=0.4511
+  ludwig n=32 seed=101 t=2000 line_density=0.4932 u_rms=0.004318 ell_q=7.1 ell_u=8.79 mean_s=0.4526
+  ludwig n=32 seed=101 t=2400 line_density=0.4968 u_rms=0.004296 ell_q=7.07 ell_u=9 mean_s=0.4519
+  ludwig n=32 seed=101 t=2800 line_density=0.4961 u_rms=0.004314 ell_q=7.05 ell_u=9.27 mean_s=0.452
+  ludwig n=32 seed=101 t=3200 line_density=0.5078 u_rms=0.004365 ell_q=7.06 ell_u=9.54 mean_s=0.4516
+  ludwig n=32 seed=101 t=3600 line_density=0.5068 u_rms=0.00436 ell_q=7.15 ell_u=9.77 mean_s=0.453
+  ludwig n=32 seed=101 t=4000 line_density=0.508 u_rms=0.004258 ell_q=7.2 ell_u=9.86 mean_s=0.4569
+  ludwig n=32 seed=101 t=4400 line_density=0.5158 u_rms=0.004324 ell_q=7.22 ell_u=9.91 mean_s=0.4593
+  ludwig n=32 seed=101 t=4800 line_density=0.5062 u_rms=0.004615 ell_q=7.23 ell_u=10 mean_s=0.4604
+  ludwig n=32 seed=101 t=5200 line_density=0.4805 u_rms=0.004915 ell_q=7.16 ell_u=10.1 mean_s=0.4605
+  ludwig n=32 seed=101 t=5600 line_density=0.4663 u_rms=0.005023 ell_q=6.99 ell_u=10.2 mean_s=0.4589
+  ludwig n=32 seed=101 t=6000 line_density=0.4668 u_rms=0.004924 ell_q=6.88 ell_u=10.2 mean_s=0.4577
+  ludwig n=32 seed=101 t=6400 line_density=0.4425 u_rms=0.004597 ell_q=6.89 ell_u=9.97 mean_s=0.461
+  ludwig n=32 seed=101 t=6800 line_density=0.4102 u_rms=0.004068 ell_q=6.88 ell_u=9.58 mean_s=0.4631
+  ludwig n=32 seed=101 t=7200 line_density=0.3913 u_rms=0.003755 ell_q=7.03 ell_u=9.23 mean_s=0.465
+  ludwig n=32 seed=101 t=7600 line_density=0.4152 u_rms=0.003674 ell_q=7.34 ell_u=9.17 mean_s=0.4736
+  ludwig n=32 seed=101 t=8000 line_density=0.447 u_rms=0.003718 ell_q=7.51 ell_u=9.09 mean_s=0.4759
+  ludwig n=32 seed=101 t=8400 line_density=0.458 u_rms=0.003998 ell_q=7.63 ell_u=9.07 mean_s=0.4756
+  ludwig n=32 seed=101 t=8800 line_density=0.4406 u_rms=0.004484 ell_q=7.69 ell_u=9.14 mean_s=0.4735
+  ludwig n=32 seed=101 t=9200 line_density=0.4217 u_rms=0.005108 ell_q=7.68 ell_u=9.33 mean_s=0.4708
+  ludwig n=32 seed=101 t=9600 line_density=0.4223 u_rms=0.005582 ell_q=7.55 ell_u=9.57 mean_s=0.4667
+  ludwig n=32 seed=101 t=10000 line_density=0.4485 u_rms=0.005721 ell_q=7.38 ell_u=9.79 mean_s=0.4611
+  ludwig n=32 seed=101 t=10400 line_density=0.4542 u_rms=0.005521 ell_q=7.12 ell_u=9.88 mean_s=0.4567
+  ludwig n=32 seed=101 t=10800 line_density=0.4499 u_rms=0.005161 ell_q=6.85 ell_u=9.83 mean_s=0.4544
+  ludwig n=32 seed=101 t=11200 line_density=0.4706 u_rms=0.004791 ell_q=6.7 ell_u=9.8 mean_s=0.4567
+  ludwig n=32 seed=101 t=11600 line_density=0.4927 u_rms=0.004614 ell_q=6.69 ell_u=9.9 mean_s=0.4569
+  ludwig n=32 seed=101 t=12000 line_density=0.4996 u_rms=0.004883 ell_q=6.94 ell_u=10.2 mean_s=0.4586
+  ludwig n=32 seed=101 t=12400 line_density=0.5039 u_rms=0.00549 ell_q=7.34 ell_u=10.5 mean_s=0.4611
+  ludwig n=32 seed=101 t=12800 line_density=0.4812 u_rms=0.00611 ell_q=7.65 ell_u=10.6 mean_s=0.4621
+  ludwig n=32 seed=101 t=13200 line_density=0.4363 u_rms=0.006392 ell_q=7.62 ell_u=10.6 mean_s=0.4621
+  ludwig n=32 seed=101 t=13600 line_density=0.3937 u_rms=0.005993 ell_q=7.27 ell_u=10.6 mean_s=0.4614
+  ludwig n=32 seed=101 t=14000 line_density=0.3568 u_rms=0.005123 ell_q=6.9 ell_u=10.5 mean_s=0.4634
+  ludwig n=32 seed=101 t=14400 line_density=0.3336 u_rms=0.004341 ell_q=6.73 ell_u=10.3 mean_s=0.4651
+  ludwig n=32 seed=101 t=14800 line_density=0.3356 u_rms=0.003923 ell_q=6.77 ell_u=10.1 mean_s=0.4655
+  ludwig n=32 seed=101 t=15200 line_density=0.3477 u_rms=0.003795 ell_q=6.92 ell_u=10 mean_s=0.4655
+  ludwig n=32 seed=101 t=15600 line_density=0.3948 u_rms=0.003942 ell_q=7.08 ell_u=9.96 mean_s=0.4653
+  ludwig n=32 seed=101 t=16000 line_density=0.4361 u_rms=0.004269 ell_q=7.18 ell_u=9.93 mean_s=0.464
+  ludwig n=32 seed=101 t=16400 line_density=0.458 u_rms=0.004642 ell_q=7.23 ell_u=9.91 mean_s=0.4637
+  ludwig n=32 seed=101 t=16800 line_density=0.4594 u_rms=0.004877 ell_q=7.22 ell_u=9.9 mean_s=0.4639
+  ludwig n=32 seed=101 t=17200 line_density=0.4709 u_rms=0.004845 ell_q=7.17 ell_u=9.89 mean_s=0.4616
+  ludwig n=32 seed=101 t=17600 line_density=0.486 u_rms=0.004686 ell_q=7.1 ell_u=9.8 mean_s=0.4591
+  ludwig n=32 seed=101 t=18000 line_density=0.4868 u_rms=0.004547 ell_q=7.01 ell_u=9.63 mean_s=0.4571
+  ludwig n=32 seed=101 t=18400 line_density=0.5052 u_rms=0.004496 ell_q=6.92 ell_u=9.4 mean_s=0.4558
+  ludwig n=32 seed=101 t=18800 line_density=0.5133 u_rms=0.004461 ell_q=6.85 ell_u=9.22 mean_s=0.455
+  ludwig n=32 seed=101 t=19200 line_density=0.5124 u_rms=0.004363 ell_q=6.89 ell_u=9.1 mean_s=0.454
+  ludwig n=32 seed=101 t=19600 line_density=0.5227 u_rms=0.004234 ell_q=7.12 ell_u=9.02 mean_s=0.4546
+  ludwig n=32 seed=101 t=20000 line_density=0.5081 u_rms=0.004046 ell_q=7.46 ell_u=8.97 mean_s=0.4613
+  ludwig n=32 seed=101 t=20400 line_density=0.4753 u_rms=0.003688 ell_q=7.69 ell_u=8.95 mean_s=0.464
+  ludwig n=32 seed=101 t=20800 line_density=0.4652 u_rms=0.003502 ell_q=7.91 ell_u=9.11 mean_s=0.4665
+  ludwig n=32 seed=101 t=21200 line_density=0.4532 u_rms=0.003601 ell_q=8.07 ell_u=9.45 mean_s=0.4689
+  ludwig n=32 seed=101 t=21600 line_density=0.445 u_rms=0.003893 ell_q=8.1 ell_u=9.73 mean_s=0.4705
+  ludwig n=32 seed=101 t=22000 line_density=0.4443 u_rms=0.004152 ell_q=7.79 ell_u=9.86 mean_s=0.4702
+  ludwig n=32 seed=101 t=22400 line_density=0.4561 u_rms=0.004234 ell_q=7.28 ell_u=9.85 mean_s=0.4671
+  ludwig n=32 seed=101 t=22800 line_density=0.4624 u_rms=0.004103 ell_q=6.77 ell_u=9.75 mean_s=0.4624
+  ludwig n=32 seed=101 t=23200 line_density=0.4654 u_rms=0.003822 ell_q=6.4 ell_u=9.58 mean_s=0.4573
+  ludwig n=32 seed=101 t=23600 line_density=0.4656 u_rms=0.003519 ell_q=6.18 ell_u=9.36 mean_s=0.4524
+  ludwig n=32 seed=101 t=24000 line_density=0.4778 u_rms=0.00336 ell_q=6.15 ell_u=9.15 mean_s=0.4485
+ludwig Time step loop total 214.902 s for 24000 steps on (32, 32, 32)
+  ludwig n=32 seed=202 t=400 line_density=0.671 u_rms=0.003226 ell_q=5.13 ell_u=7.6 mean_s=0.3874
+  ludwig n=32 seed=202 t=800 line_density=0.6108 u_rms=0.004035 ell_q=5.91 ell_u=8.43 mean_s=0.4209
+  ludwig n=32 seed=202 t=1200 line_density=0.5662 u_rms=0.004735 ell_q=6.5 ell_u=8.93 mean_s=0.4397
+  ludwig n=32 seed=202 t=1600 line_density=0.53 u_rms=0.005167 ell_q=6.81 ell_u=9.39 mean_s=0.446
+  ludwig n=32 seed=202 t=2000 line_density=0.4768 u_rms=0.005265 ell_q=6.93 ell_u=9.65 mean_s=0.4487
+  ludwig n=32 seed=202 t=2400 line_density=0.4848 u_rms=0.005161 ell_q=6.95 ell_u=9.82 mean_s=0.4498
+  ludwig n=32 seed=202 t=2800 line_density=0.4883 u_rms=0.005022 ell_q=6.99 ell_u=9.94 mean_s=0.4493
+  ludwig n=32 seed=202 t=3200 line_density=0.4918 u_rms=0.004957 ell_q=7.11 ell_u=10 mean_s=0.4502
+  ludwig n=32 seed=202 t=3600 line_density=0.5019 u_rms=0.004933 ell_q=7.32 ell_u=10.2 mean_s=0.4522
+  ludwig n=32 seed=202 t=4000 line_density=0.4718 u_rms=0.005024 ell_q=7.47 ell_u=10.3 mean_s=0.4575
+  ludwig n=32 seed=202 t=4400 line_density=0.456 u_rms=0.004886 ell_q=7.17 ell_u=10.2 mean_s=0.4621
+  ludwig n=32 seed=202 t=4800 line_density=0.4431 u_rms=0.004505 ell_q=6.74 ell_u=10 mean_s=0.4626
+  ludwig n=32 seed=202 t=5200 line_density=0.4333 u_rms=0.004257 ell_q=6.5 ell_u=9.94 mean_s=0.4626
+  ludwig n=32 seed=202 t=5600 line_density=0.4324 u_rms=0.004296 ell_q=6.53 ell_u=10 mean_s=0.4625
+  ludwig n=32 seed=202 t=6000 line_density=0.4565 u_rms=0.004577 ell_q=6.83 ell_u=10.2 mean_s=0.4622
+  ludwig n=32 seed=202 t=6400 line_density=0.4471 u_rms=0.004961 ell_q=7.24 ell_u=10.5 mean_s=0.4618
+  ludwig n=32 seed=202 t=6800 line_density=0.4734 u_rms=0.00533 ell_q=7.63 ell_u=10.5 mean_s=0.4619
+  ludwig n=32 seed=202 t=7200 line_density=0.486 u_rms=0.005416 ell_q=7.79 ell_u=10.5 mean_s=0.4647
+  ludwig n=32 seed=202 t=7600 line_density=0.4683 u_rms=0.005044 ell_q=7.73 ell_u=10.3 mean_s=0.4648
+  ludwig n=32 seed=202 t=8000 line_density=0.4504 u_rms=0.004414 ell_q=7.81 ell_u=10 mean_s=0.4673
+  ludwig n=32 seed=202 t=8400 line_density=0.4376 u_rms=0.003871 ell_q=8.13 ell_u=9.91 mean_s=0.4762
+  ludwig n=32 seed=202 t=8800 line_density=0.4109 u_rms=0.003973 ell_q=8.35 ell_u=10 mean_s=0.4815
+  ludwig n=32 seed=202 t=9200 line_density=0.3838 u_rms=0.004733 ell_q=8.49 ell_u=10.2 mean_s=0.4839
+  ludwig n=32 seed=202 t=9600 line_density=0.3636 u_rms=0.00564 ell_q=8.43 ell_u=10.4 mean_s=0.483
+  ludwig n=32 seed=202 t=10000 line_density=0.3556 u_rms=0.006289 ell_q=8.16 ell_u=10.6 mean_s=0.4786
+  ludwig n=32 seed=202 t=10400 line_density=0.3455 u_rms=0.006461 ell_q=7.76 ell_u=10.6 mean_s=0.4725
+  ludwig n=32 seed=202 t=10800 line_density=0.3231 u_rms=0.006265 ell_q=7.3 ell_u=10.7 mean_s=0.4656
+  ludwig n=32 seed=202 t=11200 line_density=0.2965 u_rms=0.005979 ell_q=6.93 ell_u=10.7 mean_s=0.4586
+  ludwig n=32 seed=202 t=11600 line_density=0.3026 u_rms=0.005714 ell_q=6.76 ell_u=10.7 mean_s=0.4509
+  ludwig n=32 seed=202 t=12000 line_density=0.3147 u_rms=0.00556 ell_q=6.88 ell_u=10.8 mean_s=0.4489
+  ludwig n=32 seed=202 t=12400 line_density=0.3278 u_rms=0.00594 ell_q=7.46 ell_u=10.9 mean_s=0.4645
+  ludwig n=32 seed=202 t=12800 line_density=0.3128 u_rms=0.006111 ell_q=7.56 ell_u=10.9 mean_s=0.4694
+  ludwig n=32 seed=202 t=13200 line_density=0.3146 u_rms=0.005663 ell_q=7.19 ell_u=10.8 mean_s=0.468
+  ludwig n=32 seed=202 t=13600 line_density=0.3312 u_rms=0.004833 ell_q=6.78 ell_u=10.6 mean_s=0.4643
+  ludwig n=32 seed=202 t=14000 line_density=0.3739 u_rms=0.003961 ell_q=6.66 ell_u=10.4 mean_s=0.4621
+  ludwig n=32 seed=202 t=14400 line_density=0.4202 u_rms=0.003282 ell_q=6.88 ell_u=10.2 mean_s=0.4684
+  ludwig n=32 seed=202 t=14800 line_density=0.375 u_rms=0.003213 ell_q=7.32 ell_u=10.3 mean_s=0.4784
+  ludwig n=32 seed=202 t=15200 line_density=0.37 u_rms=0.004203 ell_q=7.98 ell_u=10.6 mean_s=0.4815
+  ludwig n=32 seed=202 t=15600 line_density=0.3748 u_rms=0.005769 ell_q=8.72 ell_u=10.8 mean_s=0.4836
+  ludwig n=32 seed=202 t=16000 line_density=0.3441 u_rms=0.006803 ell_q=8.88 ell_u=10.9 mean_s=0.483
+  ludwig n=32 seed=202 t=16400 line_density=0.3122 u_rms=0.006687 ell_q=8.48 ell_u=10.8 mean_s=0.4792
+  ludwig n=32 seed=202 t=16800 line_density=0.2468 u_rms=0.005803 ell_q=7.94 ell_u=10.7 mean_s=0.4739
+  ludwig n=32 seed=202 t=17200 line_density=0.2096 u_rms=0.004783 ell_q=7.7 ell_u=10.4 mean_s=0.4704
+  ludwig n=32 seed=202 t=17600 line_density=0.1896 u_rms=0.004051 ell_q=7.96 ell_u=10.2 mean_s=0.4737
+  ludwig n=32 seed=202 t=18000 line_density=0.2005 u_rms=0.003762 ell_q=8.13 ell_u=10.2 mean_s=0.4781
+  ludwig n=32 seed=202 t=18400 line_density=0.2334 u_rms=0.004005 ell_q=8.12 ell_u=10.3 mean_s=0.479
+  ludwig n=32 seed=202 t=18800 line_density=0.2778 u_rms=0.004519 ell_q=7.84 ell_u=10.3 mean_s=0.4783
+  ludwig n=32 seed=202 t=19200 line_density=0.3337 u_rms=0.004945 ell_q=7.31 ell_u=10.4 mean_s=0.4743
+  ludwig n=32 seed=202 t=19600 line_density=0.3486 u_rms=0.005047 ell_q=6.69 ell_u=10.5 mean_s=0.4679
+  ludwig n=32 seed=202 t=20000 line_density=0.3704 u_rms=0.004681 ell_q=6.09 ell_u=10.5 mean_s=0.4605
+  ludwig n=32 seed=202 t=20400 line_density=0.3976 u_rms=0.003949 ell_q=5.65 ell_u=10.6 mean_s=0.4536
+  ludwig n=32 seed=202 t=20800 line_density=0.4332 u_rms=0.003162 ell_q=5.33 ell_u=10.5 mean_s=0.4477
+  ludwig n=32 seed=202 t=21200 line_density=0.4654 u_rms=0.002581 ell_q=5.14 ell_u=10.3 mean_s=0.4431
+  ludwig n=32 seed=202 t=21600 line_density=0.4887 u_rms=0.002323 ell_q=5.05 ell_u=9.93 mean_s=0.4415
+  ludwig n=32 seed=202 t=22000 line_density=0.5122 u_rms=0.002305 ell_q=5.02 ell_u=9.67 mean_s=0.4406
+  ludwig n=32 seed=202 t=22400 line_density=0.5157 u_rms=0.002428 ell_q=5.03 ell_u=9.62 mean_s=0.4401
+  ludwig n=32 seed=202 t=22800 line_density=0.5202 u_rms=0.002607 ell_q=5.09 ell_u=9.75 mean_s=0.4405
+  ludwig n=32 seed=202 t=23200 line_density=0.5078 u_rms=0.00271 ell_q=5.17 ell_u=9.85 mean_s=0.4407
+  ludwig n=32 seed=202 t=23600 line_density=0.5175 u_rms=0.002795 ell_q=5.3 ell_u=9.8 mean_s=0.4413
+  ludwig n=32 seed=202 t=24000 line_density=0.5456 u_rms=0.002927 ell_q=5.49 ell_u=9.71 mean_s=0.4426
+@@ turbulence grid=48^3 A0=0.1 kappa=0.02 zeta=0.01 xi=0 T=16000 burn=4000 every=400 seeds=[303]
+WALL_S 1025.946963 STEPS 16000 SITES 110592
+  volterra n=48 seed=303 t=400 line_density=0.6472 u_rms=0.003422 ell_q=5.08 ell_u=8.54 mean_s=0.3954
+  volterra n=48 seed=303 t=800 line_density=0.6003 u_rms=0.004059 ell_q=5.88 ell_u=9.24 mean_s=0.428
+  volterra n=48 seed=303 t=1200 line_density=0.5762 u_rms=0.004366 ell_q=6.37 ell_u=9.56 mean_s=0.4412
+  volterra n=48 seed=303 t=1600 line_density=0.5561 u_rms=0.00455 ell_q=6.66 ell_u=9.72 mean_s=0.4465
+  volterra n=48 seed=303 t=2000 line_density=0.5434 u_rms=0.00472 ell_q=6.88 ell_u=9.84 mean_s=0.4503
+  volterra n=48 seed=303 t=2400 line_density=0.5255 u_rms=0.004926 ell_q=7.03 ell_u=10.1 mean_s=0.453
+  volterra n=48 seed=303 t=2800 line_density=0.5203 u_rms=0.005159 ell_q=7.15 ell_u=10.5 mean_s=0.4552
+  volterra n=48 seed=303 t=3200 line_density=0.517 u_rms=0.005422 ell_q=7.27 ell_u=11 mean_s=0.4561
+  volterra n=48 seed=303 t=3600 line_density=0.507 u_rms=0.005748 ell_q=7.37 ell_u=11.8 mean_s=0.4572
+  volterra n=48 seed=303 t=4000 line_density=0.4973 u_rms=0.006025 ell_q=7.42 ell_u=12.6 mean_s=0.4579
+  volterra n=48 seed=303 t=4400 line_density=0.4895 u_rms=0.006171 ell_q=7.45 ell_u=13.1 mean_s=0.458
+  volterra n=48 seed=303 t=4800 line_density=0.4854 u_rms=0.006168 ell_q=7.5 ell_u=13.3 mean_s=0.4585
+  volterra n=48 seed=303 t=5200 line_density=0.4833 u_rms=0.006002 ell_q=7.48 ell_u=13.1 mean_s=0.4593
+  volterra n=48 seed=303 t=5600 line_density=0.4761 u_rms=0.005803 ell_q=7.42 ell_u=13 mean_s=0.4593
+  volterra n=48 seed=303 t=6000 line_density=0.4633 u_rms=0.00574 ell_q=7.43 ell_u=13.1 mean_s=0.4588
+  volterra n=48 seed=303 t=6400 line_density=0.4509 u_rms=0.005906 ell_q=7.58 ell_u=13.3 mean_s=0.4607
+  volterra n=48 seed=303 t=6800 line_density=0.4554 u_rms=0.006198 ell_q=7.81 ell_u=13.7 mean_s=0.4634
+  volterra n=48 seed=303 t=7200 line_density=0.4721 u_rms=0.006467 ell_q=8.02 ell_u=13.9 mean_s=0.4651
+  volterra n=48 seed=303 t=7600 line_density=0.487 u_rms=0.006569 ell_q=8.12 ell_u=13.9 mean_s=0.4649
+  volterra n=48 seed=303 t=8000 line_density=0.4925 u_rms=0.006564 ell_q=8.09 ell_u=13.7 mean_s=0.4649
+  volterra n=48 seed=303 t=8400 line_density=0.4799 u_rms=0.00648 ell_q=7.93 ell_u=13.4 mean_s=0.4647
+  volterra n=48 seed=303 t=8800 line_density=0.4828 u_rms=0.006335 ell_q=7.73 ell_u=13.2 mean_s=0.4635
+  volterra n=48 seed=303 t=9200 line_density=0.4865 u_rms=0.006207 ell_q=7.58 ell_u=13.2 mean_s=0.4618
+  volterra n=48 seed=303 t=9600 line_density=0.4931 u_rms=0.006202 ell_q=7.53 ell_u=13.4 mean_s=0.4612
+  volterra n=48 seed=303 t=10000 line_density=0.5039 u_rms=0.006278 ell_q=7.56 ell_u=13.8 mean_s=0.4608
+  volterra n=48 seed=303 t=10400 line_density=0.4892 u_rms=0.006313 ell_q=7.62 ell_u=14.2 mean_s=0.4608
+  volterra n=48 seed=303 t=10800 line_density=0.4757 u_rms=0.006219 ell_q=7.63 ell_u=14.5 mean_s=0.4598
+  volterra n=48 seed=303 t=11200 line_density=0.4629 u_rms=0.006121 ell_q=7.64 ell_u=14.5 mean_s=0.4596
+  volterra n=48 seed=303 t=11600 line_density=0.448 u_rms=0.006036 ell_q=7.61 ell_u=14.4 mean_s=0.461
+  volterra n=48 seed=303 t=12000 line_density=0.4373 u_rms=0.005911 ell_q=7.55 ell_u=14.2 mean_s=0.4623
+  volterra n=48 seed=303 t=12400 line_density=0.4288 u_rms=0.005875 ell_q=7.52 ell_u=14.1 mean_s=0.4635
+  volterra n=48 seed=303 t=12800 line_density=0.4231 u_rms=0.006026 ell_q=7.61 ell_u=14.2 mean_s=0.4642
+  volterra n=48 seed=303 t=13200 line_density=0.4316 u_rms=0.006315 ell_q=7.76 ell_u=14.3 mean_s=0.4647
+  volterra n=48 seed=303 t=13600 line_density=0.4473 u_rms=0.006552 ell_q=7.88 ell_u=14.2 mean_s=0.4642
+  volterra n=48 seed=303 t=14000 line_density=0.4637 u_rms=0.006607 ell_q=7.92 ell_u=14 mean_s=0.4635
+  volterra n=48 seed=303 t=14400 line_density=0.475 u_rms=0.006501 ell_q=7.92 ell_u=13.8 mean_s=0.4635
+  volterra n=48 seed=303 t=14800 line_density=0.491 u_rms=0.006385 ell_q=8 ell_u=13.7 mean_s=0.4633
+  volterra n=48 seed=303 t=15200 line_density=0.5006 u_rms=0.006485 ell_q=8.21 ell_u=13.7 mean_s=0.4627
+  volterra n=48 seed=303 t=15600 line_density=0.4937 u_rms=0.006804 ell_q=8.46 ell_u=13.9 mean_s=0.4638
+  volterra n=48 seed=303 t=16000 line_density=0.4801 u_rms=0.007051 ell_q=8.56 ell_u=14.2 mean_s=0.4664
+ludwig Time step loop total 559.172 s for 16000 steps on (48, 48, 48)
+  ludwig n=48 seed=303 t=400 line_density=0.6367 u_rms=0.00355 ell_q=5.35 ell_u=8.53 mean_s=0.3912
+  ludwig n=48 seed=303 t=800 line_density=0.5785 u_rms=0.00418 ell_q=6.3 ell_u=9.38 mean_s=0.4265
+  ludwig n=48 seed=303 t=1200 line_density=0.5509 u_rms=0.004422 ell_q=6.88 ell_u=9.68 mean_s=0.4409
+  ludwig n=48 seed=303 t=1600 line_density=0.5274 u_rms=0.004584 ell_q=7.29 ell_u=9.82 mean_s=0.4479
+  ludwig n=48 seed=303 t=2000 line_density=0.5065 u_rms=0.004776 ell_q=7.58 ell_u=9.97 mean_s=0.4524
+  ludwig n=48 seed=303 t=2400 line_density=0.4977 u_rms=0.004982 ell_q=7.74 ell_u=10.3 mean_s=0.455
+  ludwig n=48 seed=303 t=2800 line_density=0.492 u_rms=0.005188 ell_q=7.84 ell_u=10.7 mean_s=0.4569
+  ludwig n=48 seed=303 t=3200 line_density=0.4887 u_rms=0.005367 ell_q=7.88 ell_u=11.1 mean_s=0.4573
+  ludwig n=48 seed=303 t=3600 line_density=0.4917 u_rms=0.005508 ell_q=7.94 ell_u=11.6 mean_s=0.4569
+  ludwig n=48 seed=303 t=4000 line_density=0.4892 u_rms=0.005554 ell_q=8.07 ell_u=12 mean_s=0.4579
+  ludwig n=48 seed=303 t=4400 line_density=0.4763 u_rms=0.005495 ell_q=8.3 ell_u=12.5 mean_s=0.4602
+  ludwig n=48 seed=303 t=4800 line_density=0.4632 u_rms=0.005433 ell_q=8.57 ell_u=12.8 mean_s=0.4628
+  ludwig n=48 seed=303 t=5200 line_density=0.4555 u_rms=0.00547 ell_q=8.84 ell_u=13 mean_s=0.4647
+  ludwig n=48 seed=303 t=5600 line_density=0.4547 u_rms=0.005549 ell_q=9.07 ell_u=13.2 mean_s=0.4659
+  ludwig n=48 seed=303 t=6000 line_density=0.4431 u_rms=0.005664 ell_q=9.18 ell_u=13.3 mean_s=0.4662
+  ludwig n=48 seed=303 t=6400 line_density=0.4455 u_rms=0.005842 ell_q=9.11 ell_u=13.4 mean_s=0.4662
+  ludwig n=48 seed=303 t=6800 line_density=0.4519 u_rms=0.006005 ell_q=8.88 ell_u=13.5 mean_s=0.4657
+  ludwig n=48 seed=303 t=7200 line_density=0.451 u_rms=0.006068 ell_q=8.57 ell_u=13.6 mean_s=0.4652
+  ludwig n=48 seed=303 t=7600 line_density=0.4553 u_rms=0.006063 ell_q=8.27 ell_u=13.6 mean_s=0.4635
+  ludwig n=48 seed=303 t=8000 line_density=0.4642 u_rms=0.005914 ell_q=8.06 ell_u=13.7 mean_s=0.4619
+  ludwig n=48 seed=303 t=8400 line_density=0.4678 u_rms=0.005652 ell_q=8.03 ell_u=13.6 mean_s=0.4615
+  ludwig n=48 seed=303 t=8800 line_density=0.4676 u_rms=0.005472 ell_q=8.21 ell_u=13.4 mean_s=0.462
+  ludwig n=48 seed=303 t=9200 line_density=0.4602 u_rms=0.005478 ell_q=8.47 ell_u=13.3 mean_s=0.4632
+  ludwig n=48 seed=303 t=9600 line_density=0.4538 u_rms=0.005742 ell_q=8.65 ell_u=13.2 mean_s=0.4642
+  ludwig n=48 seed=303 t=10000 line_density=0.4407 u_rms=0.006242 ell_q=8.7 ell_u=13.4 mean_s=0.4633
+  ludwig n=48 seed=303 t=10400 line_density=0.4377 u_rms=0.006813 ell_q=8.74 ell_u=13.7 mean_s=0.4622
+  ludwig n=48 seed=303 t=10800 line_density=0.4309 u_rms=0.0073 ell_q=8.86 ell_u=14 mean_s=0.4619
+  ludwig n=48 seed=303 t=11200 line_density=0.4223 u_rms=0.007531 ell_q=9.07 ell_u=14.3 mean_s=0.4641
+  ludwig n=48 seed=303 t=11600 line_density=0.4289 u_rms=0.007393 ell_q=9.32 ell_u=14.6 mean_s=0.4655
+  ludwig n=48 seed=303 t=12000 line_density=0.4405 u_rms=0.007083 ell_q=9.55 ell_u=14.6 mean_s=0.4675
+  ludwig n=48 seed=303 t=12400 line_density=0.4414 u_rms=0.006754 ell_q=9.57 ell_u=14.4 mean_s=0.4688
+  ludwig n=48 seed=303 t=12800 line_density=0.44 u_rms=0.006471 ell_q=9.32 ell_u=14.1 mean_s=0.4682
+  ludwig n=48 seed=303 t=13200 line_density=0.4412 u_rms=0.006296 ell_q=8.98 ell_u=13.9 mean_s=0.4662
+  ludwig n=48 seed=303 t=13600 line_density=0.4608 u_rms=0.006187 ell_q=8.72 ell_u=13.7 mean_s=0.4647
+  ludwig n=48 seed=303 t=14000 line_density=0.4622 u_rms=0.006053 ell_q=8.56 ell_u=13.5 mean_s=0.4638
+  ludwig n=48 seed=303 t=14400 line_density=0.46 u_rms=0.005943 ell_q=8.48 ell_u=13.3 mean_s=0.4636
+  ludwig n=48 seed=303 t=14800 line_density=0.4665 u_rms=0.00599 ell_q=8.46 ell_u=13.3 mean_s=0.4634
+  ludwig n=48 seed=303 t=15200 line_density=0.4664 u_rms=0.006305 ell_q=8.53 ell_u=13.6 mean_s=0.4635
+  ludwig n=48 seed=303 t=15600 line_density=0.4616 u_rms=0.006726 ell_q=8.63 ell_u=14 mean_s=0.463
+  ludwig n=48 seed=303 t=16000 line_density=0.4529 u_rms=0.007045 ell_q=8.72 ell_u=14.4 mean_s=0.463
+@@ active done in 4786 s
