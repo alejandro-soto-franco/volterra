@@ -40,6 +40,7 @@ volterra-dec/examples/dbg_*.rs
 # scratch for one comparison.
 !volterra-fd/examples/
 volterra-fd/examples/*
+!volterra-fd/examples/bench_cpu.rs
 !volterra-fd/examples/periodic_active_nematic.rs
 !volterra-fd/examples/analyse_periodic.py
 !volterra-fd/examples/plot_periodic.py

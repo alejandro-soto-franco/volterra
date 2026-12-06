@@ -24,8 +24,13 @@
 //!   defaults (`setup_matched`); `1e-3` is then the literal target with no
 //!   scale-matching construction. Validates (N=8 to convergence, N=100 at
 //!   the literal target, both presets) then times `volterra_tuned` at
-//!   N=100, six repeats across two batches.
+//!   N=100, six repeats.
+//! - `bookkeeping`: fused against split FIRE bookkeeping on the matched physics.
+//! - `throughput`: fixed-step matched FIRE, microseconds per site per step.
 //! - `all`: every phase above except `matched`, in order.
+//!
+//! `BENCH_N`, `BENCH_REPEATS` and `BENCH_NS` shrink the timed runs of `matched`,
+//! `bookkeeping` and `throughput` (`bench/run_all.sh --quick` sets them).
 //!
 //! Run: `./target/release/volterra-cuda <phase>` once built with `cargo
 //! oxide build volterra-cuda`.
@@ -40,6 +45,24 @@ use volterra_cuda::{Bookkeeping, Device, FireParams as GpuFireParams, LdgParams}
 
 const LITERAL_TARGET: f64 = 1e-3;
 const SCALE_MATCHED_TARGET: f64 = 2.09e-5;
+
+/// Timed repeats per row. `BENCH_REPEATS` overrides the default of six, so a
+/// smoke test can run one.
+fn bench_repeats() -> usize {
+    std::env::var("BENCH_REPEATS")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(6)
+}
+
+/// Grid size of the timed runs in the `matched` and `bookkeeping` phases.
+/// `BENCH_N` overrides the default of 100. Validation keeps its own sizes.
+fn bench_n() -> usize {
+    std::env::var("BENCH_N")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(100)
+}
 
 fn flatten(q: &QField3D) -> Vec<f64> {
     let mut out = Vec::with_capacity(q.len() * 5);
@@ -422,7 +445,7 @@ fn run_validation_matched_n100(
 }
 
 fn phase_matched(dev: &Device) -> Result<(), Box<dyn std::error::Error>> {
-    let n = 100usize;
+    let n = bench_n();
     let (p, _ldg) = setup_matched(n);
     let s0 = analytic_s0_matched(&p);
     println!(
@@ -452,31 +475,28 @@ fn phase_matched(dev: &Device) -> Result<(), Box<dyn std::error::Error>> {
         let q0 = QField3D::random_director_field(n, n, n, p.dx, s0, 42);
         let q0_flat = flatten(&q0);
 
-        // Untimed warm-up, then 3 timed repeats, two independent batches (6
-        // total), same protocol as `phase_time_tuned`.
+        // Untimed warm-up, then `bench_repeats()` timed repeats (six by
+        // default), same protocol as `phase_time_tuned`.
         let (_warm_t, warm_iters, _warm_fm, warm_ok) =
             timed_run(dev, preset, p.dt, LITERAL_TARGET, 2000, &q0_flat, &ldg)?;
         if !warm_ok {
             return Err("[matched] warm-up run did not reach target".into());
         }
 
-        let mut times = Vec::with_capacity(6);
-        let mut iters_seen = Vec::with_capacity(6);
-        for batch in 0..2 {
-            for rep in 0..3 {
-                let (t, iters, force_max, ok) =
-                    timed_run(dev, preset, p.dt, LITERAL_TARGET, 2000, &q0_flat, &ldg)?;
-                if !ok {
-                    return Err(
-                        format!("[matched] batch {batch} rep {rep}: did not reach target").into(),
-                    );
-                }
-                println!(
-                    "[matched/{preset_name}] GPU FIRE literal (1e-3) batch={batch} rep={rep} N={n} steps={iters} force_max={force_max:.6e} wall={t:.4}s"
-                );
-                times.push(t);
-                iters_seen.push(iters);
+        let reps = bench_repeats();
+        let mut times = Vec::with_capacity(reps);
+        let mut iters_seen = Vec::with_capacity(reps);
+        for rep in 0..reps {
+            let (t, iters, force_max, ok) =
+                timed_run(dev, preset, p.dt, LITERAL_TARGET, 2000, &q0_flat, &ldg)?;
+            if !ok {
+                return Err(format!("[matched] rep {rep}: did not reach target").into());
             }
+            println!(
+                "[matched/{preset_name}] GPU FIRE literal (1e-3) rep={rep} N={n} steps={iters} force_max={force_max:.6e} wall={t:.4}s"
+            );
+            times.push(t);
+            iters_seen.push(iters);
         }
         let mean = times.iter().sum::<f64>() / times.len() as f64;
         let min = times.iter().cloned().fold(f64::INFINITY, f64::min);
@@ -611,7 +631,7 @@ fn phase_time_tuned(dev: &Device) -> Result<(), Box<dyn std::error::Error>> {
 /// comparable. The converged fields are compared as well.
 fn phase_bookkeeping(dev: &Device) -> Result<(), Box<dyn std::error::Error>> {
     let preset = &MATCHED_TUNED_PRESET;
-    let n = 100usize;
+    let n = bench_n();
     let (p, ldg) = setup_matched(n);
     let s0 = analytic_s0_matched(&p);
     let q0 = QField3D::random_director_field(n, n, n, p.dx, s0, 42);
@@ -630,9 +650,10 @@ fn phase_bookkeeping(dev: &Device) -> Result<(), Box<dyn std::error::Error>> {
             return Err(format!("[bookkeeping] {label}: warm-up did not reach target").into());
         }
 
-        let mut times = Vec::with_capacity(6);
+        let reps = bench_repeats();
+        let mut times = Vec::with_capacity(reps);
         let mut iters = warm.iterations;
-        for rep in 0..6 {
+        for rep in 0..reps {
             let t0 = Instant::now();
             let r = dev.fire_minimize_with(&q0_flat, &ldg, &params, mode)?;
             let t = t0.elapsed().as_secs_f64();
@@ -687,6 +708,43 @@ fn phase_bookkeeping(dev: &Device) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// Fixed-step throughput of the fused FIRE minimiser on the matched physics:
+/// microseconds per site per step, upload and readback included, as in
+/// open-Qmin's timed region. `BENCH_NS` lists `N:STEPS` pairs.
+///
+/// A zero force cutoff is never met, so exactly `STEPS` iterations run.
+/// Correctness comes first: the matched N=8 check must pass before any timing.
+fn phase_throughput(dev: &Device) -> Result<(), Box<dyn std::error::Error>> {
+    run_validation_matched_n8(dev, &MATCHED_TUNED_PRESET)?;
+    let spec = std::env::var("BENCH_NS")
+        .unwrap_or_else(|_| "20:1000,30:1000,50:500,75:200,100:100,150:40,200:20".into());
+    let reps = bench_repeats();
+    for pair in spec.split(',') {
+        let (ns, steps_s) = pair.split_once(':').ok_or("BENCH_NS needs N:STEPS pairs")?;
+        let n: usize = ns.parse()?;
+        let steps: usize = steps_s.parse()?;
+        let (p, ldg) = setup_matched(n);
+        let s0 = analytic_s0_matched(&p);
+        let q0 = QField3D::random_director_field(n, n, n, p.dx, s0, 42);
+        let q0_flat = flatten(&q0);
+        let params = (MATCHED_TUNED_PRESET.gpu)(p.dt, 0.0, steps);
+        let sites = (n * n * n) as f64;
+        // Untimed warm-up.
+        dev.fire_minimize(&q0_flat, &ldg, &params)?;
+        for rep in 0..reps {
+            let t0 = Instant::now();
+            let r = dev.fire_minimize(&q0_flat, &ldg, &params)?;
+            let t = t0.elapsed().as_secs_f64();
+            println!(
+                "[throughput] N={n} rep={rep} steps={} wall={t:.6}s us_site_step={:.6}",
+                r.iterations,
+                t * 1e6 / (sites * r.iterations as f64)
+            );
+        }
+    }
+    Ok(())
+}
+
 fn phase_kernels(dev: &Device) -> Result<(), Box<dyn std::error::Error>> {
     let n = 100usize;
     let (p, ldg) = setup(n);
@@ -734,6 +792,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "kernels" => phase_kernels(&dev)?,
         "bookkeeping" => phase_bookkeeping(&dev)?,
         "matched" => phase_matched(&dev)?,
+        "throughput" => phase_throughput(&dev)?,
         "all" => {
             phase_roofline(&dev)?;
             phase_validate(&dev)?;
@@ -742,7 +801,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         other => {
             return Err(format!(
-                "unknown phase '{other}'; expected roofline|validate|time-tuned|kernels|matched|all"
+                "unknown phase '{other}'; expected roofline|validate|time-tuned|kernels|bookkeeping|matched|throughput|all"
             )
             .into());
         }
