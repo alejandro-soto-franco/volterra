@@ -33,7 +33,7 @@ fn wet_2d_matches_captured_oracle_bit_for_bit() {
     assert_eq!(stats.len(), oracle_means.len(), "snapshot count mismatch");
 }
 
-// Captured on the pre-refactor implementation (commit before Task 2.9 refactor).
+// Captured on the implementation before the refactor.
 // Recaptured for 0.10.0, where the 2D active stress became -zeta Q; the
 // refactor equivalence it first recorded was checked on the earlier sign.
 // 8x8 grid, noise_amp=0.01, QField2D::random_perturbation(8,8,1.0,0.001,42),

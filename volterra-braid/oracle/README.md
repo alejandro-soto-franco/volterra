@@ -33,7 +33,7 @@ uv run braid_tracker_v2.py
 The cross-check imports the compiled `volterra` extension. Build it first:
 
 ```bash
-cd <workspace root>            # ~/volterra
+cd <workspace root>
 maturin develop --release      # builds + installs `volterra` into .venv
 .venv/bin/python volterra-braid/oracle/cross_check.py
 # or, with the venv active:  uv run --active volterra-braid/oracle/cross_check.py
@@ -46,7 +46,7 @@ braid-group stage alone, decoupled from the active-nematic PDE solve.
 ### Against the unmodified published script
 
 ```bash
-cd <workspace root>            # ~/volterra
+cd <workspace root>
 maturin develop --release
 .venv/bin/python volterra-braid/oracle/compare_cgpo.py            # golden + silver
 .venv/bin/python volterra-braid/oracle/compare_cgpo.py --no-real  # volterra side only (fast)

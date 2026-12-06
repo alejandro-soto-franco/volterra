@@ -4,7 +4,7 @@
 """SP2: generate a single-phase-point, reproducible reference runner from the
 unmodified CGPO flow-solver.py.
 
-Reads ~/Chaos-Generating-Periodic-Orbits/flow-solver.py and applies a small set
+Reads Chaos-Generating-Periodic-Orbits/flow-solver.py from a local checkout and applies a small set
 of documented, asserted string patches to produce `flow_solver_run.py` in this
 directory:
 

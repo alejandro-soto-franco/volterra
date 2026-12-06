@@ -1,7 +1,7 @@
 //! Beris–Edwards molecular field and stress kernels.
 //!
 //! Ports the following numba functions from
-//! `~/Chaos-Generating-Periodic-Orbits/flow-solver.py`:
+//! `Chaos-Generating-Periodic-Orbits/flow-solver.py`:
 //!
 //! - `H_S_from_Q`: molecular field H_ij (LdG bulk + K∇²Q) and co-rotation S_ij
 //! - `get_Erickson_stress`: Ericksen elastic stress contribution to Π_S

@@ -2,7 +2,7 @@ use rayon::prelude::*;
 /// Epitrochoid boundary construction (cardioid, nephroid, trefoiloid).
 ///
 /// Ports the `'epitrochoid'` branch of `set_boundary` from
-/// `~/Chaos-Generating-Periodic-Orbits/flow-solver.py`, generalised from that
+/// `Chaos-Generating-Periodic-Orbits/flow-solver.py`, generalised from that
 /// script's fixed 2-cusp nephroid to the whole epitrochoid family of
 /// arXiv:2503.10880 Eq. SI.6.
 ///
@@ -466,7 +466,7 @@ fn circular_is_inside(x: usize, y: usize, radius: usize) -> bool {
 /// `(radius, radius)`.
 ///
 /// Faithfully ports the `'circular'` branch of `set_boundary` in
-/// `~/Chaos-Generating-Periodic-Orbits/flow-solver.py`. This is the boundary
+/// `Chaos-Generating-Periodic-Orbits/flow-solver.py`. This is the boundary
 /// used for the paper's circular-confinement results (Klein et al.,
 /// arXiv:2503.10880, Eq. 1 and Figs. 2-4): a smooth disk with a tangential
 /// anchoring direction that winds through angle `2*pi*q` around the

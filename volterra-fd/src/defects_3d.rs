@@ -1,5 +1,3 @@
-// ~/volterra/volterra-solver/src/defects_3d.rs
-
 //! 3-D disclination detection and event tracking.
 //!
 //! Wraps the three-layer pipeline exposed by `cartan_geo::disclination`:

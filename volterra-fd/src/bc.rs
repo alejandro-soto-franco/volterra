@@ -1,7 +1,7 @@
 //! Boundary condition kernels for the 2D solver.
 //!
 //! Ports the five BC functions from
-//! `~/Chaos-Generating-Periodic-Orbits/flow-solver.py` lines 555–630:
+//! `Chaos-Generating-Periodic-Orbits/flow-solver.py` lines 555–630:
 //!
 //! - [`apply_u_boundary_conditions`]: no-slip, u=0 on both boundary layers.
 //! - [`apply_ss_boundary_conditions`]: zero saddle-splay on boundary cells

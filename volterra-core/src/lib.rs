@@ -1,5 +1,3 @@
-// ~/volterra/volterra-core/src/lib.rs
-
 //! # volterra-core
 //!
 //! Trait definitions, error types, and shared parameters for the volterra framework.

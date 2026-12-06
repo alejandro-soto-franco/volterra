@@ -903,7 +903,7 @@ impl PyBechStats3D {
 /// A reconstructed disclination line: ordered vertices with Frenet–Serret geometry.
 ///
 /// Wraps `cartan_geo::DisclinationLine`. Instances are produced by the runner
-/// (Task 17) and are read-only from Python.
+/// and are read-only from Python.
 #[pyclass(name = "DisclinationLine", from_py_object)]
 #[derive(Clone)]
 pub struct PyDisclinationLine {

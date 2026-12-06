@@ -4,7 +4,7 @@ This note records the runtime and numerical agreement of `volterra-fd` with `flo
 
 Date: 2026-06-13. The case is a confined nephroid (epitrochoid q=2, k=2) with active
 Beris–Edwards dynamics and relaxation Stokes flow. `volterra-fd` is a Rust port of the CGPO
-finite-difference solver `~/Chaos-Generating-Periodic-Orbits/flow-solver.py` (Brandon et al.).
+finite-difference solver `flow-solver.py` from Chaos-Generating-Periodic-Orbits (Brandon et al.).
 All numbers below use Lx=Ly=100, als=1, ncl=9 (the paper's silver point), dt=1e-4,
 max_p_iters=50, and identical LdG and activity constants (K=2¹⁴, γ=100, η=√(10K), ρ=1, χ=1,
 λ=0.7, S₀=√2).
@@ -99,7 +99,7 @@ lets the manifold and braid results inherit that agreement.
 ## Reproduce
 
 ```bash
-cd ~/volterra && cargo test -p volterra-fd            # CGPO comparison tests (19)
+cargo test -p volterra-fd            # CGPO comparison tests (19)
 cargo build --release -p volterra-fd --bin fd
 FD_LX=100 FD_ALS=1 FD_NCL=9 FD_MAX_P_ITERS=50 \
   FD_MAX_STEPS=20000 FD_SAVE_EVERY=20000 FD_OUT=/tmp/r ./target/release/fd  # Rust timing

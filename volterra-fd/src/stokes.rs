@@ -1,7 +1,7 @@
 //! Stokes / pressure-relaxation solver.
 //!
 //! Ports the following numba functions from
-//! `~/Chaos-Generating-Periodic-Orbits/flow-solver.py` (lines ~166–392):
+//! `Chaos-Generating-Periodic-Orbits/flow-solver.py` (lines ~166–392):
 //!
 //! - [`calculate_pressure_terms`]: builds the ∇·F − ρ·(∂ᵢuⱼ∂ⱼuᵢ) increment
 //!   onto the pressure-Poisson RHS (called after `div_vector` has set the base).

@@ -2,7 +2,7 @@
 
 Requires the compiled extension (it is not on PyPI with these symbols yet):
 
-    cd <workspace root>            # ~/volterra
+    cd <workspace root>
     maturin develop --release
     .venv/bin/python volterra-braid/examples/braid_demo.py
 

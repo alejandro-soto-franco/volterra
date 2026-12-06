@@ -1,5 +1,4 @@
 #![allow(clippy::needless_range_loop)]
-// ~/volterra/volterra-solver/src/runner_3d.rs
 
 //! High-level 3D simulation runners for dry active nematic and BECH
 //! (Beris–Edwards + Cahn–Hilliard) models.

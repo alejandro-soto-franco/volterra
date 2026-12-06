@@ -33,7 +33,7 @@ fn dry_2d_matches_captured_oracle_bit_for_bit() {
     assert_eq!(stats.len(), oracle_means.len(), "snapshot count mismatch");
 }
 
-// Captured on the pre-refactor implementation (commit before Task 2.8 refactor).
+// Captured on the implementation before the refactor.
 // 8x8 grid, noise_amp=0.01, QField2D::random_perturbation(8,8,1.0,0.001,42),
 // run_dry_active_nematic(&q0, &p, 6, 2) -> 4 snapshots at steps 0,2,4,6.
 const ORACLE_FIELD: [f64; 128] = [

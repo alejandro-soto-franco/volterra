@@ -12,7 +12,7 @@
 //! # Stencil notes
 //!
 //! All operators faithfully replicate the Python/Numba stencils from
-//! `~/Chaos-Generating-Periodic-Orbits/flow-solver.py` lines 783–898.
+//! `Chaos-Generating-Periodic-Orbits/flow-solver.py` lines 783–898.
 //!
 //! Grid spacing `dx = 1` throughout (the Python solver uses unit spacing).
 //!

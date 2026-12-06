@@ -130,4 +130,4 @@ if __name__ == "__main__":
     test_disclination_classes_importable()
     test_run_dry_active_nematic_3d_dry()
     test_run_bech_3d()
-    print("\nAll Task 17 integration tests PASSED")
+    print("\nAll 3D binding integration tests passed")

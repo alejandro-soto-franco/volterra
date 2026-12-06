@@ -23,7 +23,6 @@ the result with the committed Lean in `lean/IndexCore/`, builds the proofs and c
 their axioms. It fails on a test failure, on drift between the Rust and the committed
 translation and on any axiom beyond the standard three.
 
-Tools: the Aeneas nightly `nightly-2026.09.24-557f7a1` at `~/local/aeneas` (override
-with `AENEAS_HOME`). That build bundles the Charon its Lean backend expects. Charon needs the
+Tools: the Aeneas nightly `nightly-2026.09.24-557f7a1`, located through `AENEAS_HOME`. That build bundles the Charon its Lean backend expects. Charon needs the
 Rust toolchain `nightly-2026-09-17`. The Lean project uses Lean and Mathlib v4.31.0 and
 takes Aeneas from git at the same commit.

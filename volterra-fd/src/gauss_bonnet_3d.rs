@@ -1,5 +1,3 @@
-// ~/volterra/volterra-solver/src/gauss_bonnet_3d.rs
-
 //! Gauss–Bonnet Euler characteristic observable for the phi_l isosurface.
 //!
 //! ## Physics

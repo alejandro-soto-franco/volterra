@@ -1,5 +1,3 @@
-// ~/volterra/volterra/src/lib.rs
-
 //! # volterra
 //!
 //! Covariant active nematics simulation on Riemannian manifolds.

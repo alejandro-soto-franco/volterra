@@ -1,5 +1,4 @@
 #![allow(clippy::needless_range_loop)]
-// ~/volterra/volterra-solver/src/ch_3d.rs
 
 //! ETD (exponential time differencing) integrator for the Cahn–Hilliard equation
 //! on a 3D periodic grid.

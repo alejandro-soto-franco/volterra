@@ -13,7 +13,7 @@
 //! (`mol_field_3d`) and belong here if those are consolidated.
 //!
 //! This crate is a complete Rust port of the solver in
-//! `~/Chaos-Generating-Periodic-Orbits/flow-solver.py`. Every kernel matches the
+//! `Chaos-Generating-Periodic-Orbits/flow-solver.py`. Every kernel matches the
 //! Python numba reference to rounding (the golden-data tests under `tests/ref/`
 //! are the contract). It provides the simulation parameters, the confinement
 //! boundary constructions, the physics kernels, and a hardened run harness.

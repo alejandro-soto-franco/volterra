@@ -1,7 +1,7 @@
 //! Full timestep driver for the 2D solver.
 //!
 //! Ports `update_step_inner` and `update_step` from
-//! `~/Chaos-Generating-Periodic-Orbits/flow-solver.py` lines 738–767.
+//! `Chaos-Generating-Periodic-Orbits/flow-solver.py` lines 738–767.
 //!
 //! # Step ordering (matching Python `update_step_inner`)
 //!
