@@ -4,22 +4,22 @@
 Generalises `extract_braid.py` from the steady-winding circle to any
 confinement the `fd` driver can build. Two things change with the geometry:
 
-- The interior mask is read from the run's own `mask.txt` rather than
-  recomputed. An epitrochoid's interior test is a root solve per cell, so
-  recomputing it here would mean porting that solve into Python.
+- The interior mask is read from the run's own `mask.txt`. An epitrochoid's
+  interior test is a root solve per cell, so recomputing it here would mean
+  porting that solve into Python.
 - Defects are split by charge, and only the positive ones enter the braid. On
   the circle every defect in the braiding regime is a +1/2, so the split is a
-  no-op there. On an epitrochoid each regularised cusp pins a -1/2 defect,
-  which is stationary, sits against the boundary, and is not a braid strand.
+  no-op there. On an epitrochoid each regularised cusp pins a -1/2 defect.
+  That defect is stationary, sits against the boundary, and is no braid strand.
 
 Usage:
     python analyse_run.py <run_dir> [threshold] [--min-window N] [--winding]
 
-`run_dir` is the directory holding `Q/`, `mask.txt` and `meta.json`.
+`run_dir` is the directory containing `Q/`, `mask.txt` and `meta.json`.
 
 `--winding` swaps the published Jacobian-and-threshold detector for plaquette
-winding of the director, which carries no threshold. A threshold calibrated at
-one coherence length is wrong at another, and every epitrochoid point in
+winding of the director. That detector has no threshold, and a threshold
+calibrated at one coherence length is wrong at another. Every epitrochoid point in
 arXiv:2503.10880 Fig. 7 sits an order of magnitude in coherence length away from
 the circle runs the published threshold of 0.1 was set for. This implementation
 is deliberately independent of `volterra_braid::detect_defects_winding`, so
@@ -53,8 +53,8 @@ def detect_defects_winding(qxx, qxy, nx, ny, mask):
     line field is defined modulo, so every bond of the contour is a tie. The two
     implementations break those ties differently and report +2 against +2.5 on
     the same field. Reading an integer core takes a contour wide enough that
-    each bond turns by less than a right angle. Half-integer cores, which is
-    what an active nematic makes, agree exactly.
+    each bond turns by less than a right angle. Half-integer cores, the kind an
+    active nematic makes, agree exactly.
     """
     qxx = np.asarray(qxx, float).reshape(nx, ny)
     qxy = np.asarray(qxy, float).reshape(nx, ny)

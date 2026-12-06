@@ -1,7 +1,7 @@
 //! Bounded three-dimensional Stokes flow on a tetrahedral complex.
 //!
 //! `stokes_solve_3d` in `volterra-fd` is spectral and periodic, and a chamber
-//! wall there is a mask on the velocity, which leaves a slip layer of unmeasured
+//! wall there is a mask on the velocity. That leaves a slip layer of unmeasured
 //! thickness and abandons exact incompressibility where it matters most. A chip
 //! chamber is a slab of finite depth, so the depth-averaged two-dimensional
 //! model is an approximation whose error nobody has measured. This solver
@@ -36,7 +36,7 @@
 //!
 //! One matrix therefore serves every viscosity, and a viscosity sweep reuses one
 //! factorisation. Eliminating `w` gives a velocity block
-//! `M2 d1 M1^-1 d1^T M2`, which is symmetric positive semi-definite: that sign
+//! `M2 d1 M1^-1 d1^T M2`, symmetric positive semi-definite: that sign
 //! is the difference between viscous dissipation and viscous growth, and it is
 //! what fixes the sign of the first row against its transpose.
 //!
@@ -68,7 +68,7 @@
 //! `p_t = c |T_t|`, so one cell's pressure is pinned and its equation dropped.
 //! That equation is implied by the others exactly when the prescribed fluxes sum
 //! to zero over the boundary, and a boundary condition violating that is
-//! rejected rather than answered in a least-squares sense.
+//! rejected and not answered in a least-squares sense.
 
 use faer::Mat;
 use faer::linalg::solvers::SolveCore;
@@ -92,7 +92,7 @@ pub enum Inversion {
     /// MINRES against the Riesz map of the natural norms: `H(curl)` for the
     /// vorticity, `H(div)` for the velocity, `L2` for the pressure. The
     /// preconditioner has no parameter, and the iteration counts it reaches are
-    /// measured in `examples/stokes3d_minres.rs` rather than assumed.
+    /// measured in `examples/stokes3d_minres.rs`.
     Minres {
         /// How the Riesz blocks are inverted.
         mode: RieszMode,
@@ -159,7 +159,7 @@ pub struct BoundedStokes3D {
     d1: CsMat<f64>,
     d2: CsMat<f64>,
     m2: CsMat<f64>,
-    /// The diagonal of `M3`, which is the reciprocal cell volume.
+    /// The diagonal of `M3`: the reciprocal cell volume.
     m3: Vec<f64>,
     /// The free faces, in reduced order.
     free_faces: Vec<usize>,
@@ -475,7 +475,7 @@ pub struct Flow3D {
     /// Pressure 3-form, one entry per cell: the pressure times the cell volume,
     /// with the pinned cell at zero.
     pub pressure: Vec<f64>,
-    /// The largest cellwise net outflux, which is the incompressibility the
+    /// The largest cellwise net outflux: the incompressibility the
     /// masked spectral solver never had.
     pub divergence_residual: f64,
     /// What the iterative inversion did, absent for a direct solve.
@@ -484,12 +484,12 @@ pub struct Flow3D {
 
 impl Flow3D {
     /// The velocity vector at a point of a cell, from the lowest-order
-    /// Raviart-Thomas reconstruction.
+    /// Raviart–Thomas reconstruction.
     ///
     /// For the face opposite vertex `l` of a cell of volume `V`, the basis field
     /// `(x - p_l) / (3 V)` has unit outward flux through that face and none
     /// through the other three, so the velocity is the signed sum of the four
-    /// face fluxes against it. The sign is `d2[t, f]`, which turns a canonically
+    /// face fluxes against it. The sign is `d2[t, f]`; it turns a canonically
     /// oriented flux into an outward one.
     pub fn velocity_in_cell(&self, mesh: &TetComplex, t: usize, x: [f64; 3]) -> [f64; 3] {
         let v = 3.0 * mesh.tet_volume(t);
@@ -575,7 +575,7 @@ impl Flow3D {
         }
     }
 
-    /// The kinetic-energy-like norm of the flux, `sqrt(u^T M2 u)`, which is the
+    /// The kinetic-energy-like norm of the flux, `sqrt(u^T M2 u)`, the
     /// L2 norm of the velocity field.
     pub fn velocity_norm(&self, m2: &CsMat<f64>) -> f64 {
         let mut s = 0.0;

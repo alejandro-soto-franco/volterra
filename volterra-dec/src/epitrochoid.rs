@@ -250,11 +250,8 @@ pub fn epitrochoid_mesh(q: f64, r: f64, n_boundary: usize, interior_spacing: f64
         for iy in 0..=ny_grid {
             let x = x_min + ix as f64 * interior_spacing;
             let y = y_min + iy as f64 * interior_spacing;
-            // Must be inside the epitrochoid polygon with inset margin.
-            // We test both the raw point and a margin-inset check using a slightly
-            // contracted polygon test (done by testing multiple offsets).
-            // Simpler: just test whether the point is strictly inside the polygon
-            // and at least the tolerance away from any boundary vertex, in Euclidean distance.
+            // Keep the point if it is strictly inside the polygon and at least
+            // the tolerance away from any boundary vertex, in Euclidean distance.
             if !point_in_polygon([x, y], &boundary_pts) {
                 continue;
             }

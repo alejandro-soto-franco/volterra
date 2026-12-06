@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-dump_step_p.py — Dump intermediate pressure fields for debugging.
+dump_step_p.py: Dump intermediate pressure fields for debugging.
 Uses correct numba kernels (not the buggy inline version in dump_step_debug.py).
 """
 

@@ -3,7 +3,7 @@
 // PyO3 bindings for the confined active nematic run.
 //
 // Exposed to Python (import volterra):
-//   volterra.ConfinedRun -- Beris-Edwards on a conforming mesh, stepped from Python
+//   volterra.ConfinedRun -- Beris–Edwards on a conforming mesh, stepped from Python
 
 use numpy::ndarray::{Array1, Array2};
 use numpy::{AllowTypeChange, IntoPyArray, PyArray1, PyArray2, PyArrayLike2};
@@ -22,24 +22,24 @@ use crate::mesh::PyConfinedMesh;
 ///
 /// The scheme is the one the Rust driver uses. At each step the Stokes problem
 /// is solved for the velocity from the stress, and the Q field is advanced by
-/// the Beris-Edwards equation,
+/// the Beris–Edwards equation,
 ///
 /// ```text
 /// dQ/dt + u.grad Q = H / gamma + S
 /// ```
 ///
-/// with the Frank term implicit, so the step is bounded by accuracy rather than
+/// with the Frank term implicit, so the step is bounded by accuracy and not
 /// by the smallest element. Boundary vertices are pinned to the anchored value
 /// after every step.
 ///
 /// The wall condition on the velocity is the `wall` argument. `"noslip"` is the
 /// clamped plate, `psi = 0` with `dpsi/dn = 0`. `"freeslip"` is the simply
-/// supported plate, `psi = 0` with `Laplacian psi = 0`, which on a disc under
-/// uniform load runs faster than no slip by exactly `2 sqrt 2`. Both take the
+/// supported plate, `psi = 0` with `Laplacian psi = 0`. On a disc under
+/// uniform load it runs faster than no slip by exactly `2 sqrt 2`. Both take the
 /// same anchoring, so the two are an A/B on one mesh.
 // The Stokes solver keeps its warm start in a `RefCell`, so it is not `Sync`.
 // A run is single-threaded state anyway: it belongs to the thread that built
-// it, and `unsendable` says so rather than leaving it to chance.
+// it, and `unsendable` records this.
 #[pyclass(name = "ConfinedRun", module = "volterra", unsendable)]
 pub struct PyConfinedRun {
     problem: LdgProblem,
@@ -103,7 +103,7 @@ impl PyConfinedRun {
             };
             let v2: Vec<[f64; 2]> = (0..nv).map(|i| [vel_p.v[i][0], vel_p.v[i][1]]).collect();
             let mut trial = self.q.clone();
-            // `grad u` from the stream function rather than from a second
+            // `grad u` from the stream function, not from a second
             // gradient of the recovered velocity: the first is O(h^1.1) and
             // exactly divergence free at every vertex, the second O(h^0.4).
             let du = self.problem.velocity_gradients_from_psi(&psi_p);
@@ -180,7 +180,7 @@ impl PyConfinedRun {
     /// active_length : float
     ///     `als = sqrt(K / zeta)`, the active length scale in lattice units.
     /// coherence_length : float
-    ///     `ncl = sqrt(K / C)`, the nematic coherence length, which is the defect
+    ///     `ncl = sqrt(K / C)`, the nematic coherence length and the defect
     ///     core size. It has to sit above about twice the bulk element for a
     ///     defect count to mean anything.
     /// resolution : int
@@ -195,7 +195,7 @@ impl PyConfinedRun {
     /// wall_h : float
     ///     Interior vertices on elements below this size take the wall condition
     ///     along with the wall itself. The velocity is recovered as a
-    ///     discrete curl, which divides edge fluxes by dual areas, so a strongly
+    ///     discrete curl that divides edge fluxes by dual areas, so a strongly
     ///     graded element amplifies any error in `psi` by the same factor. The
     ///     anchoring is untouched, so the imposed winding is unaffected.
     /// dt : float, optional
@@ -203,10 +203,10 @@ impl PyConfinedRun {
     /// seed : int
     ///     Seed for the random initial field.
     /// picard : int
-    ///     Passes of the coupling per step. 1 is the sequential scheme, which is
-    ///     the default; iterating it does not stabilise the step.
+    ///     Passes of the coupling per step. 1 is the sequential scheme and the
+    ///     default; iterating it does not stabilise the step.
     /// full_stress : bool
-    ///     The full Beris-Edwards stress, or the active term alone. The active
+    ///     The full Beris–Edwards stress, or the active term alone. The active
     ///     term alone omits the elastic backflow that opposes the active flow.
     /// elastic_mask : bool
     /// elastic_h : float
@@ -219,8 +219,8 @@ impl PyConfinedRun {
     #[new]
     #[allow(clippy::too_many_arguments)]
     // The negations are deliberate: `!(x > 0.0)` rejects NaN as well as a
-    // non-positive value, which a positive test would let through. The indexed
-    // loops read `local_h` against a set of wall vertices, which is clearer by
+    // non-positive value, and a positive test would let it through. The indexed
+    // loops read `local_h` against a set of wall vertices and are clearer by
     // index than by iterator.
     #[allow(clippy::neg_cmp_op_on_partial_ord, clippy::needless_range_loop)]
     #[pyo3(signature = (
@@ -370,9 +370,9 @@ impl PyConfinedRun {
     /// Relax the field with the flow switched off.
     ///
     /// Runs at most `n` passive steps and stops early once the largest change in
-    /// Q falls below `tol`. Returns `(steps taken, last change)`. Starting an
-    /// active run from a settled field rather than from noise is a different
-    /// initial condition, so use it deliberately.
+    /// Q falls below `tol`. Returns `(steps taken, last change)`. An
+    /// active run started from a settled field and not from noise has a different
+    /// initial condition, so use this deliberately.
     #[pyo3(signature = (n, tol = 1e-10))]
     fn relax(&mut self, py: Python<'_>, n: usize, tol: f64) -> (usize, f64) {
         py.detach(|| {
@@ -522,7 +522,7 @@ impl PyConfinedRun {
         Ok(d)
     }
 
-    /// Landau-de Gennes free energy of the current field.
+    /// Landau–de Gennes free energy of the current field.
     fn free_energy(&self) -> f64 {
         self.problem.free_energy(&self.q)
     }

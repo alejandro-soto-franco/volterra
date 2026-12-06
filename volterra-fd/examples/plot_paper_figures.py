@@ -21,7 +21,7 @@ from pathlib import Path
 import matplotlib
 # The PDF backend loses the minus sign from every negative number while
 # `text.usetex` is on. It subsets the Type 1 Computer Modern fonts itself and
-# the CMSY minus does not survive the subset, so a tick at -100 sets as 100 and
+# the subset drops the CMSY minus, so a tick at -100 sets as 100 and
 # a label of $-1/2$ as a gap. The PGF backend runs LaTeX over the figure
 # instead and keeps it. The Agg path was never affected, so a PNG of the same
 # figure looks right and hides the fault.
@@ -43,7 +43,7 @@ RED = "#d81e05"
 def texnum(v, digits=3):
     """`v` as LaTeX maths, with an exponent where one is warranted.
 
-    Written out rather than patched into the output of a format string: the
+    Written out in full and not patched into the output of a format string: the
     substitution this replaced closed its brace after the closing `$`, so the
     label reached LaTeX as `10^{-3$}` and the figure failed to build.
     """
@@ -116,7 +116,7 @@ def fig3(runs, out):
         frames = sorted(int(f.stem.split("_")[1]) for f in run.glob("q_*.npy"))
         if len(frames) >= 4:
             dt = cfg["params"]["dt"]
-            # One orbit period apart, so the pair shows the same field, which is
+            # One orbit period apart, so the pair shows the same field, as in
             # the paper's own "two snapshots taken at the same phase of the
             # motion". A pair chosen by position in the run lands at an
             # arbitrary phase and the two look unrelated.
@@ -175,7 +175,7 @@ def fig4(runs, out):
         ax.set_title(rf"$\ell_a = {ell_a(cfg):.1f}$", fontsize=14)
 
         # The final advected curve, inset. The digits in the glob matter:
-        # `line_*.csv` also takes `line_lengths.csv`, which sorts last, so the
+        # `line_*.csv` also takes `line_lengths.csv`, which sorts last, and the
         # inset drew the length table as though it were a curve.
         pts = sorted(run.glob("line_[0-9]*.csv"))
         if pts:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-dump_step_debug.py — Dump intermediate arrays after each substep for debugging.
+dump_step_debug.py: Dump intermediate arrays after each substep for debugging.
 Uses same IC and boundary as dump_step.py (K=2, d=0.99, 30x30 grid, seed=42).
 """
 

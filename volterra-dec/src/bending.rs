@@ -42,23 +42,23 @@
 //! outward-oriented faces a sphere of radius `R` has `H = +1/R`. That is the
 //! physical convention, in which the area gradient is `2 sigma H` and a
 //! positive `H0` bends towards the outward normal. It is the opposite of the
-//! sign produced by `EvolvingDomain::recompute_curvatures`, which returns
-//! `H = -1` on the unit sphere.
+//! sign produced by `EvolvingDomain::recompute_curvatures`; that
+//! function returns `H = -1` on the unit sphere.
 //!
-//! ## Gauss-Bonnet
+//! ## Gauss–Bonnet
 //!
 //! `sum_v d_v = 2 pi chi` is an exact combinatorial identity on a closed mesh,
 //! so the `kappa_bar` term is constant in the vertex positions and contributes
 //! nothing to the gradient. Saddle-splay does work only where the topology
-//! changes, which no primitive in this workspace performs. `kappa_bar` is
-//! carried here for energy bookkeeping across such a transition.
+//! changes, and no primitive in this workspace performs that. `kappa_bar` is
+//! kept here for energy bookkeeping across such a transition.
 //!
 //! ## Differentiation
 //!
 //! The energy is a sum of local terms, each depending only on the closed
 //! one-ring of its vertex. Each local term is differentiated by forward-mode
 //! dual arithmetic, seeding one ring position at a time, so the gradient is
-//! exact to machine precision rather than to a difference-quotient tolerance,
+//! exact to machine precision, with no difference-quotient tolerance,
 //! and the cost stays linear in the vertex count.
 
 use nalgebra::Vector3;
@@ -68,7 +68,7 @@ use std::ops::{Add, Div, Mul, Neg, Sub};
 // Forward-mode dual scalar
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// A real value carrying its gradient with respect to one seeded 3-vector.
+/// A real value with its gradient with respect to one seeded 3-vector.
 #[derive(Clone, Copy, Debug)]
 struct Dual {
     re: f64,
@@ -256,7 +256,7 @@ pub struct BendingParams {
     /// Bending rigidity `kappa`, units of energy.
     pub kappa: f64,
     /// Gaussian (saddle-splay) modulus `kappa_bar`, units of energy. Constant
-    /// at fixed topology by Gauss-Bonnet, so it never enters the gradient.
+    /// at fixed topology by Gauss–Bonnet, so it never enters the gradient.
     pub kappa_bar: f64,
     /// Spontaneous curvature at each vertex, one entry per vertex, in the
     /// outward-positive convention (`H = +1/R` on a sphere of radius `R`).
@@ -350,7 +350,7 @@ fn local_energy(
 
 /// Total discrete Helfrich energy of a closed triangle mesh in R^3.
 ///
-/// See the module documentation for the discretisation. `params.h0` must carry
+/// See the module documentation for the discretisation. `params.h0` must have
 /// one entry per vertex.
 ///
 /// # Panics

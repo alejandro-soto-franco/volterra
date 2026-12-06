@@ -15,9 +15,9 @@
 //! companion is pulled back along its geodesic to `delta` again. The rate is
 //! the accumulated log growth over the elapsed time.
 //!
-//! Pulling back along the geodesic keeps the direction the flow has selected,
-//! which is what makes the accumulated rate the leading Lyapunov exponent
-//! rather than an average over directions.
+//! Pulling back along the geodesic keeps the direction the flow has selected.
+//! The accumulated rate is then the leading Lyapunov exponent and not an
+//! average over directions.
 //!
 //! # What is reported
 //!
@@ -223,8 +223,8 @@ fn main() {
         sorted[seeds / 2],
         sorted[3 * seeds / 4]
     );
-    // The e-folding time is the rate read as a time, which is the number a
-    // reader can hold beside the orbit period.
+    // The e-folding time is the rate read as a time, comparable with the orbit
+    // period.
     if mean > 0.0 {
         println!("  e-folding time {:.1}", 1.0 / mean);
     }

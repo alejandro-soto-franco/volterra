@@ -225,7 +225,7 @@ where
             }
         }
 
-        // 4. Laplacian of mean curvature (apply scalar Laplace-Beltrami to H).
+        // 4. Laplacian of mean curvature (apply scalar Laplace–Beltrami to H).
         let h_vec = nalgebra::DVector::from_column_slice(&self.domain.mean_curvatures);
         let lap_h = self.domain.ops.apply_laplace_beltrami(&h_vec);
         for v in 0..nv {
@@ -278,7 +278,7 @@ where
     ///
     /// Computed per face using FEM gradient of vertex normals, then averaged
     /// to vertices. The Q-tensor is interpolated barycentrically (no frame
-    /// transport, which is an approximation valid for small triangles).
+    /// transport, an approximation valid for small triangles).
     pub fn active_stress_normal(&self, zeta: f64, q1: &[f64], q2: &[f64]) -> Vec<f64> {
         let nv = self.domain.n_vertices();
         let verts = &self.domain.mesh.vertices;

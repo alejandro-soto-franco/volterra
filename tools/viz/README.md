@@ -1,6 +1,6 @@
 # Visualisation Pipeline
 
-Automated simulation-to-video pipeline for volterra active nematic simulations.
+Simulation-to-video pipeline for volterra active nematic simulations.
 
 ## Tools
 

@@ -8,9 +8,8 @@
 //!
 //! The floor that stops that has to mean the same thing on any grid, so it is
 //! scaled: `s` is quadratic in a Q gradient and a core turns the director
-//! through a fixed angle over a lattice spacing, which makes `(q_eq / dx)^2` the
-//! natural unit. These tests pin the floor between the two states rather than
-//! against a number someone chose.
+//! through a fixed angle over a lattice spacing, so `(q_eq / dx)^2` is the
+//! natural unit. These tests pin the floor between the two states.
 
 use volterra_braid::disclination::{disclination_lines_at_fraction, disclination_magnitude};
 use volterra_core::{ActiveNematicParams3D, DEFAULT_DISCLINATION_FLOOR_COEFFICIENT};
@@ -102,7 +101,7 @@ fn an_explicit_floor_overrides_the_scaled_default() {
 
 #[test]
 fn the_default_floor_sits_between_a_resolved_core_and_an_ordered_field() {
-    // The two states the floor has to separate, measured rather than assumed.
+    // The two states the floor has to separate, measured.
     let p = ActiveNematicParams3D::default_test();
     let q_eq = p.equilibrium_q();
     let floor = p.disclination_floor();

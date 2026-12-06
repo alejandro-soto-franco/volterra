@@ -24,9 +24,9 @@
 //! `FD_ELL_A` and `FD_ELL_C` are the quantities arXiv:2503.10880 reports:
 //! lengths divided by `sqrt(A_sys)`, the square root of the confined area in
 //! lattice sites (p. 3). Setting them converts to the pixel values `FD_ALS` and
-//! `FD_NCL` want using the built boundary's own interior count, which is the
-//! only way to get the conversion right for a domain whose area depends on the
-//! geometry rather than on the grid.
+//! `FD_NCL` want using the built boundary's own interior count. That is the
+//! only correct conversion for a domain whose area depends on the geometry and
+//! not on the grid.
 
 use std::fs;
 use std::path::Path;

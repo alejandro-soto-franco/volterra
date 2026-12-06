@@ -1,6 +1,6 @@
 //! Active nematic on S^2 at Zhu et al. (2024) Peclet numbers.
 //!
-//! Runs the Beris-Edwards + Stokes DEC solver on a unit sphere with
+//! Runs the Beris–Edwards + Stokes DEC solver on a unit sphere with
 //! parameters mapped from Zhu, Saintillan, Chern's nondimensionalisation.
 //!
 //! Pe controls the activity-to-relaxation ratio:
@@ -35,7 +35,7 @@ use volterra_dec::stokes::{SurfaceStokes, advect_q_covariant};
 /// We fix K_frank = 0.01, eta = 1, gamma_r = 1, R = 1 (unit sphere).
 /// Then Pe = zeta * R^2 / K = zeta / K = 100 * zeta.
 ///
-/// The Ginzburg-Landau bulk sets the equilibrium order:
+/// The Ginzburg–Landau bulk sets the equilibrium order:
 ///   |z|_eq = sqrt(-a_eff / (4c))
 /// We target |z|_eq ~ 0.5 (S_eq ~ 1.0) by fixing c = 1 and a_eff = -1.
 fn zhu_params(pe: f64) -> (ActiveNematicParams, f64, f64, usize) {

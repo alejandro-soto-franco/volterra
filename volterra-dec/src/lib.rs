@@ -21,7 +21,7 @@
 //! | [`stokes`] | `SurfaceStokes`, `VelocityField`, vorticity source, velocity from psi |
 //! | [`semi_lagrangian`] | `SemiLagrangian`: BVH-accelerated advection with RK4 + deformation gradient |
 //! | [`connection_laplacian`] | Covariant Laplacian for spin-2 fields |
-//! | [`molecular_field_dec`] | Landau-de Gennes molecular field on DEC meshes |
+//! | [`molecular_field_dec`] | Landau–de Gennes molecular field on DEC meshes |
 //! | [`bending`] | Discrete Helfrich energy and its exact vertex gradient |
 //! | [`flow`] | Semi-implicit time stepping for overdamped Helfrich flow |
 //! | [`helfrich`] | Superseded shape-equation forces; see [`bending`] |
@@ -67,10 +67,9 @@ pub mod tracers;
 pub mod variational;
 pub mod vorticity;
 
-// The engine layer and the runners that drive it, moved here from
-// volterra-solver. Each is written against DEC types, so this is where they
-// belong: `engine` reaches for the connection Laplacian, the curved Stokes
-// solver and semi-Lagrangian advection, and the runners drive those.
+// The engine layer and the runners that drive it. Each is written against DEC
+// types: `engine` uses the connection Laplacian, the curved Stokes
+// solver and semi-Lagrangian advection, and the runners drive `engine`.
 pub mod engine;
 pub use engine::{EngineStats, NematicEngine};
 

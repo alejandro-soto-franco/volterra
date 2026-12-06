@@ -13,14 +13,14 @@
 //! `H_ext(t) = chi_a b0^2 (d (x) d - I/2)` with `d` turning at `omega_b`, from
 //! [`ActiveNematicParams::field_term`]. It is uniform over the mesh, so it adds
 //! the same pair of numbers at every vertex, and `Gamma_r` is not applied here:
-//! the single rotational-viscosity multiplication belongs to the Beris-Edwards
+//! the single rotational-viscosity multiplication belongs to the Beris–Edwards
 //! right-hand side, as it does in the three-dimensional lane.
 //!
 //! The DEC Laplacian Delta_L is positive-semidefinite (positive at maxima),
 //! so the elastic smoothing term enters with a minus sign.
 //!
 //! On flat meshes (K = 0), Delta_L reduces to the component-wise scalar
-//! Laplace-Beltrami.
+//! Laplace–Beltrami.
 
 use cartan_core::Manifold;
 use cartan_dec::Operators;
@@ -30,8 +30,8 @@ use crate::QField;
 
 /// Compute the molecular field H at each vertex on a DEC mesh.
 ///
-/// `t` is the simulation time, which the external field needs and nothing else
-/// in this function does. A static drive makes the result independent of it.
+/// `t` is the simulation time. Only the external field uses it.
+/// A static drive makes the result independent of it.
 ///
 /// `curvature_correction`: optional per-vertex Weitzenboeck endomorphism for the
 /// Lichnerowicz Laplacian on curved surfaces. Pass `None` for flat meshes.
@@ -59,7 +59,7 @@ pub fn molecular_field_dec<M: Manifold>(
     //   = -K * lap(Q) + (zeta_eff/2 - a_landau) * Q - 2c * Tr(Q^2) * Q
     let tr_q2 = q.trace_q_squared();
 
-    // Uniform over the mesh, so it is evaluated once rather than per vertex.
+    // Uniform over the mesh, so it is evaluated once and not per vertex.
     let [ext1, ext2] = params.field_term(t);
 
     let bulk_linear = -a_eff;

@@ -3,9 +3,9 @@
 //!
 //! These reproduce the legacy `runner_dec.rs` / `runner_dec_wet.rs` loops
 //! bit-for-bit:
-//! - [`DecDry`]: RK4 of the dry Beris-Edwards RHS `gamma_r * H` (no flow).
+//! - [`DecDry`]: RK4 of the dry Beris–Edwards RHS `gamma_r * H` (no flow).
 //! - [`DecWet`]: a per-step Stokes solve for the velocity, then RK4 of the
-//!   molecular-field + directional-advection RHS, with the velocity held fixed
+//!   molecular-field + directional-advection RHS, with the velocity fixed
 //!   across the four RK4 stages (exactly as the legacy hand-rolled loop).
 //!
 //! The generic `volterra_core::sim::integrate::rk4` is used in place of the
@@ -32,7 +32,7 @@ use volterra_core::sim::stats::StepStats;
 pub struct DecDry<'a, M: Manifold> {
     /// Physics parameters (uses `dt`, `gamma_r`, and the molecular-field terms).
     pub params: ActiveNematicParams,
-    /// Precomputed DEC operators (Laplace-Beltrami, Hodge stars).
+    /// Precomputed DEC operators (Laplace–Beltrami, Hodge stars).
     pub ops: &'a Operators<M, 3, 2>,
     /// Optional Weitzenboeck endomorphism for curved surfaces (`None` for flat).
     pub cc: Option<&'a dyn Fn(usize) -> [[f64; 3]; 3]>,
@@ -61,9 +61,8 @@ impl<M: Manifold> PhysicsStep for DecDry<'_, M> {
 /// directional advection.
 ///
 /// Reproduces the legacy `run_wet_active_nematic_dec` (and `_confined`) per-step
-/// physics bit-for-bit:
-/// 1. Solve Stokes once per step for the 3D tangent velocity.
-/// 2. RK4-advance Q with RHS `gamma_r * H - advect(Q, vel)`, the velocity held
+/// physics bit-for-bit: 1. Solve Stokes once per step for the 3D tangent velocity.
+/// 2. RK4-advance Q with RHS `gamma_r * H - advect(Q, vel)`, the velocity
 ///    fixed across the four RK4 stages.
 ///
 /// The [`SurfaceStokes`] is constructed by the wrapper (closed or confined)

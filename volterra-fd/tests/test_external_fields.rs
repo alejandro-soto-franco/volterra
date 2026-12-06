@@ -161,8 +161,8 @@ fn a_static_field_lies_along_x_and_a_rotating_one_does_not() {
 
 #[test]
 fn a_negative_anisotropy_reverses_the_term() {
-    // A nematic of negative dielectric anisotropy aligns across the field rather
-    // than along it, which is a real class of material and must be expressible.
+    // A nematic of negative dielectric anisotropy aligns across the field, not
+    // along it. That is a real class of material and must be expressible.
     let q = uniform(&params());
     let term = |eps: f64| {
         let mut p = params();

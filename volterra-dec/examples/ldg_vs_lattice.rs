@@ -1,12 +1,12 @@
-//! Passive Landau-de Gennes equilibrium on a conforming mesh, against the lattice.
+//! Passive Landau–de Gennes equilibrium on a conforming mesh, against the lattice.
 //!
-//! The activity is switched off, which is the cheapest configuration in which two
+//! Activity is off. That is the cheapest configuration in which two
 //! discretisations can be compared: no flow, so no Stokes solve and no advection,
 //! and the equilibrium is fixed by the anchoring and the elasticity alone. The
 //! reference supports the same configuration, and says so in its own comment:
 //! `consts_dict["zeta"] = 0`.
 //!
-//! The quantity to compare is the total defect charge, which the anchoring fixes at
+//! The quantity to compare is the total defect charge. The anchoring fixes it at
 //! the winding `q`. The lattice loses it once the wall's tip falls below a cell:
 //! at `q = 2`, `d = 0.99` and `L = 100` it imposes `+4`, and the trefoiloid at
 //! `d >= 0.9` is wrong at every resolution up to `L = 300`. This runs the mesh at
@@ -45,7 +45,7 @@ fn main() {
     // exact only while the director turns by less than a quarter turn along an
     // edge, so inside a core of width ncl on elements of size h that needs
     // h <~ ncl / 2; above it the winding sum stops telescoping and a core goes
-    // missing, which shows up as a fractional total charge.
+    // missing, and the total charge comes out fractional.
     let seeds: Vec<u64> = env_list("LDG_SEEDS", "0,1,2")
         .iter()
         .map(|&v| v as u64)

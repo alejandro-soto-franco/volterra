@@ -36,7 +36,7 @@ from scipy.spatial import cKDTree  # pyrefly: ignore[missing-module-attribute]
 # The standing film style, the same block the CGPO videos use. usetex is NOT
 # set here: it comes from ~/.config/matplotlib/matplotlibrc, so every frame goes
 # through LaTeX and sets in Latin Modern. Setting it False falls back to the
-# DejaVu face, which is not the house serif.
+# DejaVu face, which differs from the house serif.
 plt.rcParams.update({
     "font.family": "serif", "mathtext.fontset": "cm", "axes.grid": False,
     "text.latex.preamble": r"\usepackage{amsmath}\usepackage{amssymb}"
@@ -127,7 +127,7 @@ def main():
         snap_for.append(k)
 
     # Camera: look along the chart's deleted point, so the strands spread across
-    # the visible face rather than piling up near the puncture.
+    # the visible face and stay clear of the puncture.
     d = unit(-pole)                      # eye -> origin
     tmp = np.array([0.0, 0.0, 1.0]) if abs(d[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
     u = unit(np.cross(tmp, d))
@@ -145,7 +145,7 @@ def main():
     idx[disc] = tree.query(P[disc])[1]
 
     # Lambertian shading from over the viewer's shoulder, so the rim reads as a
-    # sphere rather than as a flat disc.
+    # sphere.
     light = unit(np.array([-0.4, 0.5, -1.0]) @ np.stack([u, v, d]))
     shade = np.clip((P * light).sum(-1), 0.0, 1.0) ** 0.6
     shade = 0.45 + 0.55 * shade
@@ -200,8 +200,8 @@ def main():
         ej = json.loads(etec_path.read_text())
         conv = np.asarray(ej.get("convergence", []), dtype=float)
         # The opening tenth is the band finding the unstable direction, and its
-        # rate is meaningless. Drop it from the curve rather than letting the
-        # y-limits clip it, so the line starts where the measurement does and
+        # rate is meaningless. Drop it from the curve so the
+        # y-limits do not clip it, so the line starts where the measurement does and
         # runs to the end of the window.
         k = len(conv) // 10
         AS.plot(conv[k:, 0] + times[0], conv[k:, 1], color="#1a1a1a", lw=1.4,

@@ -1,4 +1,4 @@
-//! The confined Landau-de Gennes nematic on a conforming DEC mesh.
+//! The confined Landau–de Gennes nematic on a conforming DEC mesh.
 //!
 //! The molecular field, the strong anchoring and the defect count, written to
 //! match `flow-solver.py` term for term so a mesh result and a lattice result are
@@ -10,7 +10,7 @@
 //! H = K grad^2 Q - (A + C Tr(Q^2)) Q,     Tr(Q^2) = 2 (Qxx^2 + Qxy^2)
 //! ```
 //!
-//! `cartan_dec` assembles `laplace_beltrami = star0^-1 d0^T star1 d0`, which is
+//! `cartan_dec` assembles `laplace_beltrami = star0^-1 d0^T star1 d0`. It is
 //! positive semidefinite as a quadratic form and so represents `-grad^2`. The
 //! elastic term therefore enters as `-K L Q`. On a flat mesh the two components of
 //! `Q` are ordinary scalars, so the scalar Laplacian applied component-wise is the
@@ -27,8 +27,8 @@
 //! ```
 //!
 //! which is `Q = S0 (m m - I/2)` for `m = (nn_y, -nn_x)`, the vector at angle
-//! `q theta` turned by a quarter turn. At `q = 1` that is the wall tangent, which
-//! is the tangential anchoring the published videos show.
+//! `q theta` turned by a quarter turn. At `q = 1` that is the wall tangent, the
+//! tangential anchoring the published videos show.
 //!
 //! Note the amplitude convention: with `Q = S0 (m m - I/2)` the invariant is
 //! `Tr(Q^2) = S0^2 / 2`, so the ordered state has `sqrt(Tr(Q^2)) = S0 / sqrt(2)`,
@@ -38,7 +38,7 @@
 //! ## Timestepping
 //!
 //! The passive relaxation is `dQ/dt = H / gamma`. Explicitly that is stable only
-//! for `dt < gamma h^2 / (4 K)`, which is 1.5e-3 at the reference constants and `h = 1`
+//! for `dt < gamma h^2 / (4 K)`. That bound is 1.5e-3 at the reference constants and `h = 1`
 //! and 1.5e-9 at the `h = 1e-3` a graded cusp needs, so the elastic term is taken
 //! implicitly:
 //!
@@ -47,8 +47,8 @@
 //! ```
 //!
 //! The matrix is symmetric positive definite, so conjugate gradients solve it, and
-//! the mesh being graded costs iterations rather than stability. Anchored vertices
-//! are pinned by row replacement, which keeps the system symmetric because the
+//! grading the mesh costs iterations and leaves stability intact. Anchored vertices
+//! are pinned by row replacement. The system stays symmetric because the
 //! known values are substituted into the right-hand side.
 
 use nalgebra::DVector;
@@ -67,8 +67,8 @@ use crate::stokes::VelocityField;
 /// The DEC operator `star0^-1 d0^T star1 d0` is the stiffness matrix
 /// preconditioned by a *lumped* mass, the diagonal of the circumcentric dual
 /// areas. That diagonal is only guaranteed positive when every triangle is well
-/// centred, which is a stronger condition than non-degeneracy and one a graded
-/// mesh of a cusped domain does not meet everywhere: the meshes here carry about
+/// centred. That condition is stronger than non-degeneracy, and a graded
+/// mesh of a cusped domain does not meet it everywhere: the meshes here have about
 /// 1.5 per cent obtuse triangles.
 ///
 /// The finite-element exterior calculus alternative is the *consistent* mass
@@ -81,13 +81,13 @@ use crate::stokes::VelocityField;
 /// quality constraints, not both.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mass {
-    /// Diagonal dual areas, which is what the DEC operator carries.
+    /// Diagonal dual areas, as the DEC operator uses.
     Lumped,
-    /// The P1 element mass matrix, which is the FEEC mass for Whitney 0-forms.
+    /// The P1 element mass matrix, the FEEC mass for Whitney 0-forms.
     Consistent,
 }
 
-/// A confined Landau-de Gennes problem: mesh, operators, parameters, anchoring.
+/// A confined Landau–de Gennes problem: mesh, operators, parameters, anchoring.
 pub struct LdgProblem {
     pub mesh: ConfinedMesh2,
     pub ops: Operators<Euclidean<2>, 3, 2>,
@@ -115,7 +115,7 @@ pub struct LdgProblem {
 
 /// Anchored `(Qxx, Qxy)` for an outward normal at angle `theta`.
 ///
-/// Written out rather than reduced so it can be read against
+/// Written out in full so it can be read against
 /// `apply_Q_boundary_conditions` line by line.
 pub fn anchored_q(theta: f64, q_anchor: f64, s0: f64) -> (f64, f64) {
     let a = q_anchor * theta;
@@ -241,7 +241,7 @@ impl LdgProblem {
     /// Apply the cotangent stiffness matrix.
     ///
     /// `cartan_dec` assembles the lumped Laplacian `star0^-1 A`, so multiplying
-    /// back by the dual areas recovers `A` itself, which is the quantity both mass
+    /// back by the dual areas recovers `A` itself, the quantity both mass
     /// choices share.
     fn apply_stiffness(&self, x: &[f64], out: &mut [f64]) {
         let lx = self
@@ -353,21 +353,21 @@ impl LdgProblem {
     /// The advective half is local: `u . grad Q` reads `u` at the vertex, so its
     /// transpose is `-2 w_i (h1 grad q1 + h2 grad q2)_i`.
     ///
-    /// The co-rotational half is linear in `grad u`, which
-    /// [`Self::velocity_gradients`] builds by averaging the per-triangle P1
+    /// The co-rotational half is linear in `grad u`, and
+    /// [`Self::velocity_gradients`] builds that by averaging the per-triangle P1
     /// gradients onto vertices by area. Its transpose therefore runs the other
     /// way: form the per-vertex coefficients of `grad u`, push them back to the
     /// triangles through the same area weights, and contract with the same basis
     /// gradients. Written that way the two are adjoint to rounding, at any
-    /// grading, which is what `the_elastic_force_is_the_adjoint_of_transport`
-    /// holds them to.
+    /// grading, as `the_elastic_force_is_the_adjoint_of_transport`
+    /// requires.
     pub fn elastic_force(&self, q: &QField) -> Vec<[f64; 2]> {
         let mut h = self.molecular_field(q);
         // The anchored vertices are pinned by the Dirichlet condition, so the flow
         // never transports them and the free energy never gives up their share.
         // Booking that share delivers power the field does not pay for. Measured
         // 2026-08-22 at `d = 0.99`: the pairing over all vertices is `-1.44e11`,
-        // over the interior `+2.28e6`, so the wall holds the entire budget and the
+        // over the interior `+2.28e6`, so the wall accounts for the entire budget and the
         // interior alone INJECTS energy. At `d = 0.9` both readings share a sign,
         // which is why this stayed invisible until the mesh graded into a cusp.
         for &v in &self.mesh.boundary_vertices {
@@ -476,7 +476,7 @@ impl LdgProblem {
         f
     }
 
-    /// The Landau-de Gennes free energy,
+    /// The Landau–de Gennes free energy,
     ///
     /// ```text
     /// F[Q] = integral of  (K/2)|grad Q|^2 + (A/2) Tr Q^2 + (C/4) (Tr Q^2)^2
@@ -497,9 +497,9 @@ impl LdgProblem {
     /// (arXiv:2407.14025v2, section "Variational integrator by Onsager's
     /// variational principle").
     ///
-    /// Reported so the claim can be checked rather than asserted: in the passive
+    /// Reported so the claim can be checked: in the passive
     /// limit this must not increase, and
-    /// `the_variational_step_descends_the_free_energy` holds it to that.
+    /// `the_variational_step_descends_the_free_energy` tests that.
     pub fn free_energy(&self, q: &QField) -> f64 {
         let dq = self.q_gradients(q);
         let (k, a, c) = (
@@ -535,7 +535,7 @@ impl LdgProblem {
     /// stiffness form, whose gradient IS the assembled Laplacian. Measured against
     /// the same directional derivative: relative 2.5e-10, 4.3e-10 and 1.2e-9 at the
     /// same three gradings, and 1e-9 on a rough field, since the identity is
-    /// algebraic rather than asymptotic.
+    /// algebraic and not asymptotic.
     ///
     /// This is the functional the scheme actually descends, so it is the one an
     /// energy law must be stated about.
@@ -582,7 +582,7 @@ impl LdgProblem {
         total
     }
 
-    /// The full Beris-Edwards stress, term for term against `flow-solver.py`'s
+    /// The full Beris–Edwards stress, term for term against `flow-solver.py`'s
     /// `calculate_Pi`, `get_Erickson_stress` and `get_TrQH_term`.
     ///
     /// Returns `(Pi_xx, Pi_xy, Pi_A,xy)`, the two independent components of the
@@ -604,11 +604,11 @@ impl LdgProblem {
     /// Two points where the reference's prose and its code disagree, and the
     /// CODE is followed, as with the `-2 Tr(QE) Q` term in the co-rotation. Its
     /// derivation writes `2 Tr[QH] Q` while `get_TrQH_term` adds `TrQH * Q` once,
-    /// with `TrQH` already carrying the factor of two from the trace. And the
+    /// with `TrQH` already containing the factor of two from the trace. And the
     /// Ericksen stress is not traceless, so only its traceless part enters here;
     /// the isotropic remainder is a gradient the pressure absorbs.
     ///
-    /// The gradients come from [`Self::q_gradients`], which averages the
+    /// [`Self::q_gradients`] supplies the gradients by averaging the
     /// per-triangle P1 gradients onto vertices by area. A per-triangle Ericksen
     /// stress would be piecewise constant and its elementwise divergence would
     /// vanish, so the projection to vertices is what makes the term act at all.
@@ -622,7 +622,7 @@ impl LdgProblem {
     /// The elastic terms are what make the explicit stress unstable on a graded
     /// mesh. `-lambda H` is third order in `Q` through `H = K grad^2 Q` and the
     /// Ericksen term is `K (grad Q)^2`, so both grow as inverse powers of the
-    /// local element size, while the active term carries no derivative of `Q` at
+    /// local element size, while the active term has no derivative of `Q` at
     /// all. On the matched-scale nephroid at `d = 0.99` the driver's own
     /// diffusive limit is 2.12e-9 against a step of 5e-5, and the field reaches
     /// `S = 3.1e8` by step 17.
@@ -631,19 +631,19 @@ impl LdgProblem {
     /// elements below 0.05. That layer exists because a cusp tip 0.005 across is
     /// eight hundred times below the core size `ncl = 4`, so the continuum model
     /// resolves nothing inside it and the velocity there is a recovery artefact
-    /// rather than a flow. The same argument covers the elastic stress: a free
+    /// and not a flow. The same argument covers the elastic stress: a free
     /// energy differentiated twice across a sliver the physics cannot see is not
     /// a force the physics exerts.
     ///
     /// This is an approximation and should be reported as one. The principled
     /// fix is to stop treating the stress explicitly at all: Zhu, Saintillan and
     /// Chern derive the whole step from a time-incremental Onsager variational
-    /// principle on a discrete Rayleighian, which is "unconditionally stable by
+    /// principle on a discrete Rayleighian, described as "unconditionally stable by
     /// design, as it preserves the system's dissipative structure", so that "the
     /// allowable time step size depends only on the solvability of the
     /// optimization" (arXiv:2407.14025v2, section "Variational integrator by
     /// Onsager's variational principle"). `volterra-dec/src/flow.rs` already
-    /// carries that pattern for the Helfrich step.
+    /// uses that pattern for the Helfrich step.
     pub fn beris_edwards_stress_masked(
         &self,
         q: &QField,
@@ -676,7 +676,7 @@ impl LdgProblem {
         (sym1, sym2, anti)
     }
 
-    /// `sqrt(Tr(Q^2))` per vertex, which is the reference's `S` diagnostic and
+    /// `sqrt(Tr(Q^2))` per vertex: the reference's `S` diagnostic. It
     /// equals 1 in the ordered state at `A = -C`.
     pub fn order_parameter(&self, q: &QField) -> Vec<f64> {
         (0..q.n_vertices)
@@ -687,7 +687,7 @@ impl LdgProblem {
     /// One semi-implicit step of the passive relaxation, returning the largest
     /// change in `Q` so a caller can watch convergence.
     ///
-    /// The elastic term is implicit and the bulk term explicit, which is the
+    /// The elastic term is implicit and the bulk term explicit, the
     /// standard splitting: the bulk term is a local cubic with no stiffness of its
     /// own, and the elastic term is where the mesh's smallest edge would otherwise
     /// dictate the step.
@@ -762,7 +762,7 @@ impl LdgProblem {
     /// times the Laplacian's own. Pinned rows are the identity and precondition
     /// to one. The mesh is graded a thousand to one into the cusp, and the
     /// stiffness there exceeds the mass by the square of that ratio, so the
-    /// unpreconditioned iteration count is set by the grading rather than by the
+    /// unpreconditioned iteration count is set by the grading and not by the
     /// physics: 305 iterations per solve at `d = 0.99`, against 40 for the same
     /// problem at `d = 0.7`.
     fn jacobi(&self, alpha: f64) -> Vec<f64> {
@@ -799,18 +799,18 @@ impl LdgProblem {
             .collect()
     }
 
-    /// Conjugate gradients on `(I + alpha L) x = b`, pinned rows held fixed.
+    /// Conjugate gradients on `(I + alpha L) x = b`, pinned rows fixed.
     ///
     /// The operator is symmetric positive definite off the pinned rows, and the
     /// pinned rows are the identity, so the iteration is well posed provided the
-    /// residual is zeroed there, which is what keeps the search directions from
+    /// residual is zeroed there. That keeps the search directions from
     /// moving a boundary value.
     fn cg(&self, b: &[f64], x: &mut [f64], alpha: f64, tol: f64) -> usize {
         self.pcg(b, x, alpha, tol, &self.jacobi(alpha))
     }
 
     /// The same iteration with the preconditioner supplied, so a caller stepping
-    /// at a fixed `alpha` builds it once rather than once per solve.
+    /// at a fixed `alpha` builds it once and not once per solve.
     fn pcg(&self, b: &[f64], x: &mut [f64], alpha: f64, tol: f64, inv_diag: &[f64]) -> usize {
         let n = b.len();
         let mut r = vec![0.0; n];
@@ -822,7 +822,7 @@ impl LdgProblem {
         let mut z: Vec<f64> = (0..n).map(|i| inv_diag[i] * r[i]).collect();
         let mut p = z.clone();
         let mut rs: f64 = r.iter().zip(&z).map(|(a, b)| a * b).sum();
-        // Relative to the right-hand side, because the mass matrix carries the
+        // Relative to the right-hand side, because the mass matrix contains the
         // element areas and so sets the scale of the system: an absolute tolerance
         // that suits the lumped identity form is meaningless once M is consistent.
         let scale: f64 = b.iter().map(|v| v * v).sum::<f64>().sqrt().max(1e-300);
@@ -882,7 +882,7 @@ impl LdgProblem {
 
     /// Defect charges by triangle, in units of a half.
     ///
-    /// The winding of the doubled director angle round a triangle, which is the
+    /// The winding of the doubled director angle round a triangle: the
     /// mesh analogue of the lattice's plaquette winding and is exact per triangle:
     /// each increment is wrapped into a half turn, and the total can only be a
     /// multiple of `2 pi`.
@@ -950,7 +950,7 @@ impl LdgProblem {
             .collect();
         let pos = list.iter().filter(|c| c.2 > 0).count();
         let neg = list.iter().filter(|c| c.2 < 0).count();
-        // The total is summed over the raw triangle windings rather than over the
+        // The total is summed over the raw triangle windings and not over the
         // merged cores, because it has to be independent of the merge radius: two
         // cores closer together than the radius merge into one entry and the count
         // loses a defect, while the winding sum cannot lose one. A total that
@@ -966,11 +966,11 @@ impl LdgProblem {
     /// The gradient of a P1 field is constant on a triangle, so the vertex value
     /// is the area-weighted average over the incident triangles. That is the same
     /// recovery the molecular field's Laplacian uses, so the strain rate and the
-    /// elasticity see one discretisation rather than two.
+    /// elasticity see one discretisation.
     ///
-    /// The reference takes these as central differences on its lattice, which is
-    /// the same object at second order; the difference is that here the stencil
-    /// follows the graded elements into the cusp instead of stopping at the cell
+    /// The reference takes these as central differences on its lattice. That is the
+    /// same object at second order; here the stencil
+    /// follows the graded elements into the cusp and does not stop at the cell
     /// size.
     pub fn velocity_gradients(&self, vel: &[[f64; 2]]) -> Vec<[f64; 4]> {
         let m = &self.mesh.mesh;
@@ -1061,8 +1061,8 @@ impl LdgProblem {
         acc
     }
 
-    /// Velocity gradient taken from the STREAM FUNCTION in one step, rather than
-    /// by differentiating a recovered velocity.
+    /// Velocity gradient taken from the STREAM FUNCTION in one step. A recovered velocity
+    /// is not differentiated.
     ///
     /// `u = n x grad psi`, so `grad u` is the Hessian of `psi` turned by a
     /// quarter turn:
@@ -1072,7 +1072,7 @@ impl LdgProblem {
     /// dy u_x = -psi_yy    dy u_y =  psi_xy
     /// ```
     ///
-    /// Why not simply differentiate `u`. The production path recovers `u` from
+    /// Why `u` is not differentiated. The production path recovers `u` from
     /// `psi` with a vertex-gradient operator and then applies a SECOND, different
     /// vertex-gradient operator to get `grad u`. The recovery is accurate in `u`
     /// but its error has grid-scale structure, and differentiating divides that
@@ -1088,22 +1088,22 @@ impl LdgProblem {
     /// ```
     ///
     /// which is `O(h^0.4)` against `O(h^1.1)`. The chained form is therefore
-    /// inconsistent, not merely inaccurate, and the co-rotational term it feeds
+    /// inconsistent as well as inaccurate, and the co-rotational term it feeds
     /// is what drives the order parameter. The lattice reference has no such
     /// error, since it central-differences its own velocity field, and its
     /// interior `S` never exceeds `0.93 S0` over two million steps while the mesh
     /// reached `2.04 S0` and diverged.
     ///
     /// The construction is also EXACTLY divergence-free at every vertex, since
-    /// `dx u_x + dy u_y = -psi_xy + psi_xy` identically, which the chained form is
-    /// not, and its vorticity is `(psi_xx + psi_yy) / 2`, the discrete Laplacian
+    /// `dx u_x + dy u_y = -psi_xy + psi_xy` identically, and the chained form does
+    /// not. Its vorticity is `(psi_xx + psi_yy) / 2`, the discrete Laplacian
     /// the solver already works with.
     ///
     /// The fit is a weighted least squares of
     /// `psi_j - psi_v` against `[dx, dy, dx^2/2, dx dy, dy^2/2]` over the two-ring,
     /// with weights `1/r^2`. Five unknowns against about eighteen neighbours, so
     /// the system is well overdetermined away from the boundary. Where it is
-    /// singular the vertex keeps a zero gradient rather than a wild one.
+    /// singular the vertex keeps a zero gradient.
     ///
     /// Returns `[dx u_x, dx u_y, dy u_x, dy u_y]`, the convention
     /// [`Self::corotational`] reads.
@@ -1231,9 +1231,9 @@ impl LdgProblem {
     ///
     /// with `E` the strain rate, `omega` the vorticity tensor and
     /// `lambda S = lambda sqrt(2 Tr(Q^2))`. The last term is the one the
-    /// reference's derivation in prose omits and its code carries: it is what
+    /// reference's derivation in prose omits and its code contains: it is what
     /// keeps `Q` traceless under the flow coupling, and dropping it lets the
-    /// amplitude drift wherever the strain is large, which is exactly at a core.
+    /// amplitude drift wherever the strain is large, exactly at a core.
     pub fn corotational(&self, q: &QField, du: &[[f64; 4]]) -> QField {
         let nv = q.n_vertices;
         let lam = self.params.lambda;
@@ -1264,7 +1264,7 @@ impl LdgProblem {
     /// elastic part of `H` implicit, everything local explicit. The co-rotation
     /// is algebraic in the velocity gradient, so it joins the bulk term in the
     /// right-hand side and the matrix is the one the passive path already uses.
-    /// The velocity is held fixed across the step, which is the splitting the
+    /// The velocity is fixed across the step, the splitting the
     /// Stokes limit invites: there is no velocity time derivative to integrate.
     ///
     /// `sl` chooses how the advective term is carried.
@@ -1272,16 +1272,16 @@ impl LdgProblem {
     /// - `None`: `u . grad Q` is differenced on the mesh and added to the
     ///   right-hand side. This is the direct reading of the reference, and it is
     ///   stable only while `dt |u| < h`. On a mesh graded into a cusp that is the
-    ///   smallest element rather than the bulk one, and at `d = 0.99` the grading
+    ///   smallest element and not the bulk one, and at `d = 0.99` the grading
     ///   ratio is a thousand, so the condition fails by a factor of thirty at the
     ///   speeds the system reaches.
     /// - `Some(sl)`: the transport is taken by a backward trace, stable at any
     ///   step, leaving the co-rotation untouched. The two agree as `dt` falls and
-    ///   differ by the splitting error at finite `dt`, which is first order.
+    ///   differ by the splitting error at finite `dt`, to first order.
     ///
     /// Returns `(largest change in Q, conjugate-gradient iterations)`, the
     /// second being the larger of the two component solves. The iteration count
-    /// is the cost of the step and it is reported rather than hidden: on a mesh
+    /// is the cost of the step and is reported: on a mesh
     /// graded into a cusp the stiffness dominates the mass by the square of the
     /// grading ratio, so an unpreconditioned solve can reach its own iteration
     /// ceiling and return an unconverged field while still looking like progress.
@@ -1297,7 +1297,7 @@ impl LdgProblem {
         self.step_active_with_du(q, vel, &du, dt, cg_tol, sl)
     }
 
-    /// [`Self::step_active`] with the velocity gradient supplied rather than
+    /// [`Self::step_active`] with the velocity gradient supplied and not
     /// differenced from `vel`.
     ///
     /// The co-rotational term is driven by `grad u` alone, and taking it from the
@@ -1386,7 +1386,7 @@ impl LdgProblem {
     }
 }
 
-/// The pointwise Beris-Edwards stress at one vertex.
+/// The pointwise Beris–Edwards stress at one vertex.
 ///
 /// `dq` is `[dx q1, dy q1, dx q2, dy q2]`. Returns `(Pi_S,xx, Pi_S,xy, Pi_A,xy)`.
 ///
@@ -1409,7 +1409,7 @@ pub fn stress_at_vertex(
     let [dxq1, dyq1, dxq2, dyq2] = dq;
     let tr_qh = 2.0 * (q1 * h1 + q2 * h2);
     // Traceless part of the Ericksen stress. Its isotropic remainder is a
-    // gradient and the pressure absorbs it, so it is dropped rather than passed
+    // gradient and the pressure absorbs it, so it is dropped and not passed
     // on, exactly as the reference drops `Pi_I`.
     let ericksen_b = -k * (dxq1 * dxq1 + dxq2 * dxq2 - dyq1 * dyq1 - dyq2 * dyq2);
     let ericksen_c = -2.0 * k * (dxq1 * dyq1 + dxq2 * dyq2);
@@ -1423,7 +1423,7 @@ pub fn stress_at_vertex(
 #[cfg(test)]
 mod tests {
 
-    /// The adjoint identity, which is the whole content of the fix.
+    /// The adjoint identity, the whole content of the fix.
     ///
     /// `elastic_force` must satisfy, for EVERY discrete velocity,
     ///
@@ -1432,8 +1432,8 @@ mod tests {
     /// where `T` is `transport_rate` and `-2 w h` is the discrete energy
     /// gradient. That is what makes the power the elastic stress delivers to the
     /// fluid cancel the energy the transport removes from `Q`, term by term
-    /// rather than in the continuum limit, and it is what the independently
-    /// assembled `beris_edwards_stress` does not do.
+    /// and not only in the continuum limit. The independently
+    /// assembled `beris_edwards_stress` does not do this.
     ///
     /// Tested on a graded mesh, since that is where the old assembly fails:
     /// exactness here cannot depend on the elements being uniform.
@@ -1495,7 +1495,7 @@ mod tests {
     /// are.
     #[test]
     fn the_passive_system_does_not_gain_free_energy() {
-        // d = 0.9 holds it exactly: worst single-step gain 0.000e0 over 20 steps.
+        // At d = 0.9 the law is exact: worst single-step gain 0.000e0 over 20 steps.
         energy_law_at(0.9, 1e-4);
     }
 
@@ -1509,7 +1509,7 @@ mod tests {
     /// than the geometry, the residual should grow with the ratio and vanish as
     /// the mesh approaches the lattice's uniformity.
     ///
-    /// Diagnostic rather than a guard, so it prints and is ignored by default:
+    /// A diagnostic, so it prints and is ignored by default:
     ///
     ///     cargo test -p volterra-dec --lib grading_sweep -- --ignored --nocapture
     #[test]
@@ -1584,11 +1584,11 @@ mod tests {
     /// discretisations of the same gradients. A discrete energy law needs the
     /// second to be the exact adjoint of the first, so that the power the elastic
     /// stress delivers to the fluid cancels the energy the transport removes from
-    /// `Q`, term by term and not merely in the continuum limit. Where the mesh is
+    /// `Q`, term by term and not only in the continuum limit. Where the mesh is
     /// mild the mismatch is a small residual; where it is graded a thousand to
     /// one it is unbounded.
     ///
-    /// This is the acceptance criterion for that work. Ignored rather than
+    /// This is the acceptance criterion for that work. Ignored and not
     /// deleted, so the defect stays visible and the fix has a test to satisfy.
     /// Removing the `ignore` is the last step of the fix, not the first.
     #[test]
@@ -1610,7 +1610,7 @@ mod tests {
     /// realised `-3.808385e7`, `-3.808387e7`, `-3.808380e7` at `dt` 1e-8, 1e-9 and
     /// 1e-10: ratio `+1.0000` across three decades.
     ///
-    /// `d = 0.99` is excluded and the reason is the time step rather than the
+    /// `d = 0.99` is excluded because of the time step and not the
     /// energy structure. `h_min` there is 9.498e-4 and the first step already runs
     /// at Courant 3.75, while `step_active` with `sl = None` differences the
     /// advection and is stable only while `dt |u| < h`. See
@@ -1641,7 +1641,7 @@ mod tests {
         let f_start = f_prev;
         let mut worst = 0.0_f64;
         for _ in 0..20 {
-            // Evaluate the elastic force at the current iterate rather than at the
+            // Evaluate the elastic force at the current iterate and not at the
             // old state, so the potential is seen at the end of the step. With the
             // force and the Stokes operator finally consistent, the map is the
             // gradient of a convex functional and the iteration should contract.
@@ -1683,8 +1683,7 @@ mod tests {
     /// `elastic_force` is built on the claim `dF/dq1_i = -2 w_i h1_i` exactly.
     /// But `free_energy` forms `|grad q|^2` from `q_gradients`, the vertex-averaged
     /// P1 gradients, while `molecular_field` uses `apply_laplace_beltrami`. Those
-    /// are different discretisations, so the claim needs measuring rather than
-    /// assuming. Central-difference the discrete `free_energy` along an
+    /// are different discretisations, so the claim needs measuring. Central-difference the discrete `free_energy` along an
     /// interior-only direction and compare.
     #[test]
     #[ignore = "diagnostic, run explicitly"]
@@ -1741,7 +1740,7 @@ mod tests {
                 .sum();
 
             // The same directional derivative of the FEM form of the same energy,
-            // `sum_T A_T |grad q|_T^2` rather than `sum_i w_i |grad q|_avg,i^2`.
+            // `sum_T A_T |grad q|_T^2`, against `sum_i w_i |grad q|_avg,i^2` for the averaged form.
             let fem = |qq: &QField| -> f64 {
                 let m = &p.mesh.mesh;
                 let (k, a, c) = (p.params.k_frank, p.params.a_landau, p.params.c_landau);
@@ -1782,7 +1781,7 @@ mod tests {
                 dir
             };
 
-            // Central difference, with a step ladder so the answer is not an
+            // Central difference, with a sequence of steps so the answer is not an
             // artefact of one epsilon.
             for eps in [1e-5_f64, 1e-6, 1e-7] {
                 let mut qp = q.clone();
@@ -1867,7 +1866,7 @@ mod tests {
         }
     }
 
-    /// DIAGNOSTIC (2026-08-22): the same on the ADJOINT path, which is the one
+    /// DIAGNOSTIC: the same on the ADJOINT path, the one
     /// the energy law is supposed to hold for.
     #[test]
     #[ignore = "diagnostic, run explicitly"]
@@ -2019,7 +2018,7 @@ mod tests {
             let rate_transport: f64 = (0..nv)
                 .map(|i| -2.0 * p.mass_lumped[i] * (h.q1[i] * t.q1[i] + h.q2[i] * t.q2[i]))
                 .sum();
-            // The anchored vertices are pinned rather than relaxed, so the rate
+            // The anchored vertices are pinned and not relaxed, so the rate
             // must be read over the interior only.
             let mut is_b = vec![false; nv];
             for &v in &p.mesh.boundary_vertices {
@@ -2203,7 +2202,7 @@ mod tests {
     /// `calculate_Pi`, at one interior point of a random field.
     ///
     /// This is the only test here that can catch a transcription error in the
-    /// formula, because the expected values come from the reference rather than
+    /// formula, because the expected values come from the reference and not
     /// from a restatement of the same algebra. The full-field comparison behind
     /// them agreed at relative 1e-16 on all three components; the numbers below
     /// are point (5, 7) of that comparison, seed 0.
@@ -2238,7 +2237,7 @@ mod tests {
     }
 
     /// With no elasticity and no molecular field the stress must collapse to the
-    /// active term alone, which is what the solver carried before 2026-08-19.
+    /// active term alone.
     /// Pins the sign of `-zeta Q` and confirms the antisymmetric part vanishes
     /// when `Q` and `H` are parallel.
     #[test]
@@ -2283,7 +2282,7 @@ mod tests {
 
         // Tr(QH) Q, isolated by switching lambda and K off so that only
         // -zeta Q and Tr(QH) Q survive. Comparing two cases that both already
-        // have a vanishing trace does NOT isolate it: an earlier version of this
+        // have a vanishing trace does NOT isolate it: a version of this
         // check did exactly that and passed with the term deleted.
         let only_trqh = stress_at_vertex(q1, q2, h1, h2, dq, 0.0, 0.0, 3.0);
         assert!(
@@ -2293,7 +2292,7 @@ mod tests {
             -3.0 * q1
         );
 
-        // The antisymmetric part, which is nonzero whenever Q and H are not
+        // The antisymmetric part is nonzero whenever Q and H are not
         // parallel and is the term most easily lost in a refactor, since the
         // symmetric solver path has nowhere to put it.
         assert!(
@@ -2312,8 +2311,8 @@ mod tests {
     /// mean anything: the per-triangle winding is exact only while the director
     /// turns by less than a quarter turn along an edge, and inside a core of width
     /// `ncl` on elements of size `h` that needs `h <~ ncl / 2`. Below it the
-    /// winding sum stops telescoping and a core goes missing, which reads as a
-    /// fractional total charge rather than as an obvious failure.
+    /// winding sum stops telescoping and a core goes missing. That reads as a
+    /// fractional total charge and not as an obvious failure.
     /// A stream function whose Hessian is a constant must be recovered exactly.
     ///
     /// The fit is a quadratic least squares, so a quadratic `psi` sits in its own
@@ -2378,9 +2377,9 @@ mod tests {
     /// The recovered velocity gradient is divergence-free at every vertex, for
     /// ANY stream function, to rounding.
     ///
-    /// This is a property of the construction rather than of the field:
-    /// `dx u_x + dy u_y = -psi_xy + psi_xy`. The chained form, which differentiates
-    /// a recovered velocity, has no such identity and does not satisfy it. A test
+    /// This is a property of the construction and not of the field:
+    /// `dx u_x + dy u_y = -psi_xy + psi_xy`. The chained form differentiates
+    /// a recovered velocity and has no such identity and does not satisfy it. A test
     /// on a smooth field alone would not separate the two, so the field here is
     /// deliberately rough.
     #[test]
@@ -2422,7 +2421,7 @@ mod tests {
     /// structure, and differentiating divides that structure by `h`.
     ///
     /// Asserting a small error at one resolution would NOT catch this: at `h = 2`
-    /// the chained form is within sixteen per cent, which reads as merely coarse.
+    /// the chained form is within sixteen per cent, which reads as coarse.
     /// Only the ratio across a refinement separates an inconsistent operator from
     /// an inaccurate one, so the assertion is on the ratio.
     ///
@@ -2529,8 +2528,8 @@ mod tests {
     ///
     /// This is the test that catches a sign or an index slipped into the P1
     /// gradient: a wrong entry survives a symmetric field and shows up the moment
-    /// the flow is translation, which is the one case where the answer must be
-    /// exactly zero rather than merely small.
+    /// the flow is translation, the one case where the answer must be
+    /// exactly zero and not small.
     #[test]
     fn a_uniform_flow_neither_strains_nor_rotates_q() {
         let p = problem(1.5, 0.5, 1.0, 2.0);
@@ -2562,10 +2561,10 @@ mod tests {
     /// A rigid rotation turns `Q` at twice the angular rate and does not strain it.
     ///
     /// For `u = omega (-y, x)` the strain rate vanishes and `omega_xy = omega`, so
-    /// the reference's co-rotation reduces to `S = 2 omega (-Qxy, Qxx)`, which is
-    /// the derivative of a director turning at `omega`: the doubling is the spin-2
+    /// the reference's co-rotation reduces to `S = 2 omega (-Qxy, Qxx)`, the
+    /// derivative of a director turning at `omega`: the doubling is the spin-2
     /// character of `Q`, not a factor out of place. Checked against the closed
-    /// form rather than against a stored number.
+    /// form and not against a stored number.
     #[test]
     fn a_rigid_rotation_turns_q_at_twice_the_angular_rate() {
         let p = problem(1.5, 0.5, 1.0, 2.0);
@@ -2623,12 +2622,12 @@ mod tests {
     ///
     /// IGNORED: this fails, and it is the minimal reproduction of a defect in
     /// [`SemiLagrangian`]'s point location on a flat confined mesh. Zero flow
-    /// moves `Q` by 1.4139 at vertex 1042, which is the full magnitude `s0`, so
-    /// the departure point is being located in the wrong triangle rather than in
+    /// moves `Q` by 1.4139 at vertex 1042, the full magnitude `s0`, so
+    /// the departure point is located in the wrong triangle and not in
     /// the one containing it. The operator was written for closed curved meshes
     /// (sphere, torus) and this is the first use on a planar domain with a
-    /// boundary. Recorded rather than fixed because the confined active runs use
-    /// the differenced advection, which the wall layer makes stable; see
+    /// boundary. Recorded and not fixed because the confined active runs use
+    /// the differenced advection, and the wall layer makes that stable; see
     /// [`LdgProblem::step_active`].
     #[ignore = "reproduces a point-location defect in SemiLagrangian on flat meshes"]
     ///
@@ -2665,17 +2664,17 @@ mod tests {
     /// The backward trace and the differenced advection agree as the step falls.
     ///
     /// IGNORED: fails for the same reason as
-    /// `the_backward_trace_at_zero_flow_is_the_identity`, which is the narrower
+    /// `the_backward_trace_at_zero_flow_is_the_identity`, a narrower
     /// statement of the same defect. 3142 of 3361 vertices disagree, none of them
     /// on the boundary, so this is not an edge effect.
     ///
     /// They are two discretisations of the same term, so the difference between
     /// them is the splitting and interpolation error and must shrink with `dt`.
     /// A term added to one path and not the other would leave a difference that
-    /// does not shrink, which is what this rules out. The rate is not asserted:
+    /// does not shrink, and this test rules that out. The rate is not asserted:
     /// the semi-Lagrangian interpolation is first order in the departure point
     /// and the trace is fourth, so the observed rate is a mixture and pinning it
-    /// would be asserting the mesh rather than the physics.
+    /// would assert the mesh and not the physics.
     #[test]
     #[ignore = "blocked by the SemiLagrangian point-location defect above"]
     fn the_two_advective_paths_agree_as_the_step_falls() {
@@ -2803,7 +2802,7 @@ mod tests {
     #[test]
     fn anchoring_has_the_equilibrium_amplitude() {
         // Q = S0 (m m - I/2) gives Tr(Q^2) = S0^2 / 2, so the reference's own S
-        // diagnostic is S0 / sqrt(2), which is 1 at A = -C. Anything else means the
+        // diagnostic is S0 / sqrt(2), equal to 1 at A = -C. Anything else means the
         // wall is not at equilibrium and would relax away from the anchoring.
         let p = problem(2.0, 0.9, 1.0, 4.0);
         let s0 = p.params.s0();
@@ -2845,7 +2844,7 @@ mod tests {
         let q = QField::uniform(nv, s0 * (1.0 - 0.5), 0.0);
         let h = p.molecular_field(&q);
         // Interior vertices only: the wall is anchored to a different direction and
-        // is expected to carry a field.
+        // is expected to have a field.
         let mut worst = 0.0_f64;
         for i in 0..nv {
             if !p.pinned[i] {
@@ -2864,8 +2863,8 @@ mod tests {
     fn the_two_mass_matrices_agree_on_the_equilibrium_charge() {
         // The consistent mass changes the discrete inner product, not the physics,
         // so the topological answer has to be the same. Where they differ is
-        // robustness: the lumped diagonal is only positive on a well-centred mesh,
-        // and these meshes carry obtuse triangles.
+        // stability: the lumped diagonal is only positive on a well-centred mesh,
+        // and these meshes have obtuse triangles.
         for (q, d) in [(2.0, 0.9), (2.5, 0.9)] {
             let lumped = problem(q, d, 1.0, 4.0);
             let mut a = lumped.random_state(3);
@@ -2885,7 +2884,7 @@ mod tests {
     #[test]
     fn consistent_mass_is_positive_definite_on_this_mesh() {
         // The property the lumped diagonal cannot promise. Tested by the Rayleigh
-        // quotient on random vectors rather than by an eigenvalue solve, which is
+        // quotient on random vectors and not by an eigenvalue solve. That is
         // enough to catch a sign error in the assembly.
         use rand::rngs::StdRng;
         use rand::{RngExt, SeedableRng};

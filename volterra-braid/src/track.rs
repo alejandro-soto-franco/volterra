@@ -66,17 +66,17 @@ pub fn track(frames: &[Vec<Defect>]) -> Vec<Worldline> {
 /// Assignment of every row to a distinct column at least total cost.
 ///
 /// Greedy nearest-neighbour is what the reference tracker does and it is right
-/// whenever the strands outnumber nothing, which is the case [`track`] handles:
+/// whenever the strands outnumber nothing, the case [`track`] handles:
 /// there each strand takes its nearest unclaimed defect and the claims rarely
 /// contend. Tracking a core inside a larger frame breaks that. When a pair
 /// nucleates beside a core strand, whichever strand the loop reaches first takes
 /// the newcomer, and the strand it belonged to is pushed onto whatever remains,
-/// which can be across the domain. The displacement bound then rejects the whole
-/// window, and it was rejecting 28 of 30 at the paper's metastable-golden point.
+/// possibly across the domain. The displacement bound then rejects the whole
+/// window, as it did for 28 of 30 at the paper's metastable-golden point.
 ///
-/// Minimising the total displacement instead removes the order dependence, and
-/// the pairing is then a property of the two frames rather than of the loop.
-/// This is the Jonker-Volgenant shortest-augmenting-path form, on a rectangular
+/// Minimising the total displacement removes the order dependence, and
+/// the pairing is then a property of the two frames and not of the loop.
+/// This is the Jonker–Volgenant shortest-augmenting-path form, on a rectangular
 /// matrix with `rows <= cols`, in `O(rows^2 cols)`; the strand count is single
 /// digits, so the cost is irrelevant beside the frame loop around it.
 fn assign_min_cost(cost: &[Vec<f64>]) -> Vec<usize> {
@@ -149,33 +149,33 @@ fn assign_min_cost(cost: &[Vec<f64>]) -> Vec<usize> {
 /// Track only the worldlines that persist across every frame of the window.
 ///
 /// [`track`] fixes the strand count from the first frame and requires every
-/// later frame to hold at least as many defects. A confined active nematic does
+/// later frame to contain at least as many defects. A confined active nematic does
 /// not oblige: pairs nucleate and annihilate around a braided core, so the count
-/// fluctuates and the first frame is as likely to hold a transient as not. Fed
+/// fluctuates and the first frame is as likely to contain a transient as not. Fed
 /// such a series, [`track`] braids the transients together with the core and
-/// returns whatever entropy that mixture carries, which is larger than the
+/// returns the entropy of that mixture, larger than the
 /// core's and unrepeatable between windows. At the paper's metastable-golden
 /// point that showed up as modal readings of 3.5 to 5.8 agreed by a fifth of the
 /// projection axes, where the core alone reads `2 log phi` on most of them.
 ///
 /// The persistent core is extracted instead. Any strand alive in every frame is
-/// alive in the frame holding the fewest defects, so that frame seeds the
+/// alive in the frame with the fewest defects, so that frame seeds the
 /// tracking, which then runs forwards and backwards from it. Later frames may
-/// hold more defects than there are strands; the surplus are transients and are
+/// contain more defects than there are strands; the surplus are transients and are
 /// left unmatched.
 ///
 /// `max_step` is a displacement a strand is not expected to cover in one frame.
 /// A strand that dies has no successor near it, so the assignment attaches it to
 /// an unrelated defect and manufactures a crossing, and that shows up as a step
-/// far outside the flow's own scale. It is reported rather than enforced: the
+/// far outside the flow's own scale. It is reported and not enforced: the
 /// count of steps that exceed it and the largest step actually taken come back
 /// with the worldlines, and the caller decides what a tolerable number is. One
 /// bad step in a window of two thousand assignments perturbs the braid word in
-/// one place and cannot move a reading held by seven projection axes; rejecting
-/// the window on it threw away 28 of 30 windows at the paper's
+/// one place and cannot move a reading shared by seven projection axes. Rejecting
+/// the window on it would discard 28 of 30 windows at the paper's
 /// metastable-golden point, every one of which reads `2 log phi`.
 ///
-/// Returns `None` if `frames` is empty or the seed frame holds no defects.
+/// Returns `None` if `frames` is empty or the seed frame has no defects.
 pub fn track_core(
     frames: &[Vec<Defect>],
     max_step: f64,
@@ -198,7 +198,7 @@ pub fn track_core(
     let mut fwd: Vec<Vec<[f64; 2]>> = vec![Vec::new(); dim];
     let charges: Vec<i8> = frames[seed].iter().map(|d| d.charge).collect();
 
-    // `heads` carries the frontier in whichever direction is being extended.
+    // `heads` is the frontier in whichever direction is being extended.
     let extend = |heads: &mut Vec<[f64; 2]>,
                   frame: &Vec<Defect>,
                   worst: &mut f64,
@@ -255,7 +255,7 @@ pub fn track_core(
     let out = (0..dim)
         .map(|s| {
             // `back[s]` was built outwards from the seed, so it runs backwards in
-            // time and holds the seed position at its front.
+            // time and has the seed position at its front.
             let mut positions: Vec<[f64; 2]> = back[s].iter().rev().copied().collect();
             positions.extend_from_slice(&fwd[s]);
             Worldline {

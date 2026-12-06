@@ -197,7 +197,7 @@ fn debug_substeps() {
         "Final: max|Q diff|={diff_q_final:.3e}  max|u diff|={diff_u_final:.3e}  max|p diff|={diff_p_final:.3e}"
     );
 
-    // Report all diffs: don't assert hard limits here, just gather information
+    // Report all diffs: no hard limits are asserted here; the aim is to gather information
     eprintln!(
         "Summary:\n  H: {diff_h:.3e}\n  S: {diff_s:.3e}\n  H_bc: {diff_h_bc:.3e}\n  Pi_S: {diff_pi_s:.3e}\n  Pi_A: {diff_pi_a:.3e}\n  p_rhs: {diff_rhs:.3e}\n  p_mid: {diff_p_mid:.3e}\n  Q_final: {diff_q_final:.3e}\n  u_final: {diff_u_final:.3e}\n  p_final: {diff_p_final:.3e}"
     );

@@ -87,7 +87,7 @@ fn the_generic_density_gives_the_same_winding_character() {
 
 #[test]
 fn the_domains_scalar_derivatives_match_the_level_set_stencil() {
-    // `level_set_curvature` clamps at the faces rather than wrapping, and the
+    // `level_set_curvature` clamps at the faces and does not wrap, and the
     // domain has to agree, since a level set reaching a wall is a real feature
     // of a confined run.
     let n = 18;
@@ -157,9 +157,9 @@ fn the_lattice_offers_twenty_six_neighbours_inside_and_fewer_at_a_corner() {
     domain.neighbours(0, &mut out);
     assert_eq!(out.len(), 7, "a corner has 7");
 
-    // Adjacency is symmetric, which the curve assembly relies on.
+    // Adjacency is symmetric; the curve assembly relies on this.
     // The leading `1 *` documents the x-coordinate of the flattened index
-    // (x * n + y) * n + z rather than doing arithmetic work.
+    // (x * n + y) * n + z and does no arithmetic work.
     #[allow(clippy::identity_op)]
     let site = (1 * n + 2) * n + 3;
     domain.neighbours(site, &mut out);

@@ -17,7 +17,7 @@
 //! ```
 //!
 //! and the worst director step between adjacent boundary cells grows with
-//! resolution rather than shrinking, from 105 degrees at L = 100 to 136 degrees at
+//! resolution, from 105 degrees at L = 100 to 136 degrees at
 //! L = 300 for the nephroid at d = 0.99, because a finer lattice places cells
 //! closer to the tip where the normal turns fastest. Refinement does not fix it.
 //!
@@ -55,8 +55,8 @@ fn main() {
             let rc = curve.cusp_radius();
             let opts = MeshOpts {
                 h_bulk: 1.0,
-                // Four elements across the tip's own radius, which is what the
-                // charge test needs and the lattice never has.
+                // Four elements across the tip's own radius: the charge test needs
+                // this and the lattice never has it.
                 h_min: (rc / 4.0).min(1.0),
                 grade: 1.3,
                 boundary_frac: 0.25,

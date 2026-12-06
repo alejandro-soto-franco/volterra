@@ -1,14 +1,14 @@
 //! Is the defect motion on a genus-2 surface periodic?
 //!
 //! The sphere's four `+1/2` defects orbit periodically at low activity. A
-//! genus-2 surface is forced to carry four `-1/2` instead, and whether THOSE
+//! genus-2 surface has four `-1/2` defects instead, and whether THOSE
 //! settle into a repeating configuration is a different question with no
 //! reason to have the same answer.
 //!
 //! The measure is the shape period: the autocorrelation of the sorted pairwise
-//! separations, which is invariant under relabelling and under any rigid
+//! separations. It is invariant under relabelling and under any rigid
 //! motion, so a configuration that precesses while repeating its shape still
-//! registers. Separations are straight-line distances rather than angles at
+//! registers. Separations are straight-line distances, not angles at
 //! the origin, since the defects do not lie on a sphere.
 //!
 //!     cargo run --release -p volterra-dec --example genus2_report -- <run-dir> [--from=F]

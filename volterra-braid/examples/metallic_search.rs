@@ -15,8 +15,8 @@
 //!
 //! which suggests `h = 2 log m_k` for `k` cusps. Before running anything, the
 //! braid theory has to admit the value: this enumerates words on `n` strands and
-//! reports the entropies found, so the prediction can be checked against what is
-//! achievable rather than assumed.
+//! reports the entropies found, so the prediction is checked against what is
+//! achievable.
 //!
 //!     cargo run --release -p volterra-braid --example metallic_search
 
@@ -45,8 +45,8 @@ fn search(n_strands: usize, max_len: usize) -> BTreeMap<i64, Vec<i32>> {
             // The word has to braid EVERY strand, or it is a braid on fewer
             // strands padded out with spectators. Without this the search
             // "confirms" the prediction with impostors: at six strands it
-            // returned (sigma_1 sigma_2^-1)^3, which touches three strands and
-            // whose entropy is three times golden, and 2 log m_4 equals 6 log phi
+            // returned (sigma_1 sigma_2^-1)^3. That word touches three strands, its
+            // entropy is three times golden, and 2 log m_4 equals 6 log phi
             // exactly because m_4 = phi^3. The match was arithmetic, not braiding.
             let uses_all = (1..n_strands as i32).all(|g| word.iter().any(|&c| c.abs() == g));
             let w = BraidWord::from_codes(n_strands, word);
@@ -63,7 +63,7 @@ fn search(n_strands: usize, max_len: usize) -> BTreeMap<i64, Vec<i32>> {
             return;
         }
         for &g in gens {
-            // Skip an immediate cancellation, which cannot change the braid.
+            // Skip an immediate cancellation: it cannot change the braid.
             if word.last() == Some(&-g) {
                 continue;
             }

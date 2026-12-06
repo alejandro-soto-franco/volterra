@@ -88,8 +88,8 @@ square_curve = v.PlaneCurve.from_points(rounded_square())
 # ---------------------------------------------------------------------------
 
 def bumped_ellipse(n=1000, a=70.0, b=40.0, bump=18.0, width=0.25, at=0.6 * math.pi):
-    """An ellipse pushed inward over a short arc, which is the shape a wall
-    obstacle takes. The bump's own width sets the local element size, and the
+    """An ellipse pushed inward over a short arc, the shape of a wall
+    obstacle. The bump's own width sets the local element size, and the
     sampling has to resolve it before the mesher can."""
     u = np.linspace(0.0, 2.0 * math.pi, n, endpoint=False)
     dent = bump * np.exp(-((np.angle(np.exp(1j * (u - at)))) ** 2) / (2.0 * width ** 2))
@@ -122,12 +122,12 @@ for name, curve, opts in cases:
           + ("" if over == 0 else f"  [{over} steps over a quarter turn]"))
 
 # The imposed charge is what the anchoring will actually put in the interior,
-# measured on this mesh's own boundary rather than assumed from the geometry. A
-# boundary too coarse for its wall books the wrong branch, which is the failure
-# a lattice mask has at a cusp, and the worst boundary step beside the charge is
-# the reading that says so. Element shape is min_angle_deg; the quantity that
-# reaches the DEC operator is worst_cot_weight, which a triangle past a right
-# angle makes negative.
+# measured on this mesh's own boundary, with no assumption from the geometry. A
+# boundary too coarse for its wall books the wrong branch, the failure
+# a lattice mask has at a cusp, and the worst boundary step beside the charge
+# reports it. Element shape is min_angle_deg. The quantity that
+# reaches the DEC operator is worst_cot_weight, and a triangle past a right
+# angle makes it negative.
 for name, _, m, charge in meshes:
     assert m.min_area > 0.0, f"{name}: degenerate element"
     assert abs(charge - 1.0) < 1e-6, f"{name}: imposed charge {charge}"
@@ -146,7 +146,7 @@ print(f"\n{name}: Dirichlet Q on {q_wall.shape[0]} wall vertices, "
       f"sqrt(Tr Q^2) = {math.sqrt(2.0 * (q_wall[0] ** 2).sum()):.6f}")
 
 # A winding anchoring is the same call with a different q. It forces 2q excess
-# +1/2 cores into the interior, which is what the steady-winding benchmarks use.
+# +1/2 cores into the interior, as the steady-winding benchmarks use.
 for q_anchor in (1.0, 2.0, 3.0):
     charge, _, _ = m.imposed_charge(q_anchor)
     print(f"  q_anchor = {q_anchor}: imposed charge {charge:.4f}")

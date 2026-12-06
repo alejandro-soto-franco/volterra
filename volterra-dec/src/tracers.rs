@@ -1,6 +1,6 @@
 //! Tracers advected by a stored surface flow.
 //!
-//! Shared by the measurements that need particle paths rather than fields: the
+//! Shared by the measurements that need particle paths and not fields: the
 //! stretching rate and the ensemble entropy both advect points through the same
 //! velocity snapshots, and a second copy of this would be a second chance for
 //! the two to disagree about what the flow is.
@@ -133,8 +133,8 @@ pub struct MeshRef<'a> {
 ///
 /// Barycentric within the containing triangle where the point falls in one,
 /// and the nearest vertex's own value otherwise. Nearest-vertex alone is first
-/// order in the mesh spacing, which a measurement of exponential separation
-/// cannot afford.
+/// order in the mesh spacing, an accuracy that a measurement of exponential
+/// separation cannot afford.
 pub fn velocity_at(p: [f64; 3], mesh: &MeshRef<'_>, u: &[f64]) -> [f64; 3] {
     let MeshRef {
         verts,

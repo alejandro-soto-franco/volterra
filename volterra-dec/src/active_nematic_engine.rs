@@ -27,7 +27,7 @@ pub struct EngineParams {
     pub pe: f64,
     /// Tumbling parameter: 0 = corotational, 1 = flow-aligning.
     pub lambda: f64,
-    /// Defect core size / domain size (for Ginzburg-Landau if not normalising).
+    /// Defect core size / domain size (for Ginzburg–Landau if not normalising).
     pub epsilon: f64,
     /// Timestep (free of diffusive CFL with implicit diffusion).
     pub dt: f64,

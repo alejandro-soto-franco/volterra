@@ -1,13 +1,13 @@
 //! Mimetic Hodge stars on a tetrahedral complex.
 //!
 //! A diagonal Hodge star, the `cot / 2` of the two-dimensional lane, does not
-//! survive in three dimensions. On a general tetrahedron no diagonal star at
+//! extend to three dimensions. On a general tetrahedron no diagonal star at
 //! `k = 2` reproduces the inner product of constant 2-forms, because four face
-//! degrees of freedom carry six independent conditions, and at `k = 1` the
+//! degrees of freedom face six independent conditions, and at `k = 1` the
 //! diagonal that does exist takes negative entries on ordinary meshes. Either
 //! failure assembles an indefinite mass matrix, and a saddle point built on one
 //! has no reason to be solvable. [`diagonal_star`] measures both on any given
-//! cell rather than leaving the argument as a citation.
+//! cell.
 //!
 //! The construction here is the consistency-plus-stabilisation star. Let `N` be
 //! the matrix whose row `f`, column `I` is the integral of the constant basis
@@ -21,14 +21,13 @@
 //!
 //! and anything the transpose annihilates may be added without disturbing it.
 //! The stabilisation is the projector onto that complement, scaled to the mean
-//! diagonal of the consistent part so the two terms sit at one magnitude, which
-//! is what keeps the star spectrally equivalent to the mass matrix of the
+//! diagonal of the consistent part so the two terms sit at one magnitude. That keeps the star spectrally equivalent to the mass matrix of the
 //! corresponding Whitney space.
 //!
 //! Upstream this construction lives in `cartan-mimetic`, which is unpublished
 //! and sits at a workspace version this crate does not depend on. The property
 //! that defines it, `N^T M N = G` together with positive definiteness, is
-//! checkable here, so the port is pinned by its specification rather than by
+//! checkable here, so the port is pinned by its specification and not by
 //! agreement with another implementation.
 
 use nalgebra::{DMatrix, DVector};
@@ -88,7 +87,7 @@ pub struct Consistency {
 ///
 /// The integral of a constant `k`-form over a `k`-face is its value on the
 /// face's `k`-vector divided by `k!`, and the `k`-vector's components are the
-/// `k by k` minors of the face's edge matrix, so this is exact rather than
+/// `k by k` minors of the face's edge matrix, so this is exact and uses no
 /// quadrature.
 pub fn consistency(points: &[[f64; 3]; 4], k: usize) -> Consistency {
     assert!(k <= 3, "a tetrahedron has no faces above degree three");
@@ -156,13 +155,13 @@ impl DiagonalStar {
     pub fn is_consistent(&self) -> bool {
         self.residual < 1e-10
     }
-    /// Whether every entry is positive, which a stable star needs.
+    /// Whether every entry is positive, as a stable star requires.
     pub fn is_positive(&self) -> bool {
         self.entries.iter().all(|&x| x > 0.0)
     }
     /// Usable as a Hodge star: consistent and positive at once. The two fail
     /// independently and for different reasons, so a caller deciding whether the
-    /// cheap diagonal path is available wants this rather than either alone.
+    /// cheap diagonal path is available wants this and not either alone.
     pub fn is_usable(&self) -> bool {
         self.is_consistent() && self.is_positive()
     }
@@ -170,10 +169,10 @@ impl DiagonalStar {
 
 /// The least-squares diagonal star of a tetrahedron at degree `k`.
 ///
-/// The conditions are the entries of the symmetric matrix `N^T D N = G`, which
+/// The conditions are the entries of the symmetric matrix `N^T D N = G`. They
 /// number `m (m + 1) / 2` for `m` basis forms, against one unknown per `k`-face.
-/// At `k = 2` that is six conditions against four faces, which is the counting
-/// argument, and the returned residual is its size on this particular cell.
+/// At `k = 2` that is six conditions against four faces: the counting
+/// argument. The returned residual is its size on this particular cell.
 pub fn diagonal_star(points: &[[f64; 3]; 4], k: usize) -> Option<DiagonalStar> {
     let c = consistency(points, k);
     let nf = c.dofs.nrows();
@@ -205,7 +204,7 @@ pub fn diagonal_star(points: &[[f64; 3]; 4], k: usize) -> Option<DiagonalStar> {
 /// consequence of the ascending convention: a tetrahedron's local `k`-face at
 /// lexicographic position `l` is an ascending tuple of global indices, so it
 /// agrees with the global `k`-face's own orientation and no relative sign
-/// survives.
+/// remains.
 ///
 /// Returns `None` if any cell is degenerate.
 pub fn assemble_star(mesh: &TetComplex, k: usize) -> Option<CsMat<f64>> {
@@ -305,7 +304,7 @@ mod tests {
         assert!((m[(0, 0)] - 1.0 / vol).abs() < 1e-12 / vol);
     }
 
-    /// The counting argument at `k = 2`, as a number rather than a citation:
+    /// The counting argument at `k = 2`, as a number:
     /// six conditions against four faces, so the least-squares diagonal leaves a
     /// residual on a general tetrahedron.
     #[test]
@@ -400,7 +399,7 @@ mod tests {
     /// form on the degrees of freedom of a globally constant field must be the
     /// field's squared norm times the volume. Permute the local-to-global map at
     /// either degree and the cells no longer agree about which face is which,
-    /// so the sum misses by a finite amount rather than by a rounding error.
+    /// so the sum misses by a finite amount and not a rounding error.
     #[test]
     fn the_assembled_star_reproduces_a_constant_field_at_every_degree() {
         let mesh = box_mesh(3, 2, 2, 1.0, 0.8, 0.5).unwrap();

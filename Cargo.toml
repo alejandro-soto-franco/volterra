@@ -22,9 +22,8 @@ keywords = ["active-matter", "nematohydrodynamics", "riemannian", "simulation", 
 categories = ["science", "mathematics", "simulation"]
 
 [workspace.dependencies]
-# The internal crates carry their version here and nowhere else. Nine
-# hard-coded pins across four manifests is how a bump leaves one behind,
-# and `cargo publish` is where that surfaces.
+# The internal crates take their version from here only. Hard-coded pins in
+# each manifest let a bump miss one, which `cargo publish` then reports.
 volterra-core    = { path = "volterra-core",   version = "0.11.1" }
 volterra-braid   = { path = "volterra-braid",  version = "0.11.1" }
 volterra-dec     = { path = "volterra-dec",    version = "0.11.1" }

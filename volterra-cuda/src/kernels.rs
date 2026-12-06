@@ -1,4 +1,4 @@
-//! Double-precision CUDA kernels for the passive Landau-de Gennes molecular
+//! Double-precision CUDA kernels for the passive Landau–de Gennes molecular
 //! field and the FIRE velocity-Verlet update, compiled to PTX by
 //! `rustc-codegen-cuda` (see `cartan-cuda` for the pattern this follows).
 //!
@@ -15,11 +15,11 @@
 //! `Device::fire_minimize` uses two kernels for the force, following the
 //! same reduction-then-apply split `cartan-cuda` uses for `sphere_exp`:
 //! `trq2` is an O(1)-per-site reduction (5 reads, no stencil), kept out of
-//! the per-component kernel so it runs once per site rather than once per
-//! component; `force` then reads it back alongside the 6-neighbour stencil,
+//! the per-component kernel so it runs once per site, whatever the
+//! component count; `force` then reads it back alongside the 6-neighbour stencil,
 //! one thread per (site, component).
 //!
-//! `force_fused_aos` folds both into one thread per **site** instead,
+//! `force_fused_aos` folds both into one thread per **site**,
 //! writing all 5 components through `DisjointSlice<[f64; 5]>`. This is
 //! `BENCHMARKS.md`'s answer to "fuse the two passes": a *naive* fusion that
 //! keeps one thread per (site, component) and has each of the 5 threads
@@ -27,8 +27,8 @@
 //! `Tr(Q^2)` moves *more* traffic than the split design (`480n` bytes/site
 //! against `408n`); `force_fused_aos` shares that read once per site the way
 //! the split design already does, and additionally shares the six
-//! neighbours' index arithmetic across a site's 5 components instead of
-//! repeating it 5 times. `force_fused_soa` is the same computation again
+//! neighbours' index arithmetic across a site's 5 components and so does not
+//! repeat it 5 times. `force_fused_soa` is the same computation again
 //! over 5 separate component planes, to answer the memory-layout question
 //! independently of the fusion question. Neither fused kernel is wired into
 //! `Device::fire_minimize` yet; both compile, and their arithmetic is
@@ -83,7 +83,7 @@ pub mod kernels {
         }
     }
 
-    /// The fused 6-point Laplacian stencil plus bulk Landau-de Gennes terms,
+    /// The fused 6-point Laplacian stencil plus bulk Landau–de Gennes terms,
     /// scaled by `gamma_r`: `F = gamma_r * (k_r * lap(Q) + bulk * Q)`, `bulk
     /// = -a_eff - 2 c Tr(Q^2)`. One thread per (site, component), matching
     /// `volterra_fd::mol_field_3d::molecular_field_3d_par`'s CPU kernel
@@ -266,7 +266,7 @@ pub mod kernels {
     }
 
     /// Same computation as `force_fused_aos`, over 5 separate component
-    /// planes (structure-of-arrays) instead of one interleaved buffer. Exists
+    /// planes (structure-of-arrays) in place of one interleaved buffer. Exists
     /// to answer the memory-layout question the split/fused-AoS kernels
     /// cannot: whether AoS's interleaving costs coalescing efficiency in the
     /// neighbour-stencil reads. Not wired into `Device::fire_minimize`
@@ -366,8 +366,8 @@ pub mod kernels {
 
         // `ThreadIndex` is deliberately `!Copy` (it is a per-access witness,
         // not a value to be squirrelled away), so each of the 5 output
-        // planes mints its own from `thread::index_1d()` rather than reusing
-        // `idx` above. The hardware registers it reads
+        // planes mints its own from `thread::index_1d()`;
+        // `idx` above is not reused. The hardware registers it reads
         // (`threadIdx`/`blockIdx`/`blockDim`) do not change during a kernel
         // invocation, so every mint resolves to the same site `s`.
         if let Some(slot) = out11.get_mut(thread::index_1d()) {
@@ -441,8 +441,8 @@ pub mod kernels {
     /// nothing between them that touches `q`, `v` or `f`, so they read the same
     /// three fields three times over. Together they move `400n` bytes; this
     /// moves `200n`. The mix belongs to the previous iteration and the other two
-    /// to this one, so the fusion crosses the loop boundary: the caller carries
-    /// the mix coefficients forward.
+    /// to this one, so the fusion crosses the loop boundary and the caller
+    /// passes the mix coefficients forward.
     ///
     /// `mix_v` and `mix_f` are `1 - alpha` and `alpha * scaling`, and both zero
     /// on a reset iteration, where the mix used to be followed by `zero_field`.
@@ -484,7 +484,7 @@ pub mod kernels {
     /// so running them separately reads both fields twice: `200n` bytes against
     /// this kernel's `120n`. The reduction itself is unchanged from
     /// [`reduce_fire`], including the warp tree and the three device-scope
-    /// accumulators, which the caller must still zero before each launch.
+    /// accumulators. The caller must still zero them before each launch.
     #[kernel]
     pub fn fire_kick_reduce(
         f: &[f64],
@@ -515,7 +515,7 @@ pub mod kernels {
         }
 
         // Every lane reaches the warp reduction, including the out-of-range
-        // ones, which contribute zero.
+        // ones, and those contribute zero.
         let fs_w = warp::reduce_sum_f64(fs);
         let vs_w = warp::reduce_sum_f64(vs);
         let ps_w = warp::reduce_sum_f64(ps);
@@ -530,8 +530,8 @@ pub mod kernels {
     /// The FIRE velocity mix in the coefficient form `v = mix_v * v + mix_f * f`.
     ///
     /// Same arithmetic as [`fire_mix`] with `mix_v = 1 - alpha` and
-    /// `mix_f = alpha * scaling`, and `v = 0` at both coefficients zero, which
-    /// is what a reset does. The split bookkeeping path uses it so that it and
+    /// `mix_f = alpha * scaling`, and `v = 0` at both coefficients zero, as
+    /// a reset requires. The split bookkeeping path uses it so that it and
     /// the fused path defer the mix by the same amount and the fusion is the
     /// only difference between them.
     #[kernel]

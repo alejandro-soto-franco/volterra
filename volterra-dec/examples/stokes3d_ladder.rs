@@ -1,6 +1,6 @@
 //! Measured tables for the bounded three-dimensional Stokes solver.
 //!
-//! Prints the numbers the spec's validation ladder quotes: the manufactured
+//! Prints the numbers the spec's validation tables quote: the manufactured
 //! convergence rate, the wall slip against mesh size, and the thin-slab limit
 //! against the Hele-Shaw law the depth-averaged two-dimensional solver assumes.
 
@@ -75,7 +75,7 @@ fn main() {
         let un = m2_norm(&m2, &exact);
         let rel = m2_norm(&m2, &err) / un;
         let slip = flow.wall_slip(solver.mesh());
-        // The L2 velocity scale, as a velocity rather than as a flux norm.
+        // The L2 velocity scale, as a velocity and not a flux norm.
         let scale = un / solver.mesh().volume().sqrt();
         let rate = prev.map_or(f64::NAN, |(h0, e0)| {
             (e0 / rel).ln() / (h0 / (1.0 / n as f64)).ln()
@@ -151,7 +151,7 @@ fn main() {
         let exact =
             mesh.flux_dofs(|x: [f64; 3]| [0.0, 0.0, duct_profile(x[0], x[1], a, b, g, veta)]);
         // The plug of equal flow rate: free slip on the side walls answers this
-        // shape rather than the parabolic one.
+        // shape and not the parabolic one.
         let mut q = 0.0;
         for (fi, e) in exact.iter().enumerate() {
             if mesh.is_boundary_face(fi) && mesh.face_centroid(fi)[2] < 1e-12 {
@@ -203,8 +203,8 @@ fn main() {
         let mean = q / (a * h);
 
         // The layer-mean pressure against the layer's height. Regressing cell by
-        // cell mixes in the transverse pressure variation, which the layer mean
-        // removes.
+        // cell mixes in the transverse pressure variation. The layer mean
+        // removes it.
         let dz = dlen / nz as f64;
         let mut num = vec![0.0; nz];
         let mut den = vec![0.0; nz];

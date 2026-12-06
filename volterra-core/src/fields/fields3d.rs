@@ -298,10 +298,10 @@ mod tests {
 ///
 /// Nucleation is driven by a local supersaturation, so a chemistry model needs a
 /// composition field transported by the same flow that moves the director. This
-/// carries one concentration per species and one diffusivity per species, since
+/// has one concentration per species and one diffusivity per species, since
 /// a solvent and a solute rarely share one.
 ///
-/// Several species from the outset rather than one generalised later: lipid
+/// The field supports several species from the outset: lipid
 /// nanoparticle formation needs a lipid, a solvent and an aqueous phase at
 /// minimum, and retrofitting a second species into a single-scalar interface
 /// touches every caller.
@@ -314,7 +314,7 @@ pub struct SpeciesField3D {
     /// A liquid's Schmidt number is of order a thousand, so a physical value
     /// puts the scalar's finest structure at the Batchelor scale, some thirty
     /// times below the flow's. The value is taken as given here and whether the
-    /// mesh can support it is reported rather than enforced.
+    /// mesh can support it is reported and not enforced.
     pub diffusivity: Vec<f64>,
     pub nx: usize,
     pub ny: usize,
@@ -356,7 +356,7 @@ impl SpeciesField3D {
         super::index::periodic_idx3(i, j, l, self.nx, self.ny, self.nz)
     }
 
-    /// Total amount of each species, which advection and diffusion both conserve.
+    /// Total amount of each species. Advection and diffusion both conserve it.
     pub fn totals(&self) -> Vec<f64> {
         self.c.iter().map(|c| c.iter().sum()).collect()
     }

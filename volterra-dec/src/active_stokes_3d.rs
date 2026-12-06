@@ -8,17 +8,17 @@
 //! normal velocity vanishes exactly, the tangential velocity vanishes weakly,
 //! and the cellwise divergence sits at machine precision.
 //!
-//! # The two projections
+//! # Face and grid projections
 //!
 //! The active stress lives on the Q-field's grid and the solver wants a 2-form
 //! on faces, so the force is evaluated at each face's quadrature points by
 //! trilinear interpolation and integrated against the face normal. The solve
 //! returns face fluxes and the caller wants a velocity per grid point, so the
-//! fluxes are reconstructed through the lowest-order Raviart-Thomas basis of the
+//! fluxes are reconstructed through the lowest-order Raviart–Thomas basis of the
 //! cell the point falls in.
 //!
-//! Both maps are lossy in the way any projection is, so each has a test that a
-//! constant field survives it exactly.
+//! Both maps are lossy as any projection is, so each has a test that a
+//! constant field passes through it exactly.
 //!
 //! # Geometry
 //!
@@ -31,8 +31,8 @@
 //! # Boundary differences
 //!
 //! The force is `f_a = -zeta (d_b Q_ab)`, differenced centrally inside and
-//! one-sidedly on the wall. The periodic lane wraps instead, which on a bounded
-//! chamber differences across the chamber rather than along it.
+//! one-sidedly on the wall. The periodic lane wraps, and on a bounded chamber
+//! that differences across the chamber and not along it.
 
 use volterra_core::{ActiveNematicParams3D, QField3D, VelocityField3D};
 
@@ -47,8 +47,8 @@ use crate::tet_mesh::StructuredBox;
 /// `(q11, q12, q13)`, `(q12, q22, q23)` and `(q13, q23, q33)`.
 ///
 /// Differences are central in the interior and one-sided on the wall. The
-/// spectral lane wraps, which on a bounded chamber takes a difference across the
-/// chamber rather than along it, and puts a spurious force one cell deep all
+/// spectral lane wraps. On a bounded chamber that takes a difference across the
+/// chamber and not along it, and puts a spurious force one cell deep all
 /// round the boundary.
 pub fn active_force_on_grid(q: &QField3D, zeta_eff: f64) -> Vec<[f64; 3]> {
     let (nx, ny, nz, dx) = (q.nx, q.ny, q.nz, q.dx);
@@ -99,7 +99,7 @@ pub fn active_force_on_grid(q: &QField3D, zeta_eff: f64) -> Vec<[f64; 3]> {
 /// interpolation.
 ///
 /// The grid point `(i, j, k)` sits at `(i dx, j dx, k dx)`, and a point outside
-/// the grid is clamped to it rather than extrapolated: the chamber wall is the
+/// the grid is clamped to it and never extrapolated: the chamber wall is the
 /// outermost grid layer, so a quadrature point can sit on the boundary but never
 /// beyond it by more than a rounding error.
 #[derive(Debug, Clone)]
@@ -160,7 +160,7 @@ impl GridField {
 /// The bounded Stokes solver, wired to a Q-field grid.
 ///
 /// The factorisation is built once and reused for every Q-field on the same
-/// grid, which is what an outer nematic loop needs: the matrix depends on
+/// grid, as an outer nematic loop needs: the matrix depends on
 /// neither the viscosity nor the activity.
 pub struct ConfinedActiveStokes3D {
     solver: BoundedStokes3D,
@@ -254,7 +254,7 @@ impl ConfinedActiveStokes3D {
     /// A grid point on the wall reconstructs from the cell it borders, where the
     /// normal flux is exactly zero and the tangential velocity is whatever the
     /// weak condition left. That number is the wall slip, and it is reported
-    /// rather than masked away.
+    /// and not masked away.
     pub fn sample_to_grid(&self, flow: &Flow3D) -> VelocityField3D {
         let (gnx, gny, gnz) = self.grid;
         let mesh = self.solver.mesh();
@@ -275,7 +275,7 @@ impl ConfinedActiveStokes3D {
         out
     }
 
-    /// Solve and sample in one call, which is what an outer loop wants.
+    /// Solves and samples in one call, for an outer loop.
     pub fn solve(
         &self,
         q: &QField3D,

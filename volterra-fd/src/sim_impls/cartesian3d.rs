@@ -19,7 +19,7 @@ use crate::stokes_3d::stokes_solve_3d;
 // Dry 3D runner
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Dry 3D active nematic: fused Euler Beris-Edwards + per-step-seeded Langevin noise.
+/// Dry 3D active nematic: fused Euler Beris–Edwards + per-step-seeded Langevin noise.
 ///
 /// Noise convention: one `LangevinNoise::per_step_seed(step, 0xdead_beef_cafe_1234)`
 /// per step (outside the vertex loop), then `fill5` per vertex. This matches the
@@ -87,17 +87,17 @@ pub struct WetState3D {
     pub vel: VelocityField3D,
 }
 
-/// 3D wet active nematic: Stokes, then Beris-Edwards in the flow it found.
+/// 3D wet active nematic: Stokes, then Beris–Edwards in the flow it found.
 ///
 /// The dry stepper solves no flow and advects nothing. This one solves the
 /// steady Stokes problem driven by the active stress `-zeta Q` at every step and
-/// hands the velocity to the Beris-Edwards right-hand side, so the texture is
+/// hands the velocity to the Beris–Edwards right-hand side, so the texture is
 /// advected and sheared by a flow its own activity generates. Switching the
-/// activity off returns the dry stepper exactly, which is what
+/// activity off returns the dry stepper exactly, as
 /// `tests/wet_3d.rs` asserts.
 ///
-/// Lipids are absent, which is the difference from [`Cartesian3DBech`]: this is
-/// the two-field problem rather than the three-field one.
+/// Lipids are absent, unlike [`Cartesian3DBech`]: this is
+/// the two-field problem.
 pub struct Cartesian3DWet {
     /// Physics parameters.
     pub params: ActiveNematicParams3D,
@@ -135,7 +135,7 @@ impl PhysicsStep for Cartesian3DWet {
     }
 }
 
-/// 3D BECH runner: Stokes + Euler Beris-Edwards + Langevin noise + CH-ETD.
+/// 3D BECH runner: Stokes + Euler Beris–Edwards + Langevin noise + CH-ETD.
 ///
 /// Noise convention: one `LangevinNoise::per_step_seed(step, 0xdead_beef_cafe_5678)`
 /// per step, drawn per vertex. Matches the legacy tag exactly.
@@ -157,7 +157,7 @@ impl PhysicsStep for Cartesian3DBech {
         // 1. Stokes solve: get incompressible velocity driven by active stress.
         let (vel, _pressure) = stokes_solve_3d(&st.q, p);
 
-        // 2. Beris-Edwards RHS with flow.
+        // 2. Beris–Edwards RHS with flow.
         let rhs = beris_edwards_rhs_3d(&st.q, Some(&vel), p, t);
 
         // 3. Euler step on Q.
@@ -178,7 +178,7 @@ impl PhysicsStep for Cartesian3DBech {
             }
         }
 
-        // 5. Cahn-Hilliard ETD step.
+        // 5. Cahn–Hilliard ETD step.
         //    Approximation: pass &q as q_lip (see runner_3d doc for rationale).
         st.phi = ch_step_etd_3d(&st.phi, &st.q, p, p.dt);
 

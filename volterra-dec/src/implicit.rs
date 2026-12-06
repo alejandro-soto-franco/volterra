@@ -10,7 +10,7 @@
 //! product grids; a genus-2 surface is not, and a constant-curvature
 //! hyperbolic surface cannot be embedded in `R^3` at all, by Hilbert's
 //! theorem. What is reachable is a surface whose curvature is negative over
-//! most of it, which is enough to force `chi = -2` and with it a net defect
+//! most of it. That forces `chi = -2` and with it a net defect
 //! charge of `-2`.
 
 use cartan_manifolds::euclidean::Euclidean;
@@ -62,8 +62,8 @@ pub fn marching_tets(
     // A grid value at exactly zero puts the cut on a corner, so two cuts on
     // different edges land on the same point and the triangle between them has
     // no area. Twenty such triangles appeared at one resolution and broke the
-    // angle-defect identity while leaving V - E + F correct, which is the kind
-    // of fault only Gauss-Bonnet catches. Nudging the sample off zero moves the
+    // angle-defect identity while leaving V - E + F correct: the kind
+    // of fault only Gauss–Bonnet catches. Nudging the sample off zero moves the
     // surface by less than the rounding already present and removes the case.
     let scale = val.iter().fold(0.0f64, |m, v| m.max(v.abs())).max(1e-300);
     let eps = 1e-9 * scale;
@@ -181,7 +181,7 @@ pub fn marching_tets(
 /// Move a point onto `f = 0` by Newton steps along the gradient.
 ///
 /// Marching tetrahedra place a vertex by linear interpolation along a grid
-/// edge, which is only first order, and the smoothing below moves vertices off
+/// edge. That is only first order, and the smoothing below moves vertices off
 /// the surface outright. Both are corrected here.
 pub fn project(f: &dyn Fn([f64; 3]) -> f64, mut p: [f64; 3], h: f64) -> [f64; 3] {
     for _ in 0..4 {
@@ -257,7 +257,7 @@ pub fn smooth(
 /// with every edge on two faces and no triangle without area.
 ///
 /// The remeshing changes no topology, so the Euler characteristic of the
-/// marched surface survives it and can be checked on the result.
+/// marched surface is preserved by it and can be checked on the result.
 pub fn genus2_mesh(r: f64, grid: usize, rounds: usize) -> (Vec<[f64; 3]>, Vec<[usize; 3]>) {
     let f = move |p: [f64; 3]| genus2(p, r);
     let (mut verts, mut tris) = marching_tets(&f, [-1.5, -1.0, -0.6], [1.5, 1.0, 0.6], grid);

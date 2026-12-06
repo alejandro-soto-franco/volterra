@@ -1,9 +1,9 @@
-//! Seeded Langevin (Box-Muller) noise shared by every runner.
+//! Seeded Langevin (Box–Muller) noise shared by every runner.
 
 use rand::rngs::SmallRng;
 use rand::{RngExt, SeedableRng};
 
-/// Box-Muller Langevin noise source, reproducing the two legacy seeding
+/// Box–Muller Langevin noise source, reproducing the two legacy seeding
 /// conventions bit-for-bit.
 pub struct LangevinNoise {
     rng: SmallRng,
@@ -27,7 +27,7 @@ impl LangevinNoise {
         }
     }
 
-    /// Fill `buf` (length even) with Box-Muller pairs scaled by `amp * sqrt(dt)`.
+    /// Fill `buf` (length even) with Box–Muller pairs scaled by `amp * sqrt(dt)`.
     /// Each pair consumes two uniforms; identical arithmetic to the legacy code.
     pub fn fill_pairs(&mut self, buf: &mut [f64], amp: f64, dt: f64) {
         let noise_scale = amp * dt.sqrt();

@@ -1,11 +1,11 @@
 // ~/volterra/volterra-solver/src/gauss_bonnet_3d.rs
 
-//! Gauss-Bonnet Euler characteristic observable for the phi_l isosurface.
+//! Gauss–Bonnet Euler characteristic observable for the phi_l isosurface.
 //!
 //! ## Physics
 //!
 //! The Euler characteristic of the phi_l = 1/2 isosurface is computed via the
-//! co-area formula (Federer 1959; Evans-Gariepy §3.4):
+//! co-area formula (Federer 1959; Evans–Gariepy §3.4):
 //!
 //! ```text
 //! chi_phi = (1/2pi) integral_V K_G(phi) |grad(phi)|  dV
@@ -13,7 +13,7 @@
 //!
 //! Note: no epsilon factor in the integrand. For a tanh profile phi = 0.5*(1 + tanh((r-R)/eps)),
 //! the normal integral of |grad phi| over the interface equals 1 (total variation of phi),
-//! so the epsilon dependence cancels exactly. The 1/2pi prefactor comes from Gauss-Bonnet:
+//! so the epsilon dependence cancels exactly. The 1/2pi prefactor comes from Gauss–Bonnet:
 //! integral_S K_G dA = 2*pi*chi.
 //!
 //! where K_G(phi) is the Gaussian curvature of the level set, computed via the
@@ -46,7 +46,7 @@ use volterra_core::ScalarField3D;
 /// Minimum |grad(phi)| below which K_G is set to zero (far from the interface).
 const GRAD_THRESHOLD: f64 = 1e-6;
 
-/// Compute the Gauss-Bonnet Euler characteristic of the phi_l isosurface.
+/// Compute the Gauss–Bonnet Euler characteristic of the phi_l isosurface.
 ///
 /// Uses the co-area formula chi_phi = (1/2pi) sum_v K_G(v) |grad(phi)(v)| dx^3.
 /// All derivatives are second-order central differences; periodic BCs.

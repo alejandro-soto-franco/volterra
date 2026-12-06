@@ -68,12 +68,12 @@ impl Boundary {
 /// y(u) = r/(2q) [(2q-1) sin(u) + d sin((2q-1) u)]
 /// ```
 ///
-/// The curve carries `2(q - 1)` cusps, each of which pins a `-1/2` defect under
-/// strong tangential anchoring, so the interior holds net topological charge
+/// The curve has `2(q - 1)` cusps, each of which pins a `-1/2` defect under
+/// strong tangential anchoring, so the interior has net topological charge
 /// `q`. `q = 3/2` is the cardioid, `q = 2` the nephroid, `q = 5/2` the
 /// trefoiloid. `d` interpolates between the circle (`d = 0`) and the sharp
 /// epicycloid (`d = 1`); the paper uses `d = 0.99`, which keeps the curve
-/// `C^1`-continuous so the finite-difference normals stay well defined.
+/// `C^1`-continuous, so the finite-difference normals stay well defined.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Epitrochoid {
     /// Net topological charge the boundary imposes on the interior, a
@@ -124,8 +124,8 @@ impl Epitrochoid {
 
     /// The unit outward normal at parameter `u`, independent of scale.
     ///
-    /// The normal winds through `2 pi q` over one circuit, which is what makes
-    /// the tangential anchoring built on it impose net charge `q` on the
+    /// The normal winds through `2 pi q` over one circuit, so
+    /// the tangential anchoring built on it imposes net charge `q` on the
     /// interior. Its magnitude before normalisation falls to `1 - d` at a cusp,
     /// so `d < 1` is what keeps the direction defined there.
     pub fn normal(&self, u: f64) -> [f64; 2] {
@@ -163,7 +163,7 @@ impl Default for Epitrochoid {
 // The polar angle phi(u) of the curve is strictly increasing in u whenever
 // d < 2q-1, so the root is unique on (-π, π]. A coarse scan locates it and
 // Newton refines; `solve_u` checks the residual and falls back to bisection on
-// the bracketing scan interval when Newton stalls, which it can near a cusp,
+// the bracketing scan interval when Newton stalls. That can happen near a cusp,
 // where phi'(u) drops to O(1 - d).
 // ---------------------------------------------------------------------------
 

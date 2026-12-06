@@ -1,9 +1,9 @@
 //! Defect-seeded initial conditions.
 //!
 //! A director field built to have prescribed disclinations at prescribed
-//! places, rather than the random or uniform field the reference codes ship.
+//! places. The reference codes ship a random or uniform field in its place.
 //!
-//! # Why this exists
+//! # Purpose
 //!
 //! Mitchell, Sabbir, Geumhan, Smith, Klein and Beller, "Maximally mixing active
 //! nematics", Phys. Rev. E 109, 014606 (2024), report a periodic orbit of four
@@ -23,14 +23,14 @@
 //! ```
 //!
 //! and `Q = S_0 (n (x) n - I/2)` with `n = (cos theta, sin theta)`. On a torus
-//! the sum is single-valued only because the total charge vanishes, which
-//! [`seeded_q`] checks. `arg` is still not periodic term by term, so each defect
+//! the sum is single-valued only because the total charge vanishes, and
+//! [`seeded_q`] checks that. `arg` is still not periodic term by term, so each defect
 //! is summed over its periodic images out to `images` boxes; with zero total
 //! charge the far field cancels and a `3 x 3` tiling already leaves the seam
-//! smooth to a part in a hundred, which the elastic relaxation in the first few
-//! hundred steps removes entirely.
+//! smooth to a part in a hundred. The elastic relaxation in the first few
+//! hundred steps removes the remainder.
 //!
-//! Half-integer charges make `theta` double-valued as a function, which is
+//! Half-integer charges make `theta` double-valued as a function. That is
 //! exactly right for a nematic: `n` and `-n` are the same director, and `Q`,
 //! built from `cos^2` and `cos sin`, is single-valued.
 
@@ -80,11 +80,11 @@ pub fn mitchell_four_defect(lx: usize, ly: usize) -> Vec<SeededDefect> {
 
 /// The four-defect arrangement as Mitchell et al. (2024) draw it, Fig. 2a.
 ///
-/// The `+1/2` pair sits at the midpoints of the left and the bottom edge, which
-/// on the torus is one point each; the `-1/2` pair sits at the corner and at the
+/// The `+1/2` pair sits at the midpoints of the left and the bottom edge, one point each
+/// on the torus; the `-1/2` pair sits at the corner and at the
 /// centre. [`mitchell_four_defect`] is the same configuration translated by
-/// `(L/4, L/4)` and reflected, which reverses the sense the pair passes in; the
-/// model is achiral, so the two are equivalent, and this one overlays the
+/// `(L/4, L/4)` and reflected, which reverses the sense the pair passes in.
+/// The model is achiral, so the two are equivalent, and this one overlays the
 /// published figure without a change of frame.
 pub fn mitchell_figure_2a(lx: usize, ly: usize) -> Vec<SeededDefect> {
     let (fx, fy) = (lx as f64, ly as f64);
@@ -148,8 +148,8 @@ pub fn q_from_theta(theta: &[f64], s0: f64, lx: usize, ly: usize) -> Vec<f64> {
 
 /// Build a `Q` field with the given defects.
 ///
-/// Returns `None` when the charges do not sum to zero, which no field on a
-/// torus can satisfy.
+/// Returns `None` when the charges do not sum to zero, since no field on a
+/// torus can satisfy that.
 pub fn seeded_q(
     defects: &[SeededDefect],
     lx: usize,

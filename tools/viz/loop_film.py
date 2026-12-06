@@ -6,12 +6,12 @@ detector measures as the film runs. The colour is the winding character
 `cos(beta)`, as Head, Negro and co-authors colour theirs: `+1` a comet, the
 `+1/2` profile, `-1` a triradius, the `-1/2` profile, `0` a twist between them.
 
-The scale is fixed at `[-1, 1]` rather than normalised per frame, because
+The scale is fixed at `[-1, 1]` and is not normalised per frame, because
 `cos(beta)` means the same thing in every frame and a moving scale would make a
 loop that never changed appear to.
 
-One camera, set once. A film that orbits shows the camera rather than the
-physics, and every frame is gated on identical pixel extent before encoding.
+One camera, set once. A film that orbits shows the camera and not the
+physics, and every frame is checked for identical pixel extent before encoding.
 
 Usage: loop_film.py <run_dir> [--out film.mp4] [--preview]
 """
@@ -32,8 +32,8 @@ from panelkit import apply_style, encode, render_frames  # noqa: E402  # pyrefly
 CHARACTER_MAP = "viridis"
 # The scalar order parameter has its own convention in this project: white where
 # the nematic is ordered, green where it melts, so a defect core reads as a green
-# spot against a white bulk. It is deliberately not viridis, which belongs to the
-# winding character and would be read as the same quantity.
+# spot against a white bulk. Viridis belongs to the winding character and
+# would be read as the same quantity, so this map avoids it.
 ORDER_LOW = "#1a9a3a"
 ORDER_HIGH = "#ffffff"
 FLOW = "#000000"
@@ -66,13 +66,12 @@ def interior(field, margin, axis_radius, fill=0.0):
     """Blank the seam at the faces and the seed's singular axis.
 
     `fill` is what "nothing here" means for the field being masked. Zero is right
-    for a disclination density, which vanishes where there is no defect. It is
+    for a disclination density, which vanishes where there is no defect, and
     wrong for the scalar order parameter, where zero means fully melted and hence
     fully opaque: filling a mask with it wraps the box in an opaque shell.
     """
     out = field.copy()
-    # `out[-0:]` is the whole array, so a zero margin would blank the field
-    # rather than leave it alone.
+    # `out[-0:]` is the whole array, so a zero margin would blank the field.
     if margin > 0:
         out[:margin] = out[-margin:] = fill
         out[:, :margin] = out[:, -margin:] = fill
@@ -97,7 +96,7 @@ def render_panels(frames, margin, axis_radius, stride=4, size=(1700, 1700)):
 
     Every image is checked for the same pixel extent before any of them is
     encoded. A frame that differs in size makes the film jump, and the cause is
-    usually a camera that was reset rather than held.
+    usually a camera that was reset.
     """
     import pyvista as pv
 
@@ -123,7 +122,7 @@ def render_panels(frames, margin, axis_radius, stride=4, size=(1700, 1700)):
         plotter = pv.Plotter(off_screen=True, window_size=list(size))
         plotter.set_background("#ffffff")
 
-        # The nematic, rendered as a volume rather than a shell, so the texture
+        # The nematic, rendered as a volume and not a shell, so the texture
         # is visible everywhere. Kept faint: it is the medium the loop sits in,
         # and an opaque one would hide the loop entirely.
         if fr["order"] is not None:
@@ -160,7 +159,7 @@ def render_panels(frames, margin, axis_radius, stride=4, size=(1700, 1700)):
                              specular=0.4, show_scalar_bar=False)
 
         # The nematic itself, as rods. A director is apolar, so the glyph is a
-        # cylinder rather than an arrow and the sign the eigensolver returns
+        # cylinder and not an arrow, and the sign the eigensolver returns
         # does not matter. Coloured on the house convention for S, white where
         # the nematic is ordered and green where it melts, so a core reads as a
         # patch of green rods. White rods stay legible against white because the
@@ -204,10 +203,10 @@ def series(frames):
     """The measured quantities, tracking one loop by continuity.
 
     Taking the longest closed curve each frame is not a persistent identity: on
-    this run it switches to a different curve at one snapshot and back, which
-    reads as the loop jumping by fifty in length and recovering. Following the
+    this run it switches to a different curve at one snapshot and back, so
+    the loop appears to jump by fifty in length and recover. Following the
     closed curve nearest the previous frame's centre keeps the same object and
-    removes the jump, which is a tracking artefact rather than physics.
+    removes the jump, a tracking artefact and not physics.
     """
     out = {"length": [], "curvature": [], "reference": [], "displacement": [], "lines": []}
     previous = None
@@ -272,9 +271,9 @@ def build(run_dir: Path, out: Path, margin: int, axis_radius: float, stride: int
     bar.set_ticks([-1, 0, 1])
     bar.set_ticklabels([r"$-1$, triradius", r"$0$, twist", r"$+1$, comet"])
     # matplotlib-stubs types Colorbar.outline as the Spines container class
-    # (a MutableMapping) rather than the single Spine instance matplotlib
+    # (a MutableMapping), not the single Spine instance matplotlib
     # actually assigns at runtime, so its __getattr__ fallback resolves
-    # set_edgecolor to a Spine value instead of the real bound method.
+    # set_edgecolor to a Spine value and not the real bound method.
     bar.outline.set_edgecolor("#000000")  # pyrefly: ignore[not-callable]
     bar_ax.set_title(r"winding character $\cos\beta$", fontsize=13, pad=6)
 
@@ -289,8 +288,8 @@ def build(run_dir: Path, out: Path, margin: int, axis_radius: float, stride: int
         ax_3d.set_axis_off()
         # The colour bar names the loop's colouring. These are the other two
         # things in the panel, and without a line saying so the grey curves are
-        # unreadable. A legend rather than a caption, which the panel has no
-        # room for and the house style does not take.
+        # unreadable. The panel has no room for a caption and the house style does not take
+        # one, so a legend names them.
         ax_3d.legend(
             handles=[
                 Patch(facecolor="#e8eaec", edgecolor="#000000",

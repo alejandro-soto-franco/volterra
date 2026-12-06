@@ -1,6 +1,5 @@
 //! Regression: the rotor-backed connection Laplacian keeps a short S^2
-//! active-nematic run finite and stable over 20 steps. Covers the cutover at
-//! the solver level, not just the operator level.
+//! active-nematic run finite and stable over 20 steps. Covers the solver level as well as the operator level.
 
 use volterra_dec::run_dry_active_nematic_dec_smoke;
 

@@ -23,7 +23,7 @@ use volterra_core::QField3D;
 /// 1. `scan_disclination_lines_3d` detects individual pierced edges via
 ///    dual-loop holonomy.
 /// 2. `connect_disclination_lines` assembles the edge segments into ordered
-///    lines with Frenet-Serret geometry.
+///    lines with Frenet–Serret geometry.
 ///
 /// Returns an empty `Vec` when no defects are present (e.g. a uniform or
 /// weakly-perturbed ordered field).

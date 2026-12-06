@@ -3,11 +3,11 @@
 // several arrays at once. `volterra-solver` had this allow at its crate
 // root, and the physics that moved here came with it.
 
-//! `volterra-fd`: the finite-difference discretisation of Beris-Edwards with a
+//! `volterra-fd`: the finite-difference discretisation of Beris–Edwards with a
 //! relaxation Stokes solve, on confined Cartesian domains.
 //!
-//! Named for the method rather than a dimension, alongside `volterra-dec`,
-//! which is the discrete-exterior-calculus discretisation of the same physics.
+//! Named for the method, with no dimension in the name, alongside `volterra-dec`,
+//! the discrete-exterior-calculus discretisation of the same physics.
 //! What is implemented here today is two-dimensional; the three-dimensional
 //! finite-difference kernels live in `volterra-solver` for now
 //! (`mol_field_3d`), and belong here if those are ever consolidated.
@@ -103,13 +103,13 @@ pub struct Params {
     pub net_charge: f64,
 
     /// Enhanced nematic locking (arXiv:2506.20996). `None` is the standard
-    /// Beris-Edwards model and is what every constructor here returns, so a run
+    /// Beris–Edwards model and is what every constructor here returns, so a run
     /// made before this field existed is reproduced bit for bit. See
     /// [`crate::locking`].
     #[serde(default)]
     pub locking: Option<Locking>,
 
-    /// Which elastic stress enters the Navier-Stokes force.
+    /// Which elastic stress enters the Navier–Stokes force.
     ///
     /// `#[serde(default)]` and [`StressModel::Full`] everywhere, so a run made
     /// before this field existed is reproduced bit for bit.
@@ -129,7 +129,7 @@ pub struct Params {
 /// F_i = d_j [ -H_ij - zeta Q_ij + [Q, H]_ij + 2 Tr(QH) Q_ij - K d_i Q_kl d_j Q_kl ],
 /// ```
 ///
-/// the full Beris-Edwards stress. That is `flow-solver.py`'s force and therefore
+/// the full Beris–Edwards stress. That is `flow-solver.py`'s force and therefore
 /// this crate's, and it is [`StressModel::Full`].
 ///
 /// Mitchell, Sabbir, Geumhan, Smith, Klein and Beller, "Maximally mixing active
@@ -144,7 +144,7 @@ pub struct Params {
 ///
 /// Part of the Ericksen divergence is a gradient the pressure absorbs on an
 /// incompressible flow and part is not, so the two are different forces on the
-/// defects, and which one a run uses is a modelling choice rather than a detail.
+/// defects, and which one a run uses is a modelling choice.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum StressModel {
@@ -193,10 +193,10 @@ impl Params {
         let a_landau = -c_landau;
         // flow-solver.py:1481: `S0 = np.sqrt(-2 * A / C)`. Since A=−C this is
         // sqrt(2), matching the paper's stated S0 (Klein et al., arXiv:2503.10880,
-        // p. 1). A previous version of this formula omitted the factor of 2
-        // (giving S0=1 instead of sqrt(2)); the bit-for-bit concurrence tests in
-        // tests/step.rs never exercised this path, since they set s0 directly
-        // from a hardcoded SQRT_2 constant rather than through Params::new.
+        // p. 1). The factor of 2 is required: without it S0=1 where the paper has sqrt(2). The
+        // bit-for-bit concurrence tests in tests/step.rs do not exercise this
+        // path, since they set s0 directly from a hardcoded SQRT_2 constant and
+        // bypass Params::new.
         let s0 = (-2.0 * a_landau / c_landau).sqrt();
         let ly = lx; // square grid assumed (can override via field)
 
@@ -237,8 +237,8 @@ impl Params {
 
     /// Select the elastic stress the force density is taken from.
     ///
-    /// [`StressModel::Giomi`] drops the Ericksen and `2 Tr(QH) Q` terms, which
-    /// is the stress Mitchell et al. and Giomi write. Everything else is
+    /// [`StressModel::Giomi`] drops the Ericksen and `2 Tr(QH) Q` terms. That is
+    /// the stress Mitchell et al. and Giomi write. Everything else is
     /// unchanged.
     pub fn with_stress(mut self, stress: StressModel) -> Self {
         self.stress = stress;
@@ -247,7 +247,7 @@ impl Params {
 
     /// Build from the dimensionless groups Mitchell et al. state their runs in.
     ///
-    /// `k_elastic` sets the remaining scale, which is free: the dynamics depend
+    /// `k_elastic` sets the remaining scale, which is free. The dynamics depend
     /// on `k_elastic` only through `dt`, since every group in [`Dimensionless`]
     /// is invariant under a rescaling of `K` at fixed lattice spacing.
     /// [`Dimensionless::MITCHELL_K`] is the value that reproduces the reference's
@@ -319,9 +319,9 @@ impl Params {
 /// The paper states that its dynamics are determined by five numbers: the
 /// flow-alignment parameter, the Reynolds number `Re = K / (rho nu^2)`, a
 /// dimensionless rotational viscosity `gamma_tilde = gamma nu / K`, a
-/// Landau-de Gennes parameter `C_tilde = C / zeta = (ell_a / ell_n)^2`, and the
-/// confinement ratio `ell_a / L`, the last of which is set by the grid size
-/// rather than here.
+/// Landau–de Gennes parameter `C_tilde = C / zeta = (ell_a / ell_n)^2`, and the
+/// confinement ratio `ell_a / L`, the last of which the grid size sets
+/// and this struct does not.
 ///
 /// `s_eq` is the sixth thing a reader has to supply, because the two papers
 /// modelled here fix it differently: Mitchell et al. (2024) take `C = -A` and
@@ -365,8 +365,8 @@ impl Dimensionless {
         }
     }
 
-    /// arXiv:2506.20996: the same groups, with `C = -2A` so `S_eq = 1`, which is
-    /// the convention its switch width `sigma = 0.2` is quoted in.
+    /// arXiv:2506.20996: the same groups, with `C = -2A` so `S_eq = 1`. Its switch width
+    /// `sigma = 0.2` is quoted in that convention.
     pub fn nematic_locking(ell_a: f64) -> Self {
         Self {
             s_eq: 1.0,
@@ -382,7 +382,7 @@ impl Dimensionless {
 
 // The finite-difference physics that was `volterra-solver` until that crate was
 // dissolved. It is all finite difference on Cartesian grids, in two dimensions
-// and three, which is what this crate is named for.
+// and three, as the crate name says.
 
 pub mod cartesian_2d;
 pub use cartesian_2d::*;

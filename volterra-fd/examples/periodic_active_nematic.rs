@@ -15,7 +15,7 @@
 //!   groups on a `200 x 200` torus, `S_eq = 1`, comparing the standard model
 //!   against the enhanced-locking one through the two director rotation rates.
 //!   Its reported statistics are RMS `omega_A = 0.263`, `omega_F = 0.158` and
-//!   medians `0.1490`, `0.0687` for standard Beris-Edwards, against RMS `0.249`,
+//!   medians `0.1490`, `0.0687` for standard Beris–Edwards, against RMS `0.249`,
 //!   `0.605` and medians `0.168`, `7.14e-7` with enhanced locking.
 //!
 //! # Configuration
@@ -34,7 +34,7 @@
 //! | `VP_UNIFORM_AMP` | `0.05` | Fluctuation of a `uniform` field, in units of pi |
 //! | `VP_THETA0` | `0` | Far-field director angle of a seeded field, in units of pi |
 //! | `VP_Q_INIT` | unset | Path to a `q_*.npy` frame to start from, for a continuation |
-//! | `VP_STRESS` | `full` | `full` Beris-Edwards, or `giomi` for `-lambda H + [Q, H]` alone |
+//! | `VP_STRESS` | `full` | `full` Beris–Edwards, or `giomi` for `-lambda H + [Q, H]` alone |
 //! | `VP_RELAX_STEPS` | `0` | Passive steps (`zeta = 0`) before activity is switched on |
 //! | `VP_LOCKING` | `0` | `1` switches on enhanced nematic locking |
 //! | `VP_SIGMA` | `0.2` | Switch width, in units of `S_eq` |
@@ -128,7 +128,7 @@ fn uniform_director(q: &mut [f64], s0: f64, lx: usize, ly: usize, amp: f64, rng:
 /// and reaches the defect-free state instead.
 ///
 /// The construction takes the half `x < lx/2` at random and defines the other
-/// half as its image, which is invariant because `y + ly/2` and `y - ly/2`
+/// half as its image. The result is invariant because `y + ly/2` and `y - ly/2`
 /// agree modulo `ly`.
 fn symmetric_random_director(q: &mut [f64], s0: f64, lx: usize, ly: usize, rng: &mut StdRng) {
     use std::f64::consts::PI;
@@ -154,8 +154,8 @@ fn symmetric_random_director(q: &mut [f64], s0: f64, lx: usize, ly: usize, rng: 
 /// One RK4 tracer step on the torus, the same integrator [`MaterialLine`] uses.
 ///
 /// A tracer is a fluid element and nothing else: it never refines, never
-/// saturates, and is four samples a step for the life of a run, which is what
-/// lets the mixing panel of a film stay live where a material line has long
+/// saturates, and is four samples a step for the life of a run. That lets the
+/// mixing panel of a film stay live where a material line has long
 /// since stopped being resolved.
 fn advect_tracers(pts: &mut [[f64; 2]], u: &[f64], lx: usize, ly: usize, dt: f64) {
     let (fx, fy) = (lx as f64, ly as f64);
@@ -343,8 +343,8 @@ fn main() -> std::io::Result<()> {
     let mut lines: Vec<MaterialLine> = Vec::new();
     let mut line_rng = StdRng::seed_from_u64(seed ^ 0x9E37_79B9);
 
-    // Passive tracers on a square lattice, one colour per initial column, which
-    // is the picture a mixing rate is a number for.
+    // Passive tracers on a square lattice, one colour per initial column, the picture a
+    // mixing rate summarises.
     let mut tracers: Vec<[f64; 2]> = Vec::new();
     let mut tracer_col: Vec<usize> = Vec::new();
     for i in 0..n_tracers {
@@ -482,7 +482,7 @@ fn main() -> std::io::Result<()> {
             write_npy_1c(&out.join(format!("p_{step:08}.npy")), &state.p, lx, ly)?;
             // The two rotation rates of arXiv:2506.20996, as fields. `state.h`
             // is the molecular field the step just used, one Q update behind the
-            // saved `q`, which at this cadence is a difference below the line
+            // saved `q`. At this cadence the difference is below the line
             // width. The same lag is in the `stats.csv` statistics.
             let r = rotation_rates(
                 &state.u,
@@ -541,8 +541,8 @@ fn main() -> std::io::Result<()> {
 /// Read back a `(lx, ly, 2)` float64 C-order `.npy` this example wrote.
 ///
 /// Deliberately narrow: it accepts the header this file writes and refuses
-/// anything else, rather than parsing the format in general and silently
-/// reinterpreting a `f32` or a Fortran-ordered array as the state.
+/// anything else. It does not parse the format in general, which could silently
+/// reinterpret a `f32` or a Fortran-ordered array as the state.
 fn read_npy_2c(path: &std::path::Path, lx: usize, ly: usize) -> std::io::Result<Vec<f64>> {
     use std::io::{Error, ErrorKind, Read};
     let mut f = std::io::BufReader::new(File::open(path)?);
@@ -581,7 +581,7 @@ fn read_npy_2c(path: &std::path::Path, lx: usize, ly: usize) -> std::io::Result<
 /// informative about mixing as one that reaches its last step. Writing only on
 /// the way out threw that away.
 ///
-/// Both files are rewritten in full each time, which is a few thousand rows.
+/// Both files are rewritten in full each time (a few thousand rows).
 fn write_entropy(
     out: &std::path::Path,
     lines: &[MaterialLine],

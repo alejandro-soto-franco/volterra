@@ -14,7 +14,7 @@ use volterra_dec::tet_mesh::StructuredBox;
 /// everywhere. A central difference reproduces it inside, a one-sided difference
 /// reproduces it on the wall, and the periodic wrap the spectral lane uses
 /// differences across the chamber instead: at `i = 0` it reads `q11` from
-/// `i = nx - 1`, which is the far wall, and answers a force larger by `nx - 1`
+/// `i = nx - 1`, the far wall, and answers a force larger by `nx - 1`
 /// with the wrong sign. That error sits one cell deep all round the boundary,
 /// which is exactly where a confined result is decided.
 #[test]
@@ -75,7 +75,7 @@ fn every_point_of_the_chamber_locates_to_a_cell_containing_it() {
     assert_eq!(checked, 729);
 }
 
-/// A constant field survives the grid-to-face projection exactly.
+/// A constant field passes through the grid-to-face projection exactly.
 #[test]
 fn a_constant_grid_field_projects_to_the_exact_flux() {
     let solver = ConfinedActiveStokes3D::new((5, 4, 3), 0.25, (3, 2, 2)).unwrap();
@@ -91,7 +91,7 @@ fn a_constant_grid_field_projects_to_the_exact_flux() {
 /// A constant flow reaches every grid point, the wall layer included.
 ///
 /// This is the face-to-grid projection's round trip, and it exercises the cell
-/// location and the Raviart-Thomas reconstruction together.
+/// location and the Raviart–Thomas reconstruction together.
 #[test]
 fn a_constant_flow_reaches_every_grid_point() {
     let solver = ConfinedActiveStokes3D::new((5, 4, 3), 0.25, (3, 2, 2)).unwrap();
@@ -134,7 +134,7 @@ fn a_uniform_q_field_drives_no_flow() {
 /// The normal velocity vanishes exactly on the wall, and the tangential
 /// velocity falls under refinement.
 ///
-/// The lowest-order Raviart-Thomas normal component is constant on a face and
+/// The lowest-order Raviart–Thomas normal component is constant on a face and
 /// equals the flux over the area, so a wall face's zero flux makes the normal
 /// component identically zero there. That is the property the mask never had:
 /// masking the velocity after a periodic solve leaves both components wrong by
@@ -157,8 +157,8 @@ fn the_wall_is_a_boundary_condition_rather_than_a_mask() {
             flow.divergence_residual
         );
 
-        // The normal component at every wall face centroid, which the
-        // reconstruction makes exactly zero.
+        // The normal component at every wall face centroid; the
+        // reconstruction makes it exactly zero.
         let mut owner = vec![usize::MAX; mesh.n_faces()];
         for t in 0..mesh.n_tets() {
             for &f in &mesh.tet_faces[t] {
@@ -202,7 +202,7 @@ fn the_wall_is_a_boundary_condition_rather_than_a_mask() {
 /// The velocity is linear in the activity and inverse in the viscosity.
 ///
 /// The matrix is free of both, so this tests that each reaches the place the
-/// formulation puts it rather than testing the physics: the activity scales the
+/// formulation puts it. The test does not exercise the physics: the activity scales the
 /// source and the viscosity divides it.
 #[test]
 fn the_velocity_scales_with_the_activity_and_the_viscosity() {

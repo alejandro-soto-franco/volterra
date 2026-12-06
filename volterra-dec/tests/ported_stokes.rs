@@ -8,8 +8,8 @@
 //! Two traps this codebase has already paid for once. `clamped_condition()` is
 //! rank deficient by construction, so it is reported and never asserted on.
 //! Velocity is force-zeroed at the no-slip set, so asserting that it vanishes
-//! there tests the zeroing rather than the wall treatment; the wall is measured
-//! through `dpsi/dn` instead, against the simply supported solve, which is what
+//! there tests the zeroing and not the wall treatment; the wall is measured
+//! through `dpsi/dn`, against the simply supported solve, which is what
 //! the clamp changes.
 
 use std::f64::consts::TAU;
@@ -407,7 +407,7 @@ fn a_straight_channel_at_rest_is_poiseuille() {
     println!("coarse over {n_c} vertices: psi {psi_c:.3e}, u {u_c:.3e}");
     println!("  fine over {n_f} vertices: psi {psi_f:.3e}, u {u_f:.3e}");
     assert!(n_f > 500, "only {n_f} vertices in the sampled window");
-    // Consistency, which is the statement worth making: both errors fall with
+    // Consistency is the statement to make: both errors fall with
     // the mesh at the first order the vertex gradient recovery gives.
     assert!(
         psi_c / psi_f > 1.3,

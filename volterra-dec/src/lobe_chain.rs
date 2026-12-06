@@ -28,9 +28,9 @@
 //! # Charge
 //!
 //! `n` lobes give `n - 1` interior cusps on each wall, so `k = 2(n - 1)`, and a
-//! closed curve with `k` cusps imposes `1 + k/2`, which is `n`. The count is
+//! closed curve with `k` cusps imposes `1 + k/2`, that is `n`. The count is
 //! independent of the neck by construction, and `tests/lobe_chain.rs` measures
-//! that rather than assuming it.
+//! that.
 //!
 //! The four junctions where the train meets the two end walls are C1: the
 //! train's tangent is vertical at each end of its span and the end walls are
@@ -98,7 +98,7 @@ impl LobeChain {
         self.n - 1
     }
 
-    /// Parameter span of the left end wall, which the inlet is cut into.
+    /// Parameter span of the left end wall, into which the inlet is cut.
     ///
     /// The circuit runs the lower train left to right, the right end wall
     /// upward, the upper train right to left, and the left end wall downward,
@@ -107,7 +107,7 @@ impl LobeChain {
         (TAU * (2.0 * F_WALL + F_END), TAU)
     }
 
-    /// Parameter span of the right end wall, which the outlet is cut into.
+    /// Parameter span of the right end wall, into which the outlet is cut.
     pub fn outlet_span(&self) -> (f64, f64) {
         (TAU * F_WALL, TAU * (F_WALL + F_END))
     }

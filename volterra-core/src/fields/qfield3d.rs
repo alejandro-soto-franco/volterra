@@ -85,7 +85,7 @@ impl QField3D {
     /// work to do. This is a materially harder starting point than
     /// [`random_perturbation`](Self::random_perturbation), whose small
     /// amplitude leaves the field close to the (also near-Q=0) unstable
-    /// state rather than at the true equilibrium magnitude.
+    /// state and not at the true equilibrium magnitude.
     pub fn random_director_field(
         nx: usize,
         ny: usize,

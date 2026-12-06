@@ -2,7 +2,7 @@
 // ~/volterra/volterra-solver/src/runner_3d.rs
 
 //! High-level 3D simulation runners for dry active nematic and BECH
-//! (Beris-Edwards + Cahn-Hilliard) models.
+//! (Beris–Edwards + Cahn–Hilliard) models.
 //!
 //! Two entry points are provided:
 //!
@@ -63,12 +63,12 @@ pub struct SnapStats3D {
     pub mean_surface_mean_curvature: f64,
     /// Length-weighted mean Gaussian curvature of that surface.
     pub mean_surface_gaussian_curvature: f64,
-    /// Length-weighted mean of `cos(beta)`, which is `+1` on a `+1/2` wedge,
+    /// Length-weighted mean of `cos(beta)`: `+1` on a `+1/2` wedge,
     /// `-1` on a `-1/2` wedge and `0` on a twist.
     pub mean_cos_beta: f64,
     /// Fastest flow anywhere in the box.
     ///
-    /// Zero in a dry run, which solves no flow, so the field distinguishes the
+    /// Zero in a dry run, which solves no flow. The field thus distinguishes the
     /// two without a second statistics type.
     pub max_speed: f64,
     /// Mean speed over the box.
@@ -197,7 +197,7 @@ pub fn run_dry_active_nematic_3d(
     (q, stats)
 }
 
-/// Run the **wet** 3D active nematic: Beris-Edwards coupled to Stokes flow.
+/// Run the **wet** 3D active nematic: Beris–Edwards coupled to Stokes flow.
 ///
 /// Each step solves the steady incompressible Stokes problem driven by the
 /// active stress `-zeta Q`, then advances `Q` in that flow, so a disclination
@@ -290,20 +290,20 @@ pub fn run_wet_active_nematic_3d(
     (st.q, st.vel, stats)
 }
 
-/// Run the **full BECH** 3D model: Beris-Edwards + Stokes + Cahn-Hilliard.
+/// Run the **full BECH** 3D model: Beris–Edwards + Stokes + Cahn–Hilliard.
 ///
 /// At each step the coupled system is advanced by operator-splitting:
 /// 1. Stokes solve (active stress from current Q).
-/// 2. Beris-Edwards Euler step (advection + co-rotation + molecular field).
+/// 2. Beris–Edwards Euler step (advection + co-rotation + molecular field).
 /// 3. Langevin noise on Q.
-/// 4. Cahn-Hilliard ETD step for φ.
+/// 4. Cahn–Hilliard ETD step for φ.
 ///
 /// ## Approximation note
 ///
-/// The Cahn-Hilliard equation requires a *lipid* Q-tensor `q_lip`. In this
+/// The Cahn–Hilliard equation requires a *lipid* Q-tensor `q_lip`. In this
 /// sprint the rotor Q-field `q` is passed as `q_lip` to `ch_step_etd_3d`.
 /// This is a leading-order approximation: the rotational orientational order
-/// drives the Maier-Saupe coupling term as if `q_lip ≈ q`. A separate
+/// drives the Maier–Saupe coupling term as if `q_lip ≈ q`. A separate
 /// lipid Q evolution will be added in a future sprint.
 ///
 /// # Snapshot trigger

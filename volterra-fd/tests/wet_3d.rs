@@ -2,10 +2,10 @@
 //!
 //! The wet runner adds a Stokes solve to the dry one and advects `Q` by the
 //! result, so the disclination lines move in a flow they themselves generate.
-//! Three things follow that a test can hold it to.
+//! A test can check three things.
 //!
 //! With the activity switched off the fluid is at rest and the wet path has to
-//! reproduce the dry one exactly, which is what separates a coupling from a
+//! reproduce the dry one exactly; that separates a coupling from a
 //! perturbation. With it on, the velocity is divergence free, since the solver
 //! applies the Leray projector in Fourier space and incompressibility is
 //! therefore exact rather than approximate. And the flow has to do something:
@@ -25,7 +25,7 @@ fn uniaxial(n: [f64; 3], q: f64) -> [f64; 5] {
     ]
 }
 
-/// A `+1/2` disclination loop, which is the texture the flow acts on.
+/// A `+1/2` disclination loop, the texture the flow acts on.
 fn seeded_loop(n: usize, r: f64, q_eq: f64) -> QField3D {
     let c = (n as f64 - 1.0) / 2.0;
     let mut field = QField3D::zeros(n, n, n, 1.0);
@@ -83,13 +83,12 @@ fn without_activity_the_wet_path_reproduces_the_dry_one() {
     // The check that the coupling is a coupling: with no flow to couple to, the
     // wet path has to land where the dry one does.
     //
-    // Not bit for bit, and the reason is worth stating. A zero velocity still
+    // Not bit for bit. A zero velocity still
     // goes through the advection and co-rotation terms, which are mathematically
     // zero and computed anyway, so the wet path sums the same quantities in a
     // different order. The difference that leaves is a few units in the last
     // place, twelve orders below the field itself, and an exact-equality
-    // assertion here would be testing the order of the arithmetic rather than
-    // the physics.
+    // assertion here would be testing the order of the arithmetic.
     let n = 16;
     let mut p = params(n);
     p.zeta_eff = 0.0;
@@ -115,8 +114,8 @@ fn without_activity_the_wet_path_reproduces_the_dry_one() {
 #[test]
 fn the_active_flow_is_divergence_free() {
     // The Leray projector removes the compressible part in Fourier space, so
-    // this is exact to the accuracy of the difference stencil that measures it,
-    // rather than a tolerance the solver was tuned to meet.
+    // this is exact to the accuracy of the difference stencil that measures it.
+    // No tuned tolerance enters.
     let n = 24;
     let p = params(n);
     let q0 = seeded_loop(n, 7.0, p.equilibrium_q());

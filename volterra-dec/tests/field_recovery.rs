@@ -73,7 +73,7 @@ fn the_pressure_solve_returns_the_potential_of_a_gradient_force() {
 #[test]
 fn the_vorticity_is_the_laplacian_of_the_stream_function() {
     // `vorticity_from_psi` applies `-L` where `L = -Delta` is the stored
-    // operator. Checking it against a manufactured psi pins the sign, which no
+    // operator. Checking it against a manufactured psi pins the sign; no
     // smoke test on a solved field would.
     let cm = nephroid();
     let mesh = &cm.mesh;

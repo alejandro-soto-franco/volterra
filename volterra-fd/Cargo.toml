@@ -1,6 +1,6 @@
 [package]
 name = "volterra-fd"
-description = "Finite-difference active-nematic solver on confined Cartesian domains (Beris-Edwards + relaxation Stokes)"
+description = "Finite-difference active-nematic solver on confined Cartesian domains (Beris–Edwards dynamics with relaxation Stokes flow)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -18,7 +18,7 @@ rayon      = { workspace = true }
 serde      = { workspace = true }
 serde_json = { workspace = true }
 rand       = { workspace = true }
-# Carried over with the finite-difference physics absorbed from volterra-solver.
+# Dependencies of the finite-difference physics absorbed from volterra-solver.
 cartan-core      = { workspace = true }
 cartan-dec       = { workspace = true }
 cartan-geo       = { workspace = true }

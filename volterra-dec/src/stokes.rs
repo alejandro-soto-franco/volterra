@@ -22,14 +22,14 @@ pub struct SurfaceStokes {
     ///
     /// Steady Stokes on a surface is `Delta (Delta + 2K) psi = curl f`, not the
     /// flat `Delta^2 psi = curl f`. The curvature shift sits on the outer
-    /// factor, which is also where the Killing kernel is: on a sphere
+    /// factor, where the Killing kernel also sits: on a sphere
     /// `(Delta + 2K)` annihilates the rigid rotations, so the solve returns a
     /// stream function with no rigid spin in it. On a flat mesh the angle
     /// defect vanishes, the shift is zero, and this is the same operator as
     /// `poisson`.
     outer: PoissonSolver,
     /// Last iterate of the biharmonic's INNER solve, one slot per warm entry
-    /// point so each is seeded by its own previous answer rather than another's.
+    /// point so each is seeded by its own previous answer and not another's.
     ///
     /// The outer solve was already warm-started from the caller's stream
     /// function; the inner one was not, because a stream function is not a
@@ -60,7 +60,7 @@ pub struct SurfaceStokes {
     /// Present on a closed surface whose curvature is not constant. The
     /// factored biharmonic `Delta (Delta + 2K)` inverts `Delta^2 + 2 Delta(K .)`,
     /// while surface Stokes is `Delta^2 + 2 div(K grad .)`; the two differ by
-    /// `2 div(psi grad K)`, which this corrects by defect iteration.
+    /// `2 div(psi grad K)`. Defect iteration corrects it.
     curvature_correction: Option<CurvatureCorrection>,
 }
 
@@ -77,8 +77,8 @@ struct Lift {
 
 /// Precomputed data for the CLAMPED biharmonic condition.
 ///
-/// The two Dirichlet solves impose `psi = 0` and `Delta psi = 0`, which is the
-/// SIMPLY SUPPORTED plate, that is a free-slip wall. No-slip is the clamped
+/// The two Dirichlet solves impose `psi = 0` and `Delta psi = 0`, the
+/// SIMPLY SUPPORTED plate and a free-slip wall. No-slip is the clamped
 /// plate, `psi = 0` and `dpsi/dn = 0`. On a disc under uniform load the two
 /// differ by exactly `2 sqrt 2` in peak velocity, free slip being the faster,
 /// and that is the size of the gap measured between this solver and the
@@ -97,11 +97,11 @@ struct ClampedCorrection {
     boundary: Vec<usize>,
     /// Condition number of the boundary response matrix, from its singular
     /// values at construction. The correction it drives is GLOBAL, so a large
-    /// value here pollutes the whole domain rather than a wall layer, and that
-    /// is worth knowing before a run rather than after one diverges.
+    /// value here pollutes the whole domain and not just a wall layer. Check it
+    /// before a run.
     cond: f64,
-    /// Singular values of that matrix, kept so a rank deficiency can be read as
-    /// a spectrum rather than as a single infinity.
+    /// Singular values of that matrix, kept so a rank deficiency reads as
+    /// a spectrum and not as a single infinity.
     spectrum: Vec<f64>,
     /// `phi[j]` is the stream function produced by a unit value of `omega` at
     /// boundary vertex `j`, with `phi = 0` on the wall.
@@ -302,13 +302,12 @@ impl SurfaceStokes {
     ///
     /// The biharmonic factors as `self.outer.solve(&self.poisson.solve(source))`,
     /// so `poisson` produces the vorticity and `outer` produces the stream
-    /// function. The drag acts on the vorticity, which puts the shift
-    /// `-1 / l_s^2` on `poisson` alone and leaves `outer` the plain Dirichlet
+    /// function. The drag acts on the vorticity, so the shift
+    /// `-1 / l_s^2` sits on `poisson` alone and `outer` keeps the plain Dirichlet
     /// Laplacian a planar domain already gives it.
     ///
-    /// With no screening this calls `with_dirichlet` directly rather than
-    /// passing a zero shift, so the unscreened path is the code it always was
-    /// and cannot drift through `apply_shift`.
+    /// With no screening this calls `with_dirichlet` directly and passes no zero
+    /// shift, so the unscreened path cannot drift through `apply_shift`.
     pub fn new_confined_screened<M: Manifold>(
         ops: &Operators<M, 3, 2>,
         mesh: &Mesh<M, 3, 2>,
@@ -340,8 +339,7 @@ impl SurfaceStokes {
         let e1_frames = compute_tangent_frames_stokes(&normals);
         // A confined domain is planar here, so the angle defect vanishes and
         // the outer factor is the plain Dirichlet Laplacian. Unscreened it is
-        // the same operator as the inner one, which is why the two were once
-        // interchangeable; a screened chamber separates them.
+        // the same operator as the inner one; a screened chamber separates them.
         let outer = PoissonSolver::with_dirichlet(ops, boundary_vertices)?;
         Ok(Self {
             poisson,
@@ -509,7 +507,7 @@ impl SurfaceStokes {
 
     /// Solve Stokes, warm-started from a previous stream function.
     ///
-    /// Returns the velocity, the stream function to carry into the next step,
+    /// Returns the velocity, the stream function to pass to the next step,
     /// and the iterations taken. In a time-stepping loop the source moves by
     /// order `dt` per step, so the previous stream function is close to the
     /// answer and the iteration is short; started cold, the same solve repeats
@@ -604,24 +602,23 @@ impl SurfaceStokes {
         // response survives. Measured against `flow-solver.py`'s own steady field
         // on `long_mg_s0`: the reference reaches |u|max 41.46 and mean 11.81, the
         // biharmonic 59.35 and 20.85, the single inversion 1.28 and 0.086. The
-        // mean falls five times harder than the max, which is the domain-scale
-        // circulation going missing, and that is the flow that transports
-        // defects. Runs made with the single inversion read a trivial braid
-        // because their defects barely move.
+        // mean falls five times harder than the max. The domain-scale
+        // circulation goes missing, and it transports the defects, so runs
+        // made with the single inversion read a trivial braid.
         //
         // Splitting the biharmonic into two Dirichlet Poisson solves imposes
-        // psi = 0 and omega = 0 on the boundary, which is no flux plus the Lions
-        // free-slip condition the reference derives for this system, rather than
-        // the no-slip condition a molecular fluid would carry.
+        // psi = 0 and omega = 0 on the boundary: no flux plus the Lions
+        // free-slip condition the reference derives for this system. A molecular
+        // fluid would satisfy the no-slip condition instead.
         let (vel, _psi) = self.stream_and_velocity(&omega, mesh);
         vel
     }
 
-    /// Solve Stokes from an assembled stress rather than from `Q` alone.
+    /// Solve Stokes from an assembled stress, not from `Q` alone.
     ///
     /// `sym1`, `sym2` and `anti` are the components described on
     /// [`compute_vorticity_source_from_stress`]. This is the entry point for the
-    /// full Beris-Edwards stress, where the active part `-zeta Q` is only one of
+    /// full Beris–Edwards stress, where the active part `-zeta Q` is only one of
     /// four contributions; [`Self::solve_warm`] keeps the active-only form for
     /// comparison against the runs made before the elastic terms were added.
     #[allow(clippy::too_many_arguments)]
@@ -673,8 +670,8 @@ impl SurfaceStokes {
 
     /// Solve Stokes from a nodal FORCE, with a symmetric operator.
     ///
-    /// The stress-driven path assembles `curl(div Pi)` and inherits whatever
-    /// discretisation that assembly happens to use, which need not be the
+    /// The stress-driven path assembles `curl(div Pi)` and inherits the
+    /// discretisation of that assembly, which need not be the
     /// transpose of the velocity recovery. This path is built the other way: the
     /// source is `curl^T f`, the exact transpose of [`velocity_from_psi`], so
     ///
@@ -683,11 +680,11 @@ impl SurfaceStokes {
     /// ```
     ///
     /// for every `f`, with `S` the SPD stiffness and `M` the mass. The operator
-    /// taking `f` to `u` is therefore symmetric positive semi-definite, which is
-    /// what the discrete energy law needs downstream of the adjoint elastic force.
+    /// taking `f` to `u` is therefore symmetric positive semi-definite, as the discrete energy law needs
+    /// downstream of the adjoint elastic force.
     ///
     /// In terms of the Poisson solver's own convention, `solve(rhs) = -S^-1 M rhs`,
-    /// so `S^-1 M S^-1 b` is `solve(solve(b / M))`, which is the same double solve
+    /// so `S^-1 M S^-1 b` is `solve(solve(b / M))`, the same double solve
     /// the biharmonic already uses with the source converted from a nodal
     /// functional to a pointwise density.
     ///
@@ -768,9 +765,9 @@ impl SurfaceStokes {
         let rhs = pressure_rhs_from_force(&f, mesh, &self.coords, poisson.mass_diagonal());
         let sol = poisson.solve(&rhs);
         let mut p: Vec<f64> = sol.iter().copied().collect();
-        // AREA WEIGHTED, which is the gauge the lattice pressure is fixed in.
+        // AREA WEIGHTED, as the lattice pressure is fixed.
         // An unweighted vertex mean is a mean over the
-        // sampling rather than over the domain, and the boundary is sampled
+        // sampling and not over the domain, and the boundary is sampled
         // more densely than the bulk, so it sits off the interior mean by a few
         // per cent of a standard deviation and would put the two solvers on
         // different zeros.
@@ -788,14 +785,13 @@ impl SurfaceStokes {
     ///
     /// `source` is `curl f / eta`, so this solves `Delta^2 psi = source`. Kept
     /// separate from [`Self::solve`] so a test can drive the production path
-    /// with a source whose exact solution is known, which is the only kind of
-    /// test that pins the operator: every smoke test that asserts a nonzero
-    /// velocity passes just as happily for the single-inversion form this once
-    /// carried. See `stokes_reproduces_the_biharmonic_manufactured_solution`.
-    /// Build the solver for a CLAMPED, that is genuinely no-slip, wall.
+    /// with a source whose exact solution is known. Only such a test pins the
+    /// operator: every smoke test that asserts a nonzero velocity also passes
+    /// for the single-inversion form. See `stokes_reproduces_the_biharmonic_manufactured_solution`.
+    /// Build the solver for a CLAMPED, that is no-slip, wall.
     ///
-    /// [`Self::new_confined`] imposes `psi = 0` and `Delta psi = 0`, which is
-    /// free slip. This adds the correction described on [`ClampedCorrection`]
+    /// [`Self::new_confined`] imposes `psi = 0` and `Delta psi = 0`: free
+    /// slip. This adds the correction described on [`ClampedCorrection`]
     /// so that `dpsi/dn = 0` as well.
     ///
     /// Setup costs two Poisson solves per boundary vertex and stores one stream
@@ -877,8 +873,8 @@ impl SurfaceStokes {
             // The response basis runs the same two solves the biharmonic does:
             // the first produces the vorticity and belongs to `poisson`, the
             // second produces the stream function and belongs to `outer`. On an
-            // unscreened planar domain the two operators coincide, which is why
-            // `poisson` stood here; a screened chamber separates them.
+            // unscreened planar domain the two operators coincide; a screened chamber
+            // separates them.
             let phi_j = solver.outer.solve(&omega);
             let pv: Vec<f64> = phi_j.iter().copied().collect();
             let grad = vertex_gradients(nv, &pv, mesh, &coords, &inv);
@@ -928,11 +924,11 @@ impl SurfaceStokes {
     /// shrinks to the wall, since zeroing a port would remove the inflow it was
     /// given, and the lift is solved and stored.
     ///
-    /// The lift is a harmonic `psi` matching the port data on the wall, which
+    /// The lift is a harmonic `psi` matching the port data on the wall. It
     /// solves the homogeneous biharmonic whatever the screening is, because the
     /// composite operator applies its second factor to `Delta psi`. The clamp
     /// then drives `dpsi/dn` to zero over the whole boundary. It adds multiples
-    /// of fields that vanish on the wall, so the data just imposed survives it,
+    /// of fields that vanish on the wall, so the data just imposed is unchanged,
     /// and at a port the added condition is that the flow enters normal to the
     /// opening.
     pub fn with_ports<M: Manifold>(
@@ -998,9 +994,8 @@ impl SurfaceStokes {
     ///
     /// A closed wall, or a flux of exactly zero, leaves the array untouched.
     /// Adding `0.0` is bit-for-bit harmless at every value but `-0.0`, which it
-    /// would return as `+0.0`, so this guard is what makes the zero-flux run
-    /// identical to a confined one on any mesh rather than on the meshes
-    /// measured.
+    /// would return as `+0.0`, so this check makes the zero-flux run
+    /// identical to a confined one on any mesh.
     fn add_lift(&self, psi: &mut [f64]) {
         let Some(l) = self.lift.as_ref() else {
             return;
@@ -1052,7 +1047,7 @@ impl SurfaceStokes {
                 .map(|(i, &b)| -dot3(grad[b], c.inward[i])),
         );
         // A silent `return` here would drop the correction and leave the wall at
-        // free slip, which is a different physical problem reported as success.
+        // free slip, a different physical problem reported as success.
         // The matrix is rank deficient on every mesh measured (265 of 285 on the
         // production nephroid), so this branch is reachable: its null space maps
         // to the ZERO stream function, since a combination of the `phi_j` with
@@ -1060,7 +1055,7 @@ impl SurfaceStokes {
         // biharmonic field with zero Cauchy data, so any solution of the system
         // gives the same `psi`. The system is consistent and the factorisation
         // has met it so far, but if it ever fails, take the least-squares
-        // solution rather than none.
+        // solution.
         let coef = match c.lu.solve(&rhs) {
             Some(x) => x,
             None => match c.lmat.clone().svd(true, true).solve(&rhs, 1e-12) {
@@ -1082,8 +1077,7 @@ impl SurfaceStokes {
     /// Dual areas, normals and tangent frames as built at construction.
     ///
     /// Exposed so a diagnostic can drive [`compute_vorticity_source`] on the
-    /// solver's own geometry rather than rebuilding it and comparing two
-    /// constructions.
+    /// solver's own geometry, with no second construction to compare.
     pub fn dual_areas(&self) -> &[f64] {
         &self.dual_areas
     }
@@ -1132,11 +1126,10 @@ impl SurfaceStokes {
         // a small tangential velocity there even with psi = 0 on the boundary.
         //
         // Note that the two Dirichlet solves already impose psi = 0 and
-        // omega = 0, which is no flux plus the Lions free-slip condition the
+        // omega = 0: no flux plus the Lions free-slip condition the
         // reference derives for this system. This zeroing therefore adds a third
-        // condition the continuum problem does not impose, and it is retained
-        // for continuity with earlier runs rather than because the physics asks
-        // for it.
+        // condition the continuum problem does not impose. It stays for
+        // continuity of results, and the physics does not ask for it.
         for &bv in &self.no_slip_vertices {
             vel.v[bv] = [0.0, 0.0, 0.0];
         }
@@ -1146,15 +1139,14 @@ impl SurfaceStokes {
 
 /// Biharmonic source for the active stress alone, `Pi = -zeta Q`.
 ///
-/// See [`compute_vorticity_source_from_stress`] for the sign, which is the whole
-/// content of the 2026-08-20 fix.
+/// See [`compute_vorticity_source_from_stress`] for the sign.
 ///
 /// Uses the covariant tensor divergence: Q at each vertex is expanded into
 /// its 3D ambient representation using the vertex tangent frame (e1, e2),
 /// then FEM gradients give the surface divergence on each triangle. This
 /// correctly handles curved surfaces where the tangent frames differ between
-/// vertices (the previous version used only global (x,y) components, which
-/// fails away from the equator on a sphere).
+/// vertices (global (x,y) components alone fail away from the equator on a
+/// sphere).
 #[allow(clippy::too_many_arguments)]
 pub fn compute_vorticity_source<M: Manifold>(
     q: &QField,
@@ -1180,8 +1172,8 @@ pub fn compute_vorticity_source<M: Manifold>(
 /// `sym1` and `sym2` are the two independent components of the symmetric
 /// traceless part, `Pi_xx` and `Pi_xy`, and `anti` is the single component of
 /// the antisymmetric part, `Pi_A,xy`. The part proportional to the identity is
-/// omitted deliberately: it is a gradient and the pressure absorbs it, which is
-/// why the reference splits its Ericksen stress and discards `Pi_I`.
+/// omitted deliberately: it is a gradient and the pressure absorbs it, so
+/// the reference splits its Ericksen stress and discards `Pi_I`.
 ///
 /// # The sign
 ///
@@ -1198,26 +1190,17 @@ pub fn compute_vorticity_source<M: Manifold>(
 /// eta Delta^2 psi = - curl f,
 /// ```
 ///
-/// and the source this returns, which the solver passes straight to
-/// `Delta^2 psi = source`, is `-curl(div Pi) / eta`. The MINUS is the fix of
-/// 2026-08-20. Until then the solver drove the biharmonic with `+curl f` and
-/// every velocity it produced ran backwards.
+/// and the source this returns, passed straight to
+/// `Delta^2 psi = source`, is `-curl(div Pi) / eta`. The MINUS matters: with
+/// `+curl f` every velocity runs backwards, the backflow reinforces a distorted
+/// director in place of relaxing it, the order parameter grows past its
+/// equilibrium, and the run diverges. A sum-of-squares comparison against the
+/// exact `curl(div(-zeta Q))/eta` is blind to an overall sign, so the sign is
+/// pinned by signed checks.
 ///
-/// The old sign was not caught because nothing tested it. `examples/dbg_source.rs`
-/// compared the assembly against the exact `curl(div(-zeta Q))/eta` through
-/// SUMS OF SQUARES, which is blind to an overall sign, and every other check on
-/// this path asserted a magnitude, a ratio or a convergence rate. What it cost:
-/// the backflow that should relax a distorted director instead reinforced it, so
-/// the order parameter grew past its equilibrium instead of relaxing to it, the
-/// active stress grew with it, and the run diverged. Measured against the lattice
-/// reference for the SAME `Q` field, the mesh velocity had a median
-/// `cos(u_mesh, u_ref)` of -0.935 over 4592 interior vertices before the fix.
-///
-/// Three checks pin it now, and they are independent of that derivation:
-/// `a_force_does_positive_work_on_the_flow_it_drives`,
-/// `the_stress_and_force_paths_drive_the_same_flow`, and
-/// `the_biharmonic_source_has_the_sign_steady_stokes_gives`.
-/// One triangle's vertices, FEM gradient bases, unit normal and lumping weight.
+/// Three checks pin it, independent of that derivation:
+/// `a_force_does_positive_work_on_the_flow_it_drives`, `the_stress_and_force_paths_drive_the_same_flow`, and
+/// `the_biharmonic_source_has_the_sign_steady_stokes_gives`. One triangle's vertices, FEM gradient bases, unit normal and lumping weight.
 type TriGrad = ([usize; 3], [[f64; 3]; 3], [f64; 3], f64);
 
 /// The vertex-lumped force `f = d_j T_kj` and the per-triangle gradient bases.
@@ -1292,8 +1275,8 @@ fn assemble_vertex_force<M: Manifold>(
             //        + s2 (e1_k e2_j + e2_k e1_j)
             //        +  a (e1_k e2_j - e2_k e1_j)      antisymmetric
             //
-            // so T_xy = s2 + a and T_yx = s2 - a, which is the split the
-            // reference carries as `Pi_S` and `Pi_A`. The force is
+            // so T_xy = s2 + a and T_yx = s2 - a, the split the
+            // reference calls `Pi_S` and `Pi_A`. The force is
             // f_k = d_j T_kj, in that index order, so the antisymmetric part
             // does not drop out.
             let (s1v, s2v, av) = (sym1[vi], sym2[vi], anti[vi]);
@@ -1308,7 +1291,7 @@ fn assemble_vertex_force<M: Manifold>(
         // `f` is CONSTANT on this triangle, since `Q` is piecewise linear, so
         // its circulation around the triangle is identically zero:
         // `e01 + e12 + e20 = 0`. Taking differences of the individual edge terms
-        // instead accumulates `0.5 f . (p1 + p2 - 2 p0)`, which scales as `h`
+        // accumulates `0.5 f . (p1 + p2 - 2 p0)`, which scales as `h`
         // and, divided by a dual area of order `h^2`, gives a source that
         // DIVERGES as the mesh refines. Measured against the exact
         // `curl(div(-zeta Q))/eta` for `q1 = cos(kx) cos(ky)`, that form
@@ -1318,7 +1301,7 @@ fn assemble_vertex_force<M: Manifold>(
         // The curl of a piecewise-constant field lives in the jumps between
         // triangles, so `f` is lumped to the vertices first and its curl taken
         // from the same FEM gradients that produced it. Both steps are lumped
-        // with the barycentric weight `A_T/3`, which is the dual area this
+        // with the barycentric weight `A_T/3`, the dual area this
         // module already uses.
         let wt = area2 / 6.0;
         for &v in &verts {
@@ -1341,7 +1324,7 @@ fn assemble_vertex_force<M: Manifold>(
     (fvert, tri_grads)
 }
 
-/// The vertex force `f = div T` from an assembled Beris-Edwards stress.
+/// The vertex force `f = div T` from an assembled Beris–Edwards stress.
 #[allow(clippy::too_many_arguments)]
 pub fn vertex_force_from_stress<M: Manifold>(
     sym1: &[f64],
@@ -1388,7 +1371,7 @@ pub fn compute_vorticity_source_from_stress<M: Manifold>(
     for i in 0..nv {
         let w = if ow[i] > 1e-30 { ow[i] } else { dual_areas[i] };
         if w > 1e-30 {
-            // The minus is the equation, not the assembly: `omega` holds
+            // The minus belongs to the equation and not the assembly: `omega` contains
             // `curl(div Pi)` at this point and the biharmonic wants `-curl f`.
             omega[i] /= -eta * w;
         }
@@ -1403,8 +1386,8 @@ pub fn compute_vorticity_source_from_stress<M: Manifold>(
 /// the vorticity needs no differencing of `u`. That matters here: `u` is
 /// recovered as a discrete curl through edge fluxes over dual areas, and
 /// differencing it again on a graded mesh chains two operators whose product
-/// converges at `O(h^0.4)`, which is the same failure the co-rotational term
-/// has and the reason it is taken from `psi` as well.
+/// converges at `O(h^0.4)`, the same failure the co-rotational term
+/// has, so it is taken from `psi` as well.
 ///
 /// `Operators::laplace_beltrami` stores `L = -Delta`, so the sign is flipped
 /// here.
@@ -1451,10 +1434,10 @@ pub fn vorticity_from_psi<M: Manifold>(psi: &[f64], ops: &Operators<M, 3, 2>) ->
 /// vertex force. `grad phi_i` is constant on a triangle, so that quadrature is
 /// exact for a piecewise linear force.
 ///
-/// `PoissonSolver::solve` forms `b = -star0 * rhs` and solves `S x = b`, which
-/// is how it reads `Delta x = rhs`. This problem therefore needs
+/// `PoissonSolver::solve` forms `b = -star0 * rhs` and solves `S x = b`, its reading
+/// of `Delta x = rhs`. This problem therefore needs
 /// `rhs_i = -b_i / star0_i`, and that is what comes back. The solver's closed
-/// mode projects out the constant, which is the gauge freedom `p` has anyway.
+/// mode projects out the constant, the freedom `p` has anyway.
 pub fn pressure_rhs_from_force<M: Manifold>(
     fvert: &[[f64; 3]],
     mesh: &Mesh<M, 3, 2>,
@@ -1493,7 +1476,7 @@ pub fn pressure_rhs_from_force<M: Manifold>(
                 f_tri[k] += fvert[v][k] / 3.0;
             }
         }
-        // `area2` is twice the area, which is what the gradient basis divides by.
+        // `area2` is twice the area, and the gradient basis divides by it.
         let area = 0.5 * area2;
         for local in 0..3 {
             b[verts[local]] += area * dot3(grad_phi[local], f_tri);
@@ -1582,7 +1565,7 @@ fn gradient_frames<M: Manifold>(
 /// Vertex gradient of a nodal scalar, by the same least-squares frame the
 /// velocity recovery uses. Exposed for diagnostics only: it is how the
 /// divergence of a recovered velocity is measured against the recovery's own
-/// operator rather than against an unrelated one.
+/// operator and not against an unrelated one.
 pub fn debug_vertex_gradient<M: Manifold>(f: &[f64], mesh: &Mesh<M, 3, 2>) -> Vec<[f64; 3]> {
     let nv = mesh.n_vertices();
     let coords = extract_coords(mesh);
@@ -1658,19 +1641,18 @@ fn curl_transpose<M: Manifold>(
 /// `M` is rank two on a surface, so `n n^T` is added to it and the solve then
 /// returns the tangential gradient with nothing along the normal.
 ///
-/// **This replaces an average of directional derivatives, which was wrong by a
-/// factor of about four.** That form accumulated
+/// An average of directional derivatives is wrong by a factor of about four.
+/// That form accumulates
 /// `(1/valence) sum_e 0.5 (n x t_e)(t_e . grad psi)`, and for an isotropic fan
 /// `sum_e t_e t_e^T = (valence/2) I`, so it collapsed to `(1/4) n x grad psi`.
-/// Being an average rather than a solve, it never converged: measured against
+/// An average is not a solve, and it never converges: measured against
 /// the manufactured biharmonic solution the ratio to the exact peak velocity
 /// was 0.262, 0.275, 0.307 and 0.266 as the spacing fell from 0.16 to 0.02,
-/// scattering about a quarter with the residual set by mesh anisotropy rather
-/// than by resolution. Every ratio test in this file passed throughout, because
-/// a constant factor cancels in a ratio; see
+/// scattering about a quarter with the residual set by mesh anisotropy and not
+/// by resolution. A constant factor cancels in a ratio test, so the ratio tests
+/// in this file cannot see it; see
 /// `stokes_velocity_magnitude_matches_the_manufactured_solution`, which pins the
-/// number instead.
-/// Least-squares gradient of a nodal scalar, using precomputed frames.
+/// number. Least-squares gradient of a nodal scalar, using precomputed frames.
 fn vertex_gradients<M: Manifold>(
     nv: usize,
     f: &[f64],
@@ -1742,8 +1724,8 @@ pub fn advect_q(
     // Frobenius norm. The scheme was therefore inconsistent, not merely
     // inaccurate, and the anisotropy is what stopped the operator being skew.
     //
-    // Solving `A_v grad Q = b_v` instead inverts exactly that tensor, which is
-    // the same correction `velocity_from_psi` needed for the curl.
+    // Solving `A_v grad Q = b_v` inverts exactly that tensor, the same correction
+    // `velocity_from_psi` makes for the curl.
     let mut a = vec![[0.0_f64; 3]; nv]; // [xx, xy, yy], symmetric in plane
     let mut b1 = vec![[0.0_f64; 2]; nv];
     let mut b2 = vec![[0.0_f64; 2]; nv];
@@ -1815,7 +1797,7 @@ pub fn advect_q_covariant(
 
     // Least squares gradient in each vertex's OWN frame, for the same reason
     // [`advect_q`] needs one: dividing a sum of directional derivatives by the
-    // valence returns `u^T A_v grad Q` rather than `u . grad Q`, which is half
+    // valence returns `u^T A_v grad Q` and not `u . grad Q`: half
     // the answer on an isotropic fan and an anisotropic tensor on a real one.
     // Parallel transport changes what is differenced along each edge, not how
     // the directional derivatives are assembled into a gradient.
@@ -2073,7 +2055,7 @@ impl CurvatureCorrection {
             .collect()
     }
 
-    /// Remove the mass-weighted mean, the constant that carries no velocity.
+    /// Remove the mass-weighted mean, the constant mode with no velocity.
     fn project(&self, v: &mut [f64]) {
         let area: f64 = self.mass.iter().sum();
         let mean = v.iter().zip(&self.mass).map(|(x, m)| x * m).sum::<f64>() / area;
@@ -2096,11 +2078,11 @@ impl CurvatureCorrection {
 ///
 /// `K_i = (2 pi - sum of the incident triangle angles at i) / A_i`, with `A_i`
 /// the dual area. This is the standard discretisation and it satisfies the
-/// discrete Gauss-Bonnet theorem exactly: `sum_i K_i A_i = 2 pi chi`, which is
+/// discrete Gauss–Bonnet theorem exactly: `sum_i K_i A_i = 2 pi chi`, equal to
 /// `4 pi` on a sphere whatever the triangulation.
 ///
 /// Vertices on a boundary have no full angle to complete, so their defect is
-/// taken as zero rather than as `2 pi` minus a partial fan.
+/// taken as zero and not as `2 pi` minus a partial fan.
 pub fn gaussian_curvature(
     n_vertices: usize,
     simplices: &[[usize; 3]],
@@ -2165,7 +2147,7 @@ mod tests {
     }
 
     /// The surface Stokes operator `Delta (Delta + 2K) - 2 div(. grad K)`
-    /// applied discretely, which is `Delta^2 + 2 div(K grad .)`.
+    /// applied discretely: `Delta^2 + 2 div(K grad .)`.
     fn surface_stokes_operator(
         ops: &Operators<Euclidean<3>, 3, 2>,
         cc: &CurvatureCorrection,
@@ -2192,7 +2174,7 @@ mod tests {
     }
 
     /// The factored operator `Delta (Delta + 2K)` sends a constant to `2 Delta K`,
-    /// so it does not annihilate the constants that carry no velocity. The
+    /// so it does not annihilate the constants, which have no velocity. The
     /// corrected operator does, exactly, because the cotan rows sum to zero.
     #[test]
     fn surface_stokes_operator_annihilates_constants_on_a_torus() {
@@ -2411,19 +2393,19 @@ mod tests {
     }
 
     /// Build a disc mesh of radius `r` and return it with its boundary vertices.
-    /// The clamped wall holds on the CUSPED mesh the runs use, where its
+    /// The clamped wall is correct on the CUSPED mesh the runs use, where its
     /// boundary response matrix is rank deficient.
     ///
     /// `stokes_velocity_matches_the_clamped_solution` checks the disc, where the
     /// matrix is also rank deficient (110 of 125) but the domain is benign. The
     /// production nephroid is 265 of 285, and the condition number is reported as
-    /// infinite on both, which reads as a broken solve. It is not: a combination
-    /// of the `phi_j` whose wall value and wall normal derivative both vanish is a
+    /// infinite on both, which reads as a broken solve. The solve is sound: a
+    /// combination of the `phi_j` whose wall value and wall normal derivative both vanish is a
     /// biharmonic field with zero Cauchy data, hence zero, so the null space maps
     /// to the zero stream function and every solution of the system gives the same
-    /// `psi`. This test states that as an observable rather than as an argument.
+    /// `psi`. This test states that as an observable and not as an argument.
     ///
-    /// The free-slip comparison is what makes it a test rather than a tautology:
+    /// The free-slip comparison is what makes it a test and not a tautology:
     /// on the same mesh and source the simply supported solve leaves a normal
     /// derivative of the same order as the gradient itself.
     #[test]
@@ -2486,14 +2468,11 @@ mod tests {
     #[test]
     fn the_clamped_wall_holds_on_a_cusped_mesh() {
         use crate::confined::{Epitrochoid, MeshOpts, confined_mesh};
-        // A GRADED mesh, which is where the boundary system is rank deficient.
-        // The fixture was `d = 0.72` at `h_bulk = h_min = 2.0` until the wall
-        // sampling was graded and the interior size field taught to follow it;
-        // that mesh now returns a full-rank boundary system, 146 of 146, so it
-        // no longer exercises the case this test exists for. Measured deficits
-        // after the change: 1 at `d = 0.72` with `2.0 / 0.5`, 5 here, and 2 at
-        // `d = 1` with `3.0 / 3.0`. This one has the widest margin, so the
-        // fixture is not on a knife edge.
+        // A GRADED mesh is where the boundary system is rank deficient. An
+        // ungraded `d = 0.72` mesh at `h_bulk = h_min = 2.0` has a full-rank
+        // boundary system, 146 of 146, and does not exercise this case.
+        // Measured deficits: 1 at `d = 0.72` with `2.0 / 0.5`, 5 here, and 2 at
+        // `d = 1` with `3.0 / 3.0`. This fixture has the widest margin.
         let cm = confined_mesh(
             Epitrochoid {
                 q: 2.0,
@@ -2513,7 +2492,7 @@ mod tests {
         let coords = extract_coords(mesh);
 
         // Inward direction at each boundary vertex, towards the centroid of the
-        // incident triangles, which is how the correction defines it.
+        // incident triangles, as the correction defines it.
         let mut acc = vec![[0.0_f64; 3]; nv];
         for t in 0..mesh.n_simplices() {
             let sx = mesh.simplices[t];
@@ -2629,7 +2608,7 @@ mod tests {
     }
 
     /// Fixture shared by the three sign tests: a cusped mesh, its solver, a
-    /// smooth `Q` and the active stress it carries.
+    /// smooth `Q` and the active stress it produces.
     #[allow(clippy::type_complexity)]
     fn sign_fixture() -> (
         crate::confined::ConfinedMesh2,
@@ -2681,8 +2660,8 @@ mod tests {
     /// [`SurfaceStokes::solve_force_warm`] builds its source as the exact
     /// transpose of the velocity recovery, so `<f, u> = <f, K f> >= 0` for every
     /// `f`. The fluid dissipates what the force delivers; a flipped sign makes the
-    /// flow run backwards and the power negative for every `f`, which is a
-    /// perpetual motion machine rather than a small numerical error.
+    /// flow run backwards and the power negative for every `f`: a
+    /// perpetual motion machine and not a small numerical error.
     #[test]
     fn a_force_does_positive_work_on_the_flow_it_drives() {
         let (cm, solver, _s1, _s2, f, eta) = sign_fixture();
@@ -2714,12 +2693,12 @@ mod tests {
     /// path absolutely, this pins the stress path absolutely too.
     ///
     /// Direction only, since the two assemble the source differently and converge
-    /// to each other rather than agreeing term by term. Measured by
+    /// to each other without agreeing term by term. Measured by
     /// `examples/dbg_sign.rs` on this geometry, the magnitude ratio
     /// stress-to-force runs 19.13, 4.37, 1.04 at `h` of 4, 2, 1, so it is second
     /// order and reaches four per cent at the resolution the runs use. The fixture
     /// here is the coarse one, where the ratio is still four; asserting on it
-    /// would pin a discretisation error rather than the sign.
+    /// would pin a discretisation error and not the sign.
     #[test]
     fn the_stress_and_force_paths_drive_the_same_flow() {
         // The production mesh, oriented +z.
@@ -2791,7 +2770,7 @@ mod tests {
     }
 
     /// The biharmonic source has the sign steady Stokes gives, with the exact
-    /// value written out rather than compared in magnitude.
+    /// value written out and not compared in magnitude.
     ///
     /// For `q1 = cos(kx) cos(ky)`, `q2 = 0`, the active force `f = -zeta div Q` has
     /// `curl f = 2 zeta k^2 sin(kx) sin(ky)` about `+z`, so the source of
@@ -2801,7 +2780,7 @@ mod tests {
     /// The orientation matters here and nowhere else. Writing the mesh normal as
     /// `s z` with `s = +-1`, the recovery `u = n x grad psi` gives
     /// `curl u = s Delta psi`, so the equation is `Delta^2 psi = -s curl f / eta`
-    /// and the source carries `s`. The VELOCITY does not: the source flips, `psi`
+    /// and the source has the factor `s`. The VELOCITY does not: the source flips, `psi`
     /// flips with it, and `u = n x grad psi` flips a second time. The two mesh
     /// generators in this crate disagree, `confined_mesh` orienting `+z` and
     /// `disk_mesh` `-z`, so an expectation written without `s` passes on one and
@@ -2809,9 +2788,8 @@ mod tests {
     /// both.
     ///
     /// `examples/dbg_source.rs` compared this against the same expression through
-    /// SUMS OF SQUARES and so was blind to the overall sign, which is how the sign
-    /// survived. The correlation below is signed and would read `-1` for the old
-    /// code.
+    /// SUMS OF SQUARES and so was blind to the overall sign. The correlation
+    /// below is signed and reads `-1` for a flipped sign.
     #[test]
     fn the_biharmonic_source_has_the_sign_steady_stokes_gives() {
         let rad = 1.0_f64;
@@ -2882,17 +2860,15 @@ mod tests {
     /// Laplacian.
     ///
     /// Applying the Laplacian inverse once solves `eta Delta psi = curl f`, the
-    /// substrate-friction balance, rather than `eta Delta^2 psi = curl f`. That
-    /// error stood in this file until 2026-08-19 and cost every confined active
-    /// run its flow: measured against `flow-solver.py`'s own steady field, the
-    /// single inversion reached |u|max 1.28 where the reference reaches 41.46
-    /// and the biharmonic 59.35. No smoke test caught it, because a velocity
-    /// suppressed by two orders of magnitude is still nonzero.
+    /// substrate-friction balance, and not `eta Delta^2 psi = curl f`. Measured
+    /// against `flow-solver.py`'s own steady field, the single inversion reaches
+    /// |u|max 1.28 where the reference reaches 41.46 and the biharmonic 59.35. A
+    /// smoke test misses this, because a velocity suppressed by two orders of
+    /// magnitude is still nonzero.
     ///
-    /// This test is the one that would have. It drives the production path with
-    /// a constant source whose exact solution is known in closed form, and it
-    /// also asserts that the single-inversion answer FAILS, so the property is
-    /// stated rather than merely satisfied.
+    /// This test drives the production path with a constant source whose exact
+    /// solution is known in closed form, and asserts that the single-inversion
+    /// answer FAILS.
     #[test]
     fn stokes_reproduces_the_biharmonic_manufactured_solution() {
         let rad = 1.0_f64;
@@ -2923,7 +2899,7 @@ mod tests {
             "biharmonic solve should reproduce the exact solution, relative L2 error {err:.4}"
         );
 
-        // psi = 0 on the boundary, which is the no-flux half of the condition.
+        // psi = 0 on the boundary: the no-flux half of the condition.
         for &b in &bverts {
             assert!(
                 psi[b].abs() < 1e-8,
@@ -2932,8 +2908,8 @@ mod tests {
             );
         }
 
-        // And the single inversion, which is what this file used to do, must not
-        // pass. It is wrong by a factor set by the domain, not by a constant.
+        // The single inversion must not pass. It is wrong by a factor set by
+        // the domain, not by a constant.
         let single: Vec<f64> = solver.poisson.solve(&source).iter().copied().collect();
         let err_single = rel(&single);
         assert!(
@@ -2955,8 +2931,8 @@ mod tests {
     ///
     /// So this pins the number. For `Delta^2 psi = -4` on a disc of radius `R`
     /// the exact stream function is `psi_exact`, and the velocity is azimuthal
-    /// with magnitude `|dpsi/dr| = |R^2 r / 2 - r^3 / 4|`, which peaks at
-    /// `r = R sqrt(2/3)` with value `R^3 / (6 sqrt(6)) * 2`, that is 0.27217 at
+    /// with magnitude `|dpsi/dr| = |R^2 r / 2 - r^3 / 4|`, peaking at
+    /// `r = R sqrt(2/3)` with value `R^3 / (6 sqrt(6)) * 2`, equal to 0.27217 at
     /// `R = 1`.
     /// The screened solver reproduces the screened disc, and the unscreened one
     /// does not.
@@ -2999,8 +2975,8 @@ mod tests {
             );
         }
 
-        // And the UNSCREENED solver must fail it, so the screening is stated
-        // rather than merely satisfied. At k R = 4 the two differ by far more
+        // The UNSCREENED solver must fail it, so the screening is tested
+        // and not merely satisfied. At k R = 4 the two differ by far more
         // than the tolerance above.
         let plain = SurfaceStokes::new_confined(&ops, &mesh, &bverts).unwrap();
         let (_v2, psi_plain) = plain.stream_and_velocity(&source, &mesh);
@@ -3016,7 +2992,7 @@ mod tests {
     /// one, so the screened solver must reproduce `psi_exact` there.
     ///
     /// `k R` stays at `0.1` or above. `psi_screened` cancels catastrophically
-    /// below about `0.05`, so a tighter limit would test `f64` rather than the
+    /// below about `0.05`, so a tighter limit would test `f64` and not the
     /// solver.
     #[test]
     fn the_screened_solver_tends_to_the_unscreened_one() {
@@ -3049,8 +3025,8 @@ mod tests {
     /// In the Darcy limit the interior vorticity is uniform at `S l_s^2` and the
     /// peak speed goes as `l_s^2`, so halving `l_s` divides it by four.
     ///
-    /// A sweep rather than a single pair: a solver wrong by a constant factor
-    /// passes any one ratio, and only the exponent across several points states
+    /// A sweep of pairs, since a solver wrong by a constant factor
+    /// passes any one ratio, and only the exponent across several points gives
     /// the law.
     #[test]
     fn the_screened_peak_speed_scales_as_the_square_of_the_screening_length() {
@@ -3092,7 +3068,7 @@ mod tests {
         }
     }
 
-    /// The clamped wall survives screening, stated as the condition itself.
+    /// The clamped wall is correct under screening, tested as the condition itself.
     ///
     /// The clamped plate imposes `psi = 0` AND `dpsi/dn = 0`; the simply
     /// supported one imposes `psi = 0` and `Delta psi = 0` and leaves the normal
@@ -3105,16 +3081,16 @@ mod tests {
     ///
     /// The velocity at a boundary vertex is force-zeroed by
     /// `stream_and_velocity` after recovery, so asserting it vanishes would test
-    /// that zeroing rather than the wall condition. It is measured from `psi`.
+    /// that zeroing and not the wall condition. It is measured from `psi`.
     ///
     /// The response matrix is rank deficient by construction, on every mesh and
     /// with or without screening: a combination of the `phi_j` with vanishing
     /// value and vanishing normal derivative on the wall is a biharmonic field
     /// with zero Cauchy data, hence zero, so the null space maps to the zero
-    /// stream function and every solution gives the same `psi`. A sweep on
-    /// 2026-09-09 measured `sigma_min` at exactly zero for boundary counts 120,
-    /// 240 and 480 and for every screening length including none, which is what
-    /// `stokes.rs`'s own comment on the least-squares fallback already recorded.
+    /// stream function and every solution gives the same `psi`. A sweep
+    /// measured `sigma_min` at exactly zero for boundary counts 120,
+    /// 240 and 480 and for every screening length including none, as the
+    /// comment on the least-squares fallback in `stokes.rs` records.
     /// Asserting a finite condition number therefore asserts something the
     /// design denies.
     #[test]
@@ -3179,7 +3155,7 @@ mod tests {
                 .fold(0.0_f64, f64::max)
         };
 
-        // psi vanishes on the wall for both, which is the condition they share.
+        // psi vanishes on the wall for both: the condition they share.
         for &b in &bverts {
             assert!(
                 psi_c[b].abs() < 1e-8,
@@ -3229,9 +3205,9 @@ mod tests {
     /// Exact stream function of the CLAMPED screened disc.
     ///
     /// The clamped plate chooses the wall values of the vorticity so the normal
-    /// derivative vanishes, rather than setting them to zero, so the
+    /// derivative vanishes, and does not set them to zero. The
     /// intermediate is `a(r) = -S/k^2 + A I_0(k r)` with `A` fixed by
-    /// `psi'(R) = 0` instead of by `a(R) = 0`:
+    /// `psi'(R) = 0` and not by `a(R) = 0`:
     ///
     ///     A      = S R / (2 k I_1(k R))
     ///     psi(r) = -S r^2 / (4 k^2) + (A / k^2) I_0(k r) + C
@@ -3254,12 +3230,12 @@ mod tests {
     /// against. `clamp` solves against the same `phi_j` it then corrects with,
     /// so a wall-slope measurement verifies the linear solve and passes for any
     /// basis of adequate rank. Only an independent closed form catches a basis
-    /// built through the wrong operator, which is what taking the
-    /// stream-function solve through `poisson` rather than `outer` would give
+    /// built through the wrong operator: taking the
+    /// stream-function solve through `poisson` and not `outer` gives that
     /// once a chamber has a depth.
     ///
     /// It asserts the RATE, not a tolerance. The clamped path is about an order
-    /// less accurate than the simply supported one: the pre-existing
+    /// less accurate than the simply supported one:
     /// `stokes_velocity_matches_the_clamped_solution` allows 12 per cent, and
     /// `examples/clamped_convergence.rs` measured this comparison at
     ///
@@ -3272,11 +3248,10 @@ mod tests {
     ///
     /// First order in `h`, at every screening length. A tolerance chosen to sit
     /// just above 1.076e-1 would encode this mesh; the halving is the property,
-    /// and a wrong closed form plateaus rather than halving.
+    /// and a wrong closed form plateaus and does not halve.
     ///
-    /// Shown to fail against the wrong implementation, rather than argued to.
-    /// With the response basis built by taking BOTH solves through `poisson`,
-    /// which is what this file did before the basis was corrected to run the
+    /// The test fails against the wrong implementation. With the response basis
+    /// built by taking BOTH solves through `poisson` and not running the
     /// stream-function solve through `outer`, the error GROWS under refinement:
     /// 1.035e-1 at `h = 0.08` against 2.165e-1 at `h = 0.04`, a ratio of 0.48
     /// against the 1.7 this asserts. The wall slope is still nulled in that
@@ -3341,8 +3316,8 @@ mod tests {
     ///
     /// The first property is reproducibility: nothing in the construction path
     /// depends on call order, cached state or an unseeded source. The second is
-    /// the sign of the shift stated so it can fail. Screening adds `k^2 M` to an
-    /// already positive definite stiffness, which moves the spectrum away from
+    /// the sign of the shift, tested so that it can fail. Screening adds `k^2 M` to an
+    /// already positive definite stiffness and moves the spectrum away from
     /// zero, so the iteration count must not rise. An inverted shift subtracts
     /// instead, and the count climbs.
     #[test]
@@ -3396,13 +3371,13 @@ mod tests {
     /// edges and divide by the valence. That is `u^T A_v grad Q` with
     /// `A_v = (1/n) sum_e e_hat e_hat^T`. On an isotropic fan `A_v = I/2` in the
     /// plane, so the result was exactly HALF the answer, and on a real fan `A_v`
-    /// is anisotropic and stays that way under refinement, which makes the
-    /// scheme inconsistent rather than merely inaccurate.
+    /// is anisotropic and stays so under refinement, so the scheme is
+    /// inconsistent and not merely inaccurate.
     ///
     /// Constant `u` and `Q = (cos k x, sin k y)` give the exact value
     /// `u . grad Q = (-u_x k sin k x, u_y k cos k y)`. Checking two spacings
     /// pins convergence as well as the constant: a scheme off by a fixed factor
-    /// holds its error under refinement, which is what the halving did.
+    /// keeps its error under refinement.
     #[test]
     fn advection_recovers_the_directional_derivative_and_converges() {
         let k = 2.0_f64;
@@ -3540,7 +3515,7 @@ mod tests {
         );
 
         // psi vanishes on the wall, as the free-slip solve already gave, and the
-        // NORMAL DERIVATIVE now vanishes too, which is the whole point.
+        // NORMAL DERIVATIVE vanishes too.
         for &b in &bverts {
             assert!(
                 psi[b].abs() < 1e-8,
@@ -3550,7 +3525,7 @@ mod tests {
         }
 
         // And the free-slip solver on the same mesh must NOT reproduce it, so the
-        // property is stated rather than merely satisfied.
+        // property is tested and not merely satisfied.
         let free = SurfaceStokes::new_confined(&ops, &mesh, &bverts).unwrap();
         let (fvel, _) = free.stream_and_velocity(&source, &mesh);
         let fmax = (0..mesh.n_vertices())
@@ -3576,8 +3551,8 @@ mod tests {
     ///
     /// Under a similarity scaling of the domain by `s`, holding `Q` fixed as a
     /// function of the normalised coordinate, the force `f = -zeta div Q` scales
-    /// as `1/s`. Stokes then gives `u ~ f L^2 / eta`, which scales as `s`. The
-    /// single-inversion form gives `u ~ f / eta`, which scales as `1/s`. So the
+    /// as `1/s`. Stokes then gives `u ~ f L^2 / eta`, scaling as `s`. The
+    /// single-inversion form gives `u ~ f / eta`, scaling as `1/s`. So the
     /// two differ by `s^2`, and at `s = 2` the correct ratio is 2 where the
     /// wrong one is 0.5.
     ///
@@ -3627,7 +3602,7 @@ mod tests {
 
     /// The velocity is linear in the activity and inverse in the viscosity.
     /// Cheap, and it catches a normalisation slip in `compute_vorticity_source`,
-    /// which divides by `eta` before the solves rather than after.
+    /// which divides by `eta` before the solves and not after.
     #[test]
     fn stokes_velocity_is_linear_in_activity_and_inverse_in_viscosity() {
         let (mesh, bverts) = disc(1.0, 160, 0.06);
@@ -3661,9 +3636,9 @@ mod tests {
         );
     }
 
-    /// `solve` and `solve_warm` must agree. They carry the biharmonic separately,
+    /// `solve` and `solve_warm` must agree. They solve the biharmonic separately,
     /// one through the factorisation and one through preconditioned CG, so a fix
-    /// applied to only one of them is a live hazard.
+    /// applied to only one of them is a hazard.
     #[test]
     fn stokes_warm_and_direct_solves_agree() {
         let (mesh, bverts) = disc(1.0, 160, 0.06);
@@ -3698,10 +3673,10 @@ mod tests {
     /// The antisymmetric stress must reach the force.
     ///
     /// `Pi_A` enters through `T_xy = s2 + a` against `T_yx = s2 - a`, so an
-    /// assembly that symmetrises the tensor, or that simply forgets the third
+    /// assembly that symmetrises the tensor, or that forgets the third
     /// argument, drops it silently and nothing else in this module notices. The
-    /// active-only path has nowhere to put it, which is exactly why it is easy
-    /// to lose in a refactor back toward that path.
+    /// active-only path has nowhere to put it, so a refactor toward that path
+    /// loses it easily.
     #[test]
     fn the_antisymmetric_stress_reaches_the_vorticity_source() {
         let (mesh, bverts) = disc(1.0, 160, 0.06);

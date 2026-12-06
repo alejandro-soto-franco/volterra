@@ -33,7 +33,7 @@ fn uniaxial(n: [f64; 3], q: f64) -> [f64; 5] {
 
 /// A `+1/2` disclination loop of radius `r` in the mid-plane.
 ///
-/// Around the core the director winds by `pi` in the meridional plane, which is
+/// Around the core the director winds by `pi` in the meridional plane. That is
 /// the loop's defining texture: at meridional angle `psi` from the outward
 /// radial direction the director is `cos(psi/2) e_rho + sin(psi/2) e_z`.
 fn seed_loop(n: usize, r: f64, q_eq: f64) -> Vec<[f64; 5]> {
@@ -69,7 +69,7 @@ fn seed_loop(n: usize, r: f64, q_eq: f64) -> Vec<[f64; 5]> {
 /// visible in one picture.
 ///
 /// The director at a nearby point is the reference director rotated about
-/// `Omega` by half the meridional angle, which is the half-integer winding.
+/// `Omega` by half the meridional angle, giving the half-integer winding.
 fn seed_twisted_loop(n: usize, r: f64, q_eq: f64) -> Vec<[f64; 5]> {
     let c = (n as f64 - 1.0) / 2.0;
     let mut q = vec![[0.0; 5]; n * n * n];
@@ -94,7 +94,7 @@ fn seed_twisted_loop(n: usize, r: f64, q_eq: f64) -> Vec<[f64; 5]> {
                     e_rho[2] - dot * omega[2],
                 ]);
 
-                // Half the meridional angle about the core, which is the
+                // Half the meridional angle about the core, giving the
                 // half-integer winding.
                 let psi = z.atan2(rho - r);
                 let dir = rodrigues(n0, omega, 0.5 * psi);
@@ -239,8 +239,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // gives a series a film can be cut from.
     let snap: usize = args.get(7).map_or(steps, |s| s.parse().unwrap());
     // The elastic constant, the activity and the step. The defaults leave the
-    // core and the active length under one voxel, which is what a resolved run
-    // has to move away from.
+    // core and the active length under one voxel. A resolved run has to move away
+    // from that.
     let k_r: f64 = args.get(8).map_or(1.0, |s| s.parse().unwrap());
     let zeta: f64 = args.get(9).map_or(2.0, |s| s.parse().unwrap());
     let dt: f64 = args.get(10).map_or(0.01, |s| s.parse().unwrap());
@@ -258,7 +258,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The two lengths a disclination lives on, against the mesh. The core is
     // sqrt(K / 2|a|) and the active instability's wavelength is sqrt(K / zeta);
     // where either falls under a voxel, what breaks the loop is a lattice mode
-    // rather than the physics. The explicit elastic step needs
+    // unrelated to the physics. The explicit elastic step needs
     // dt < dx^2 / (6 Gamma K) in three dimensions.
     let xi = (p.k_r / (2.0 * p.a_landau.abs())).sqrt();
     let l_d = (p.k_r / p.zeta_eff).sqrt();
@@ -354,7 +354,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     // The same three products for every frame the runner wrote, so a film reads
-    // the measured quantities per frame rather than interpolating between two.
+    // the measured quantities per frame.
     if snap < steps {
         let mut frames: Vec<_> = std::fs::read_dir(out)?
             .filter_map(|e| e.ok().map(|e| e.path()))
@@ -377,7 +377,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             write_npy(&out.join(format!("density_{k:04}.npy")), &s, n)?;
             // The nematic itself, for a volume rendering: `S` is high in the
             // ordered bulk and melts at a core, so it shows the texture
-            // everywhere rather than only on the isosurface.
+            // everywhere, including away from the isosurface.
             let mut frame_q = QField3D::zeros(n, n, n, p.dx);
             frame_q.q = qf.clone();
             write_npy(

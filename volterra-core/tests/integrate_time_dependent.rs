@@ -2,9 +2,9 @@
 //!
 //! The magnetic drive makes the molecular field explicitly time dependent, and
 //! the drive frequency is the axis the design map is swept along. An integrator
-//! that holds the forcing at the step's start across all four stages is first
+//! that fixes the forcing at the step's start across all four stages is first
 //! order in it however good its treatment of the rest, so the order is measured
-//! here rather than assumed.
+//! here.
 //!
 //! `dy/dt = cos(t)`, `y(0) = 0`, exact `y(1) = sin(1)`.
 
@@ -56,7 +56,7 @@ fn staging_the_time_gives_fourth_order() {
 #[test]
 fn freezing_the_time_costs_three_orders() {
     // The control that gives the first test its meaning: the same integrator on
-    // the same problem, with the forcing held at the step's start, is first
+    // the same problem, with the forcing fixed at the step's start, is first
     // order. Without this the fourth-order claim could be read off any
     // implementation that happened to be accurate at these two resolutions.
     let p = order(integrate_frozen);

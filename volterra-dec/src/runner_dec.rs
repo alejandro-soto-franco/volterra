@@ -1,6 +1,6 @@
 //! Dry active nematic runner on 2D DEC meshes.
 //!
-//! Solves the Beris-Edwards equation (no flow coupling) on a triangulated
+//! Solves the Beris–Edwards equation (no flow coupling) on a triangulated
 //! 2-manifold using RK4 time integration.
 //!
 //! ## Governing equation
@@ -40,7 +40,7 @@ pub struct SnapStatsDec {
 
 /// Build a partial `SnapStatsDec` from the runner-core `StepStats` currency.
 ///
-/// Carries the shared `time` and `mean_s` (the DEC `order_param`); `n_vertices`
+/// Copies the shared `time` and `mean_s` (the DEC `order_param`); `n_vertices`
 /// is not a per-step diagnostic and is filled in by the snapshot sink from the
 /// observed field.
 impl From<StepStats> for SnapStatsDec {
@@ -83,7 +83,7 @@ impl Observer<QField> for DecSink {
 /// * `q_init` - Initial Q-tensor field on the mesh.
 /// * `params` - Physical and numerical parameters (uses `k_r`, `gamma_r`,
 ///   `a_landau`, `zeta_eff`, `c_landau`, `dt`).
-/// * `ops` - Precomputed DEC operators (Laplace-Beltrami, Hodge stars).
+/// * `ops` - Precomputed DEC operators (Laplace–Beltrami, Hodge stars).
 /// * `curvature_correction` - Optional Weitzenboeck endomorphism for curved
 ///   surfaces. Pass `None` for flat meshes.
 /// * `n_steps` - Total number of time steps.

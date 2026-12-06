@@ -1,4 +1,4 @@
-//! What a chamber wall costs when it is a mask rather than a boundary condition.
+//! What a chamber wall costs when it is a mask and not a boundary condition.
 //!
 //! `stokes_solve_3d` is spectral and periodic, so it has no wall. A chamber is
 //! imposed afterwards by zeroing the velocity on the outer layer. This example

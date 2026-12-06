@@ -10,10 +10,10 @@ use cuda_core::{CudaContext, CudaStream, DeviceBuffer};
 use crate::error::CudaError;
 use crate::kernels;
 
-/// The confining geometry, as the device holds it.
+/// The confining geometry, as the device has it.
 ///
-/// `inside` is `u8` rather than `bool`: `bool` is not a device-copyable element
-/// type, and the kernels test it against zero.
+/// `inside` is `u8` because `bool` is not a device-copyable element type. The
+/// kernels test it against zero.
 pub struct DeviceBoundary {
     pub lx: usize,
     pub ly: usize,
@@ -105,7 +105,7 @@ impl Device {
     ///
     /// Work queued on separate streams may overlap. One 100x100 grid is 10,000
     /// cells and leaves most of this device idle, so a parameter sweep runs its
-    /// configurations on a stream each rather than one after another.
+    /// configurations on a stream each in parallel.
     pub fn new_stream(&self) -> Result<Arc<CudaStream>, CudaError> {
         Ok(self._ctx.new_stream()?)
     }
@@ -134,9 +134,9 @@ impl Device {
         let d_arr = DeviceBuffer::from_host(stream, arr)?;
         let mut d_out = DeviceBuffer::from_host(stream, out_seed)?;
         let cfg = LaunchConfig::for_num_elems(n as u32);
-        // SAFETY: `d_arr` and `bnd.inside` both hold `n` elements, which the
+        // SAFETY: `d_arr` and `bnd.inside` both have `n` elements, which the
         // kernel bounds-checks against `lx * ly` before indexing, and `d_out`
-        // holds `n` slots matching `cfg`.
+        // has `n` slots matching `cfg`.
         unsafe {
             self.module.laplacian_scalar(
                 stream,
@@ -170,7 +170,7 @@ impl Device {
             .cast_chunks::<[f64; 2]>()
             .unwrap_or_else(|_| panic!("lx*ly*2 f64 buffer must reinterpret as lx*ly [f64;2]"));
         let cfg = LaunchConfig::for_num_elems(n as u32);
-        // SAFETY: as above; `d_out2` holds `n` 2-wide slots matching `cfg`.
+        // SAFETY: as above; `d_out2` has `n` 2-wide slots matching `cfg`.
         let launched = unsafe {
             self.module.laplacian_vector(
                 stream,
@@ -222,7 +222,7 @@ impl Device {
     /// The molecular field and the co-rotation tensor.
     ///
     /// Returns `(h, s)`. `h_seed` supplies what the exterior of `h` should
-    /// hold, since the kernel writes only inside the mask, as the CPU does.
+    /// contain, since the kernel writes only inside the mask, as the CPU does.
     #[allow(clippy::too_many_arguments)]
     pub fn h_s_from_q(
         &self,
@@ -249,8 +249,8 @@ impl Device {
             .cast_chunks::<[f64; 2]>()
             .unwrap_or_else(|_| panic!("s must reinterpret as [f64;2]"));
         let cfg = LaunchConfig::for_num_elems(n as u32);
-        // SAFETY: every input holds the extent the kernel bounds-checks against
-        // `lx * ly`, and both outputs hold `n` 2-wide slots matching `cfg`.
+        // SAFETY: every input has the extent the kernel bounds-checks against
+        // `lx * ly`, and both outputs have `n` 2-wide slots matching `cfg`.
         let launched = unsafe {
             self.module.h_s_from_q(
                 stream,
@@ -339,8 +339,8 @@ impl Device {
         let d_rhs = DeviceBuffer::from_host(stream, rhs)?;
         let mut d_p = DeviceBuffer::from_host(stream, p_seed)?;
         let cfg = LaunchConfig::for_num_elems(n as u32);
-        // SAFETY: every input holds `n` elements, bounds-checked in the kernel
-        // against `lx * ly`, and `d_p` holds `n` slots matching `cfg`.
+        // SAFETY: every input has `n` elements, bounds-checked in the kernel
+        // against `lx * ly`, and `d_p` has `n` slots matching `cfg`.
         unsafe {
             self.module.jacobi_sweep(
                 stream,
@@ -411,7 +411,7 @@ impl Device {
             .cast_chunks::<[f64; 2]>()
             .unwrap_or_else(|_| panic!("dudt must reinterpret as [f64;2]"));
         let cfg = LaunchConfig::for_num_elems(n as u32);
-        // SAFETY: as above; `d_dudt` holds `n` 2-wide slots matching `cfg`.
+        // SAFETY: as above; `d_dudt` has `n` 2-wide slots matching `cfg`.
         let launched = unsafe {
             self.module.u_update(
                 stream,
@@ -443,8 +443,8 @@ impl Device {
             .cast_chunks::<[f64; 2]>()
             .unwrap_or_else(|_| panic!("u must reinterpret as [f64;2]"));
         let cfg = LaunchConfig::for_num_elems(n as u32);
-        // SAFETY: the layer masks and normals hold `n` and `2n` elements, which
-        // the kernel indexes under `lx * ly`, and `d_u` holds `n` 2-wide slots.
+        // SAFETY: the layer masks and normals have `n` and `2n` elements, which
+        // the kernel indexes under `lx * ly`, and `d_u` has `n` 2-wide slots.
         let launched = unsafe {
             self.module.apply_u_bc(
                 stream,
@@ -613,8 +613,8 @@ impl Device {
             .cast_chunks::<[f64; 2]>()
             .unwrap_or_else(|_| panic!("dq must reinterpret as [f64;2]"));
         let cfg = LaunchConfig::for_num_elems(n as u32);
-        // SAFETY: every input holds `n * 2` elements, indexed under `lx * ly`,
-        // and `d_dq` holds `n` 2-wide slots matching `cfg`.
+        // SAFETY: every input has `n * 2` elements, indexed under `lx * ly`,
+        // and `d_dq` has `n` 2-wide slots matching `cfg`.
         let launched = unsafe {
             self.module.q_update(
                 stream,

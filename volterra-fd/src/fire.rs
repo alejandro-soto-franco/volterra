@@ -1,5 +1,5 @@
 //! FIRE (Fast Inertial Relaxation Engine) minimiser for the 3D passive
-//! Landau-de Gennes free energy, against the same molecular field the
+//! Landau–de Gennes free energy, against the same molecular field the
 //! Euler time stepper already computes (`beris_edwards_rhs_3d_par_dry`).
 //!
 //! Ported step for step from open-Qmin's reference implementation
@@ -8,8 +8,8 @@
 //! `force_max` is **not** an elementwise maximum despite the name inherited
 //! from open-Qmin's `getMaxForce()`: it is `sqrt(sum_i |f_i|^2) / N`, the
 //! root-sum-square of the per-site force vector divided by the site count.
-//! Matching this exactly (rather than a literal per-site max) is what makes
-//! the "time to reach 1e-3" comparison in `BENCHMARKS.md` apples to apples.
+//! A literal per-site max would not match; using this norm exactly keeps
+//! the "time to reach 1e-3" comparison in `BENCHMARKS.md` like for like.
 //!
 //! ## Algorithm
 //!
@@ -98,12 +98,12 @@ impl FireParams {
         }
     }
 
-    /// Retuned for volterra's own bulk/elastic constants, which are not
+    /// Retuned for volterra's own bulk/elastic constants, which differ from
     /// open-Qmin's (see `BENCHMARKS.md`'s "Scale mismatch" caveat): open-Qmin
     /// tuned `delta_t_inc`, `alpha_dec` and `n_min` for its own energy
     /// landscape, and there is no reason those values are optimal for a
     /// different one. A sweep over these three constants
-    /// (`volterra-solver/examples/sweep_fire_params.rs`), holding the
+    /// (`volterra-solver/examples/sweep_fire_params.rs`), with the
     /// initial condition and every other parameter fixed, cuts the
     /// scale-matched-target step count at N=100 from 43 to 19 (56%),
     /// consistently across four random seeds (not tuned to one IC). Grows
@@ -148,7 +148,7 @@ impl FireParams {
     /// here: 16 steps at the literal `1e-3` target (matched physics needs
     /// no scale-matching
     /// construction), against `volterra_tuned`'s own 20 and the untuned
-    /// baseline's 56, robust across the same four seeds.
+    /// baseline's 56, across the same four seeds.
     pub fn matched_tuned(delta_t: f64, force_cutoff: f64, max_iterations: usize) -> Self {
         Self {
             delta_t_inc: 2.5,
@@ -159,12 +159,12 @@ impl FireParams {
     }
 }
 
-/// Mutable FIRE integration state, carried across steps.
+/// Mutable FIRE integration state, kept across steps.
 pub struct FireState {
     pub v: QField3D,
     /// The velocity mix owed from the previous iteration, `1 - alpha` and
-    /// `alpha * scaling`, applied by the next position pass rather than in a
-    /// pass of its own. Both zero on a reset, which is what zeroing `v` did.
+    /// `alpha * scaling`, applied by the next position pass, which
+    /// needs no pass of its own. Both are zero on a reset, as zeroing `v` requires.
     pub mix_v: f64,
     pub mix_f: f64,
     pub delta_t: f64,
@@ -219,7 +219,7 @@ pub fn force_max_metric(f: &QField3D) -> f64 {
 /// One FIRE iteration: velocity-Verlet against `beris_edwards_rhs_3d_par_dry`,
 /// then the FIRE velocity mix and adaptive-timestep rule.
 ///
-/// `f` holds the force at `q` on entry and is updated in place to the force
+/// `f` has the force at `q` on entry and is updated in place to the force
 /// at the new `q` on return. Returns the updated `force_max` (open-Qmin's
 /// `sqrt(sum|f|^2)/N` quantity, evaluated at the new `q`).
 pub fn fire_step_3d_par(
@@ -247,9 +247,9 @@ pub fn fire_step_3d_par(
         .for_each(|((qk, vk), fk)| {
             for c in 0..5 {
                 // The previous iteration's velocity mix, deferred to here so it
-                // shares this pass's reads of v and f rather than taking a pass
-                // of its own. Both coefficients are zero on a reset, which is
-                // what zeroing the velocity did.
+                // shares this pass's reads of v and f and needs no pass
+                // of its own. Both coefficients are zero on a reset, as zeroing
+                // the velocity requires.
                 let vm = mix_v * vk[c] + mix_f * fk[c];
                 qk[c] += dt * vm + half_dt2 * fk[c];
                 vk[c] = vm + half_dt * fk[c];
@@ -257,7 +257,7 @@ pub fn fire_step_3d_par(
         });
 
     // recompute the force at the new configuration, into the buffer already
-    // held rather than into a fresh one.
+    // in use.
     beris_edwards_rhs_3d_par_dry_into(q, p, t, f);
 
     // second half-kick and the FIRE reductions, in one pass.
@@ -293,7 +293,7 @@ pub fn fire_step_3d_par(
     };
 
     // FIRE velocity mix: v = (1 - alpha) v + alpha * scaling * f.
-    // Recorded rather than applied: the next iteration's position pass folds it
+    // Recorded: the next iteration's position pass folds it
     // in. Nothing between here and there reads `v`, and a run that stops here
     // returns `q`, which the mix does not touch.
     state.mix_v = 1.0 - state.alpha;
@@ -323,7 +323,7 @@ pub fn fire_step_3d_par(
     force_max
 }
 
-/// Minimise `q0` under the passive dry Beris-Edwards molecular field via
+/// Minimise `q0` under the passive dry Beris–Edwards molecular field via
 /// FIRE, stopping when `force_max <= params.force_cutoff` or
 /// `params.max_iterations` is reached (whichever comes first). Always runs
 /// at least one iteration, matching open-Qmin's `minimize()`.

@@ -1,7 +1,7 @@
 //! Ensemble topological entropy, by an advected band on a triangulation.
 //!
 //! A lower bound on the topological entropy of a two-dimensional flow, taken
-//! from an ensemble of trajectories rather than from a handful of distinguished
+//! from an ensemble of trajectories, not from a handful of distinguished
 //! ones. The construction follows E-tec (Roberts, Sindi, Smith and Mitchell,
 //! Chaos 29, 013124) and the surface train-track formulation of Smith, and it
 //! is written here so a single implementation serves a bounded planar domain
@@ -11,7 +11,7 @@
 //!
 //! The moving points are the vertices of a triangulation. A closed curve, the
 //! band, is stored not as a polyline but as its intersection number with every
-//! edge, which is a measured train track in normal coordinates. As the points
+//! edge: a measured train track in normal coordinates. As the points
 //! move the triangulation is repaired by flips, and every flip transforms the
 //! weights by
 //!
@@ -25,7 +25,7 @@
 //!
 //! The point of the representation is that the edge COUNT stays fixed while
 //! the weights grow. Advecting the curve itself would need exponentially many
-//! points to keep it resolved, which is the cost this avoids.
+//! points to keep it resolved, a cost this representation avoids.
 //!
 //! # Coordinate freedom
 //!
@@ -43,7 +43,7 @@
 //! group, so there are no braids to speak of in three dimensions and no
 //! entropy to extract from point trajectories there. A three-dimensional flow
 //! is treated through two-dimensional sections, or through the growth of
-//! material surfaces, which is a different construction from this one.
+//! material surfaces, a different construction from this one.
 
 /// The two predicates a triangulation needs, and nothing more.
 ///
@@ -65,8 +65,9 @@ pub trait Domain {
 
 /// A bounded region of the plane.
 ///
-/// The boundary enters as points that do not move, which is how a bounded
-/// domain is presented to a triangulation: the band cannot escape past them.
+/// The boundary enters as points that do not move. A bounded
+/// domain is presented to a triangulation this way: the band cannot escape past
+/// them.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Plane;
 
@@ -118,7 +119,7 @@ impl Domain for Sphere {
     type Point = [f64; 3];
 
     fn orient(&self, a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> f64 {
-        // The triple product, which is the oriented area form of the sphere
+        // The triple product is the oriented area form of the sphere
         // read through the ambient space: positive when the outward normal of
         // `(a, b, c)` points away from the centre.
         dot(cross(sub(b, a), sub(c, a)), a)
@@ -150,7 +151,7 @@ pub struct Band<D: Domain> {
     pub log_growth: f64,
     /// Total measure at the last renormalisation.
     last_total: f64,
-    /// Flips performed, which is the work the motion has done on the band.
+    /// Flips performed: the work the motion has done on the band.
     pub flips: usize,
 }
 
@@ -198,7 +199,7 @@ impl<D: Domain> Band<D> {
         }
     }
 
-    /// Number of edges, which stays fixed however far the band is stretched.
+    /// Number of edges, fixed however far the band is stretched.
     pub fn n_edges(&self) -> usize {
         self.edges.len()
     }
@@ -241,7 +242,7 @@ impl<D: Domain> Band<D> {
     /// Flip the edge, rewriting both triangles and updating the band's weight.
     ///
     /// The weight rule is `E' = max(A + C, B + D) - E` on the quadrilateral's
-    /// four sides in cyclic order, which is involutive: flipping back returns
+    /// four sides in cyclic order. The rule is involutive: flipping back returns
     /// the original weight, so the band loses nothing to a flip it later undoes.
     fn flip(&mut self, e: usize) -> bool {
         let Some((t0, t1, k0, _k1, p, q)) = self.quad(e) else {
@@ -275,7 +276,7 @@ impl<D: Domain> Band<D> {
         self.weights[e] = (a + c).max(b + d) - self.weights[e];
 
         // The diagonal now runs `p` to `q`. Both new triangles keep the cycle's
-        // orientation, which is what `flippable` checked before coming here.
+        // orientation, as `flippable` checked before coming here.
         self.edges[e] = [p.min(q), p.max(q)];
         self.tris[t0] = [p, u, q];
         self.tris[t1] = [p, q, v];
@@ -353,8 +354,8 @@ impl<D: Domain> Band<D> {
         done
     }
 
-    /// Triangles that have turned over, which means the motion outran the
-    /// repair and the reading is no longer trustworthy.
+    /// Triangles that have turned over. A nonzero count means the motion outran
+    /// the repair and the reading is no longer trustworthy.
     pub fn inverted(&self) -> usize {
         self.tris
             .iter()
@@ -389,7 +390,7 @@ impl<D: Domain> Band<D> {
 /// directly.
 ///
 /// Quartic in the point count, so this is the reference the incremental
-/// constructions are checked against rather than the one a run uses. See
+/// constructions are checked against; a run uses those. See
 /// `delaunay_sphere` and `delaunay_plane`, which are quadratic and agree with
 /// this one wherever the triangulation is unique.
 pub fn delaunay_small<D: Domain>(domain: &D, points: &[D::Point]) -> Vec<[usize; 3]> {
@@ -425,7 +426,7 @@ pub fn delaunay_small<D: Domain>(domain: &D, points: &[D::Point]) -> Vec<[usize;
 /// Points on a sphere are the vertices of their own convex hull, so a point
 /// lies inside a face's circumcircle exactly when it lies outside that face's
 /// plane. Inserting a point is then removing the faces it sees and joining it
-/// to the horizon those faces leave behind, which is the incremental hull.
+/// to the horizon those faces leave behind: the incremental hull.
 pub fn delaunay_sphere(points: &[[f64; 3]]) -> Vec<[usize; 3]> {
     let n = points.len();
     if n < 4 {
@@ -504,7 +505,7 @@ pub fn delaunay_sphere(points: &[[f64; 3]]) -> Vec<[usize; 3]> {
         }
 
         // The horizon is those directed edges of the visible set whose
-        // reverse is absent, which is to say the edges shared with a face
+        // reverse is absent: the edges shared with a face
         // that stays.
         directed.clear();
         for (f, _) in faces.iter().zip(&visible).filter(|&(_, &v)| v) {
@@ -525,7 +526,7 @@ pub fn delaunay_sphere(points: &[[f64; 3]]) -> Vec<[usize; 3]> {
             .map(|(f, _)| *f)
             .collect();
         // The new point takes the horizon edge in the direction the removed
-        // face gave it, which leaves the join outward like its neighbour.
+        // face gave it, so the join is outward like its neighbour.
         kept.extend(horizon.into_iter().map(|(x, y)| [x, y, p]));
         faces = kept;
         placed[p] = true;
@@ -562,7 +563,7 @@ pub fn delaunay_plane(points: &[[f64; 2]]) -> Vec<[usize; 3]> {
         .filter(|f| !f.contains(&pole))
         .map(|mut f| {
             // Projection reverses orientation on one of the two hemispheres,
-            // so the sign is settled in the plane rather than assumed.
+            // so the sign is settled in the plane.
             if Plane.orient(points[f[0]], points[f[1]], points[f[2]]) < 0.0 {
                 f.swap(0, 1);
             }
@@ -645,7 +646,7 @@ mod tests {
     /// The brute force is quartic in the point count and the insertion is
     /// quadratic, so the two part company well before the ensemble sizes a
     /// mixing measurement wants. Ignored by default because it measures a
-    /// duration rather than an answer.
+    /// duration and returns no answer to check.
     #[test]
     #[ignore]
     fn the_incremental_hull_outruns_the_brute_force() {
@@ -686,7 +687,7 @@ mod tests {
     /// No point lies inside the circumcircle of any face.
     ///
     /// This is the definition of a Delaunay triangulation, so it tests the
-    /// construction against the property it claims rather than against another
+    /// construction against the property it claims and avoids comparing against another
     /// implementation of itself.
     fn every_face_is_empty(pts: &[[f64; 3]], tris: &[[usize; 3]]) -> Option<String> {
         for t in tris {
@@ -740,7 +741,7 @@ mod tests {
     ///
     /// `E' = max(A + C, B + D) - E` applied twice returns `E`, so a band loses
     /// nothing to a flip that is later reversed. Without this the measure would
-    /// drift with the triangulation's history rather than with the motion.
+    /// drift with the triangulation's history and not with the motion.
     #[test]
     fn a_flip_and_its_reverse_restore_the_weight() {
         let cases: [(f64, f64, f64, f64, f64); 4] = [
@@ -846,8 +847,8 @@ mod tests {
     /// `(3 + sqrt 5) / 2`, so a band wrapped around the punctures grows by that
     /// factor every time the braid is executed and the entropy is
     /// `log((3 + sqrt 5) / 2) = 0.96242`. The number is exact and independent
-    /// of everything about this implementation, which is what makes it a test
-    /// of the implementation rather than a description of it.
+    /// of everything about this implementation, so it tests the implementation
+    /// and does not merely describe it.
     #[test]
     fn the_golden_braid_returns_its_own_entropy() {
         let n_bdy = 16;
@@ -867,7 +868,7 @@ mod tests {
         band.encircle(&inside);
 
         // Which puncture sits in which slot, so a generator always acts on
-        // slots rather than on labels.
+        // slots, not labels.
         let mut slot = [0usize, 1, 2];
         let sub = 60;
         let words = 12;

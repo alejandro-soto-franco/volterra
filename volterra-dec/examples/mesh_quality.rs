@@ -2,18 +2,17 @@
 //!
 //! The lattice solver tests cell centres against a radial inequality, so its wall
 //! is a staircase and its cusp is a staircase corner. A mesh can put vertices on
-//! the curve exactly, which is the point of moving to one. Whether that helps
-//! depends on three things a mesh can get wrong, and all three are measured here
-//! rather than assumed:
+//! the curve exactly. That motivates moving to one. Whether that helps
+//! depends on three things a mesh can get wrong, and this example measures all
+//! three:
 //!
 //!   angles          the DEC cotangent Laplacian has weight (cot a + cot b)/2 per
-//!                   edge, which goes negative once an opposite angle exceeds a
+//!                   edge. It goes negative once an opposite angle exceeds a
 //!                   right angle. Negative weights cost the discrete maximum
 //!                   principle, and for a nematic that means the order parameter
 //!                   can overshoot and manufacture a core. Obtuse triangles are
-//!                   counted, and so are the ones that are not well centred,
-//!                   which is the stronger condition the diagonal Hodge star
-//!                   wants.
+//!                   counted, and so are the triangles that are not well centred,
+//!                   a stronger condition that the diagonal Hodge star needs.
 //!
 //!   boundary        distance from each boundary vertex to the exact curve, and
 //!                   the arclength spacing between neighbours against the local
@@ -24,8 +23,8 @@
 //!   cusp            the curvature radius at the tip is 3 R (1 - d)^2 / 8 for the
 //!                   two-cusped curve, so it vanishes quadratically as the cusp
 //!                   sharpens. This reports it against the smallest edge actually
-//!                   present, which is the ratio that says whether the geometry
-//!                   is resolved at all.
+//!                   present. That ratio says whether the geometry is resolved at
+//!                   all.
 //!
 //!     cargo run --release -p volterra-dec --example mesh_quality
 
@@ -69,7 +68,7 @@ fn curvature_radius(q: f64, r: f64, d: f64, u: f64) -> f64 {
 }
 
 /// Shortest distance from a point to the curve, by dense sampling then a local
-/// refinement, which is enough to tell an exact vertex from an approximate one.
+/// refinement. That tells an exact vertex from an approximate one.
 fn dist_to_curve(q: f64, r: f64, p: [f64; 2], n: usize) -> f64 {
     let mut best = f64::INFINITY;
     let mut best_u = 0.0;

@@ -1,16 +1,16 @@
 //! Sparse Poisson solver on DEC meshes.
 //!
 //! Returns `psi` with `-apply_laplace_beltrami(psi) = rhs`, i.e. `Delta psi = rhs`
-//! (`apply_laplace_beltrami` is `L = -Delta`). This is the sign convention of the previous
-//! direct solver, which the DEC runners compose against.
+//! (`apply_laplace_beltrami` is `L = -Delta`). This is the sign convention of the earlier
+//! direct solver. The DEC runners compose against it.
 //!
 //! The stored `Operators::laplace_beltrami` is the mass-normalised operator `M^{-1} S`
 //! (`M` = dual-area mass, `S` = symmetric cotan stiffness). It is generically NON-symmetric
 //! on curved meshes, so a symmetric direct factorisation cannot be applied to it (and a
 //! non-pivoting `LDL^T` mis-solves it, returning ~0 on the sphere). This module instead
 //! assembles the symmetric SPD stiffness `S = diag(star0) * laplace_beltrami` and solves
-//! `S psi = -M rhs` by Jacobi-preconditioned conjugate gradient, which needs only the SPD
-//! matvec and is robust on any triangulation.
+//! `S psi = -M rhs` by Jacobi-preconditioned conjugate gradient. That needs only the SPD
+//! matvec and works on any triangulation.
 //!
 //! Two entry points:
 //!
@@ -50,9 +50,9 @@ pub struct PoissonSolver {
     /// Full symmetric stiffness `S = diag(star0) * laplace_beltrami` (both triangles),
     /// applied as a matvec operator in the CG solve.
     ///
-    /// `laplace_beltrami` is the mass-normalised operator `M^{-1} S`, which is NOT symmetric
+    /// `laplace_beltrami` is the mass-normalised operator `M^{-1} S`, NOT symmetric
     /// when the dual areas vary (any curved mesh). Left-multiplying by the mass diagonal
-    /// recovers the symmetric SPD stiffness `S = d0^T star1 d0`, which is what the iterative
+    /// recovers the symmetric SPD stiffness `S = d0^T star1 d0`, as the iterative
     /// solve requires.
     s: CsMat<f64>,
     /// The same stiffness in compressed rows, for the matvec.
@@ -60,7 +60,7 @@ pub struct PoissonSolver {
     /// The triplet form is a scatter: every entry writes to an arbitrary row,
     /// so the loop cannot be split across threads without a reduction. In rows
     /// each thread owns its own output entry and the product parallelises with
-    /// no synchronisation at all, which matters because this matvec is the
+    /// no synchronisation at all. This matvec is the
     /// single largest cost in a run.
     row_ptr: Vec<usize>,
     col_idx: Vec<usize>,
@@ -74,12 +74,9 @@ pub struct PoissonSolver {
     /// `-(Delta + c)`, and [`Self::solve_from`] negates the source, so what the
     /// solvers INVERT is `(Delta + c) phi = rhs`.
     ///
-    /// Both statements are needed, and until 2026-09-09 the second was absent
-    /// while every doc comment below asserted the first as the solved equation.
-    /// The error was invisible because the only caller is the biharmonic, which
-    /// applies the solve TWICE and squares the overall sign away. A screened
-    /// chamber is the first single-application solve in this crate, and its
-    /// manufactured solution is what distinguished the two.
+    /// Both statements are needed. A single-application solve such as a screened
+    /// chamber exposes the distinction. The biharmonic applies the solve TWICE
+    /// and squares the overall sign away.
     ///
     /// Zero for a plain Poisson solve. The surface Stokes stream function needs
     /// `c = 2K`: see [`Self::new_shifted`].
@@ -92,7 +89,7 @@ pub struct PoissonSolver {
     /// positive without changing the sparsity, and the factorisation of THAT
     /// is an excellent preconditioner for the operator itself: the eigenvalues
     /// of the preconditioned system are `(lambda - shift) / (lambda - shift +
-    /// sigma)`, which cluster tightly for any `sigma` of the size of the
+    /// sigma)` and cluster tightly for any `sigma` of the size of the
     /// shift. The conjugate gradient still converges to the exact solution of
     /// the unmodified operator, so this changes the iteration count and not
     /// the answer.
@@ -108,7 +105,7 @@ pub struct PoissonSolver {
     /// Boolean Dirichlet mask, length `n`.
     is_dirichlet: Vec<bool>,
     /// Zero-fill incomplete Cholesky factor of the CG operator, when one could
-    /// be built, and `None` when it could not, which falls the solve back to
+    /// be built, and `None` when it could not. The solve then falls back to
     /// `inv_diag`.
     ///
     /// The operator is fixed for the life of the solver, so this is one
@@ -150,7 +147,7 @@ struct ShiftedCholesky {
 impl ShiftedCholesky {
     /// Factorise `A + sigma M`, raising `sigma` until it is definite.
     ///
-    /// `sigma` starts a little above the largest shift, which is where the
+    /// `sigma` starts a little above the largest shift, where the
     /// spectrum crosses zero, and doubles on failure. Returning `None` leaves
     /// the caller on the incomplete Cholesky, so a mesh this cannot factorise
     /// is slower and never wrong.
@@ -165,7 +162,7 @@ impl ShiftedCholesky {
         let n = star0.len();
         let max_shift = shift.iter().cloned().fold(0.0_f64, f64::max);
         // A scale for the operator, so a flat mesh with no shift still gets a
-        // positive sigma rather than the singular matrix `S` itself.
+        // positive sigma and not the singular matrix `S` itself.
         let rate: f64 = (0..n)
             .map(|r| {
                 let d = (row_ptr[r]..row_ptr[r + 1])
@@ -221,7 +218,7 @@ impl ShiftedCholesky {
 /// `Operators::laplace_beltrami` moved from `sprs::CsMat` to
 /// `nalgebra_sparse::CscMatrix` in cartan-dec 0.8. This module's own stiffness
 /// path stays on `sprs`, so cartan's matrix is converted once at the boundary
-/// rather than rewritten throughout.
+/// and not rewritten throughout.
 fn csc_to_sprs(m: &nalgebra_sparse::CscMatrix<f64>) -> CsMat<f64> {
     let (mut rows, mut cols, mut vals) = (Vec::new(), Vec::new(), Vec::new());
     for (r, c, &v) in m.triplet_iter() {
@@ -336,7 +333,7 @@ impl PoissonSolver {
     /// The surface Stokes stream function needs `shift = 2K`. The momentum
     /// equation has `(Delta_B + K) u` on the vector field with the Bochner
     /// Laplacian; rewriting a divergence-free `u = J grad psi` through its
-    /// stream function turns that into the scalar Laplace-Beltrami operator
+    /// stream function turns that into the scalar Laplace–Beltrami operator
     /// shifted by TWICE the curvature.
     ///
     /// The factor is what makes a Killing field free. On the unit sphere a
@@ -344,7 +341,7 @@ impl PoissonSolver {
     /// with `Delta z = -2 z`, so `(Delta + 2K) z = 0` while `(Delta + K) z`
     /// is `-z`. At the right shift the operator is therefore singular on a
     /// sphere, and the solve projects that kernel out of both the right-hand
-    /// side and the answer, which is what returns the solution of minimal
+    /// side and the answer. That returns the solution of minimal
     /// `L2` norm.
     ///
     /// On a flat mesh the shift vanishes and this is the plain Poisson solver.
@@ -400,7 +397,7 @@ impl PoissonSolver {
     /// `dirichlet_vertices`.
     ///
     /// The Hele-Shaw screening of a shallow chamber is `shift = -1 / l_s^2`, a
-    /// constant and negative, which moves the spectrum further from zero and
+    /// negative constant. It moves the spectrum further from zero and
     /// conditions the solve at least as well as the unshifted one.
     pub fn with_dirichlet_shifted<M: Manifold>(
         ops: &Operators<M, 3, 2>,
@@ -415,7 +412,7 @@ impl PoissonSolver {
 
     /// The kernel directions the solve removes, for inspection in a test.
     ///
-    /// This counts how many of three CANDIDATES survive, not the operator's
+    /// This counts how many of three CANDIDATES pass, not the operator's
     /// true kernel. Use [`Self::apply_operator`] with [`Self::mass`] to take
     /// the spectrum when the actual dimension is the question.
     pub fn kernel_dimension(&self) -> usize {
@@ -433,10 +430,10 @@ impl PoissonSolver {
 
     /// Apply the operator the solve inverts, for inspection.
     ///
-    /// The symmetric stiffness with the shift already in it, which is the
+    /// The symmetric stiffness with the shift already in it: the
     /// operator whose spectrum decides how many directions the solve must
     /// remove. Exposed so a test can take that spectrum against the real
-    /// assembly rather than against a second one written to agree with it.
+    /// assembly and not against a second one written to agree with it.
     pub fn apply_operator(&self, x: &[f64]) -> Vec<f64> {
         self.apply_a(x)
     }
@@ -465,8 +462,8 @@ impl PoissonSolver {
 
     /// Whether the incomplete Cholesky was built, and the shift it needed.
     ///
-    /// Reported so a run can record which preconditioner it actually used
-    /// rather than which one it asked for.
+    /// Reported so a run can record which preconditioner it actually used,
+    /// not which one it asked for.
     pub fn preconditioner(&self) -> (bool, f64) {
         match &self.ichol {
             Some(ic) => (true, ic.shift),
@@ -483,9 +480,9 @@ impl PoissonSolver {
                 *xzi = 0.0;
             }
         }
-        // Compressed rows rather than the triplet scatter: each output entry is
-        // written once, from contiguous values, which the triplet form cannot
-        // do. Threading this is a loss, not a win. The matrix has 72k nonzeros
+        // Compressed rows replace the triplet scatter: each output entry is
+        // written once, from contiguous values, and the triplet form cannot
+        // do that. Threading this is a loss, not a win. The matrix has 72k nonzeros
         // and the product runs in tens of microseconds, so a rayon fork and
         // join per call costs more than the work it splits, and the solve calls
         // it hundreds of times a step. Measured: 22 steps a second sequential
@@ -552,9 +549,9 @@ impl PoissonSolver {
     /// Killing field keeps none of them, and a flat mesh has no shift to make
     /// any of them a kernel in the first place.
     ///
-    /// The numerator is a NORM rather than a quadratic form. A Rayleigh
+    /// The numerator is a NORM and not a quadratic form. A Rayleigh
     /// quotient can be small because positive and negative eigencomponents
-    /// cancel, which is a live possibility once `2K` is negative somewhere and
+    /// cancel. That is possible once `2K` is negative somewhere and
     /// the operator is indefinite.
     ///
     /// Measured, at `|A v| / (rho_plain |v|)`: an icosphere gives 4.4e-2, 1.4e-2
@@ -564,12 +561,12 @@ impl PoissonSolver {
     ///
     /// This replaces a test that normalised by the response of a pseudo-random
     /// probe. A random vector is all high frequency, so its response is set by
-    /// the mesh's smallest triangle rather than by the geometry: that scale ran
-    /// from 3.1 on a coarse sphere to 2.2e4 on a fine genus-2 mesh, which made
+    /// the mesh's smallest triangle and not by the geometry: that scale ran
+    /// from 3.1 on a coarse sphere to 2.2e4 on a fine genus-2 mesh, so
     /// the test read 0 rotations on an icosphere at level 1 and 3 on a genus-2
     /// surface that has none.
     ///
-    /// The survivors are mass-orthonormalised, since the linear coordinates are
+    /// The accepted candidates are mass-orthonormalised, since the linear coordinates are
     /// mass-orthogonal only up to the mesh's own asymmetry.
     fn find_kernel(&self, coords: &[[f64; 3]]) -> Vec<Vec<f64>> {
         if self.shift.iter().all(|c| c.abs() < 1e-300) {
@@ -620,7 +617,7 @@ impl PoissonSolver {
 
     /// Apply the raw stiffness `S`, with no Dirichlet masking.
     ///
-    /// [`Self::apply_a`] eliminates the Dirichlet columns, which is right for the
+    /// [`Self::apply_a`] eliminates the Dirichlet columns. That is right for the
     /// homogeneous solve and wrong for lifting a prescribed boundary value,
     /// where the coupling `S_IB g_B` is exactly the term wanted.
     fn apply_s_raw(&self, x: &[f64]) -> Vec<f64> {
@@ -680,9 +677,9 @@ impl PoissonSolver {
     /// `S psi = -M rhs` with `S = diag(star0) * L` and `M = diag(star0)`. On an eigenfunction
     /// `Y_lm` (`L Y = l(l+1) Y`) this gives `solve(l(l+1) Y) = -Y`.
     ///
-    /// This preserves the sign convention of the previous direct solver (the downstream DEC
-    /// runners compose against it); the change here is the solve method (robust CG on the
-    /// symmetric stiffness) rather than the convention.
+    /// This preserves the sign convention of the earlier direct solver, which the downstream
+    /// DEC runners compose against. Only the solve method differs: CG on the
+    /// symmetric stiffness.
     ///
     /// **Closed-manifold mode**: `S` is singular (kernel = constants); the RHS is projected
     /// onto the range and the CG iterates are kept mean-free, and the solution is returned
@@ -747,7 +744,7 @@ impl PoissonSolver {
     /// The dual-area mass diagonal the right-hand side is weighted by.
     ///
     /// Exposed so a force-driven solve can convert a nodal functional into the
-    /// pointwise source `solve` expects, which is what keeps the resulting
+    /// pointwise source `solve` expects. That keeps the resulting
     /// operator symmetric. See `SurfaceStokes::solve_force_warm`.
     pub fn mass_diagonal(&self) -> &[f64] {
         &self.star0
@@ -755,7 +752,7 @@ impl PoissonSolver {
 
     /// Solve `(Delta + shift) phi = rhs` cold, at a fixed tolerance.
     ///
-    /// A thin wrapper over [`Self::solve_from`], which is the single
+    /// A thin wrapper over [`Self::solve_from`], the single
     /// implementation. Keeping a second copy here is how the kernel projection
     /// came to be applied on one path and not the other.
     pub fn solve(&self, rhs: &DVector<f64>) -> DVector<f64> {
@@ -775,7 +772,7 @@ pub(crate) fn dot(a: &[f64], b: &[f64]) -> f64 {
 /// directions stop being conjugate and the method is no longer the conjugate
 /// gradient. Diagonal scaling satisfies that trivially; an incomplete Cholesky
 /// satisfies it because `(L L^T)^{-1}` is symmetric positive definite whenever
-/// `L` has a positive diagonal, which the factorisation enforces by refusing a
+/// `L` has a positive diagonal, and the factorisation enforces that by refusing a
 /// non-positive pivot.
 pub(crate) fn pcg_solve_from_pc<F: Fn(&[f64]) -> Vec<f64>>(
     apply: F,
@@ -864,7 +861,7 @@ pub fn solve_poisson<M: Manifold>(
 }
 
 /// Build the FULL symmetric stiffness `S = diag(star0) * lap`, where `lap` is the
-/// mass-normalised Laplace-Beltrami operator `M^{-1} S`.
+/// mass-normalised Laplace–Beltrami operator `M^{-1} S`.
 ///
 /// `lap` is generically NON-symmetric on curved meshes (the dual-area mass `M` varies).
 /// Left-multiplying by the mass diagonal recovers the symmetric SPD stiffness
@@ -917,7 +914,7 @@ mod tests {
     use cartan_manifolds::euclidean::Euclidean;
 
     /// `I_0` by Abramowitz and Stegun 9.8.1 and 9.8.2, relative error below
-    /// `4e-7` over `[0, 60]`, which is far inside the tolerance any solver test
+    /// `4e-7` over `[0, 60]`, far inside the tolerance any solver test
     /// here asserts.
     fn bessel_i0(x: f64) -> f64 {
         let ax = x.abs();
@@ -942,7 +939,7 @@ mod tests {
     }
 
     /// `-(Delta - k^2) a = S` on a disc with `a = 0` on the wall has the exact
-    /// solution `a(r) = (S / k^2) (1 - I_0(k r) / I_0(k R))`, which is the
+    /// solution `a(r) = (S / k^2) (1 - I_0(k r) / I_0(k R))`, the
     /// first of the two solves the screened biharmonic factors into.
     #[test]
     fn the_shifted_dirichlet_solver_reproduces_the_screened_disc() {
@@ -993,7 +990,7 @@ mod tests {
         // when it runs out of iterations, so a solve that never converged
         // reaches the assertions above as a wrong field with no signal.
         let (_x, its) = solver.solve_from(&rhs, None, 1e-10);
-        // The internal cap is `10 n + 100`, which is 21350 here. Half of that
+        // The internal cap is `10 n + 100`, 21350 here. Half of that
         // fails only on total breakdown, so the bound is `n / 10`: a screened
         // operator is `S + k^2 M`, strictly more definite than the unshifted
         // stiffness, and the incomplete Cholesky preconditions it well, so the
@@ -1019,13 +1016,13 @@ mod tests {
     ///
     /// A unit square with Dirichlet edges is the shape the confined stream
     /// function actually solves on, and the gain grows with the mesh diameter,
-    /// so a small grid understates it rather than flattering it.
+    /// so a small grid understates it.
     #[test]
     fn the_incomplete_cholesky_beats_jacobi_and_lands_in_the_same_place() {
         let mesh = FlatMesh::unit_square_grid(24);
         let ops = Operators::from_mesh(&mesh, &Euclidean::<2>);
         let nv = mesh.n_vertices();
-        // Dirichlet on the boundary of the grid, which is what a confined solve has.
+        // Dirichlet on the boundary of the grid, as a confined solve has.
         let edge: Vec<usize> = (0..nv)
             .filter(|&i| {
                 let v = mesh.vertex(i);

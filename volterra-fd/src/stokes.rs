@@ -17,11 +17,11 @@
 //! # Pressure boundary conditions
 //!
 //! Pressure boundary conditions are handled by
-//! [`crate::bc::apply_p_boundary_conditions`], which applies Neumann-like BCs on
+//! [`crate::bc::apply_p_boundary_conditions`], and it applies Neumann-like BCs on
 //! the outer and inner boundary rings using normal vectors from the `Boundary`
 //! struct.
 //!
-//! # Jacobi vs Gauss-Seidel
+//! # Jacobi vs Gauss–Seidel
 //!
 //! The Python `relax_pressure_inner_loop` is **Jacobi**: it copies `p → p_aux`
 //! before the sweep, then reads exclusively from `p_aux` while writing to `p`.
@@ -347,7 +347,7 @@ pub fn subtract_p_avg(p: &mut [f64], bounds: &Boundary) {
     let lx = bounds.lx;
     let ly = bounds.ly;
 
-    // Python uses np.sum(p) / len(bounds): sums the ENTIRE array, not just interior.
+    // Python uses np.sum(p) / len(bounds): sums the ENTIRE array, interior or not.
     // But since non-interior cells stay zero throughout, np.sum(p) == sum of interior.
     // We replicate the Python exactly: sum all cells, divide by n_interior.
     let p_avg: f64 = p.iter().sum::<f64>() / n_interior as f64;

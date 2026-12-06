@@ -106,12 +106,12 @@ fn fused_aos_formula_matches_cpu_reference() {
     p.zeta_eff = 0.0;
     p.noise_amp = 0.0;
     // Nonzero, exercising the cubic bulk term the fused kernel must also
-    // carry; the initial field below is still built from the b=0 magnitude
+    // include; the initial field below is still built from the b=0 magnitude
     // (an arbitrary off-equilibrium state for a formula check, not an
     // equilibrium claim).
     p.b_landau = -1.5;
     // chi_a = 0 in default_test, so the magnetic torque term the reference
-    // also carries is exactly zero and the fused kernel's simpler formula
+    // also includes is exactly zero and the fused kernel's simpler formula
     // (no magnetic term at all, matching the existing split force/trq2
     // kernels) is a fair comparison.
     assert_eq!(p.chi_a, 0.0, "test assumes no magnetic torque term");

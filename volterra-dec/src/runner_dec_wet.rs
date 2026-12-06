@@ -1,10 +1,10 @@
 //! Wet active nematic runner on 2D DEC meshes.
 //!
-//! Solves the coupled Beris-Edwards + Stokes system on a triangulated
+//! Solves the coupled Beris–Edwards + Stokes system on a triangulated
 //! 2-manifold using operator splitting:
 //!
 //! 1. **Stokes**: solve for velocity from active stress sigma = -zeta Q.
-//! 2. **Beris-Edwards (RK4)**: advance Q with molecular field + advection.
+//! 2. **Beris–Edwards (RK4)**: advance Q with molecular field + advection.
 //!
 //! The per-step physics lives in [`crate::sim_impls::dec::DecWet`]; these are
 //! the thin wrappers driving it through `volterra_core::sim::SimulationRunner`.
@@ -138,8 +138,7 @@ pub fn run_wet_active_nematic_dec_confined<M: Manifold>(
     snap_every: usize,
 ) -> Result<(QField, Vec<SnapStatsDec>), String> {
     // The chamber depth reaches the solver here. A params file that states none
-    // gives Screening::None, which is the unbounded-depth two-dimensional fluid
-    // every earlier run assumed.
+    // gives Screening::None: the unbounded-depth two-dimensional fluid.
     let stokes =
         SurfaceStokes::new_confined_screened(ops, mesh, boundary_vertices, params.screening)?;
     let coords = extract_coords_runner(mesh);

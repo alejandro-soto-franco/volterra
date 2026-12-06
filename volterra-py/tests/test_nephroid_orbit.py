@@ -13,8 +13,8 @@ over five seeds the defect count reaches four and stays there between t = 0.22
 and t = 0.94, so a run of two time units gives four to five clean periods.
 
 The chain each test covers, from the wall to the topological invariant:
-the epicycloid's true cusp imposes a total charge of +2, which the interior
-carries as four `+1/2` cores, and those four cores are the four strands.
+the epicycloid's true cusp imposes a total charge of +2. The interior
+has it as four `+1/2` cores, and those four cores are the four strands.
 """
 
 import math
@@ -51,7 +51,7 @@ def nephroid_mesh(h=2.0):
     edges an element long. That is the wall whose turning number is `k/2 + 1`.
 
     `h = 2.0` is a measured choice. The core has to sit above about twice the
-    bulk element for a defect count to mean anything, which caps `h` at
+    bulk element for a defect count to mean anything; this caps `h` at
     `ncl / 2 = 2.93`. Inside that cap the answer is not monotone in `h`: at
     `h = 2.5` two seeds of three reached a different orbit, of entropy 1.9248,
     and the runs settled only in the last quarter of the window. At `h = 2.0`
@@ -160,9 +160,9 @@ def test_the_braid_is_the_silver_braid():
 
 @pytest.mark.parametrize("seed", [0, 1, 2, 3, 4])
 def test_every_seed_reaches_the_same_invariant(seed):
-    """The orbit is reproducible in the topological invariant, which is the
+    """The orbit is reproducible in the topological invariant, the
     claim that matters: the field is chaotic, so two seeds agree on the braid
-    rather than on the trajectory."""
+    and not on the trajectory."""
     m = nephroid_mesh()
     frames, settled, counts = orbit(m, seed=seed)
     assert settled is not None, f"seed {seed} never settled; last {counts[-5:]}"
@@ -187,11 +187,11 @@ def test_the_same_seed_gives_the_same_worldlines():
 
 def test_the_orbit_returns_to_its_configuration():
     """The braid repeating is a statement about crossings. The positions return
-    as well, which is what makes it an orbit rather than a sequence of
+    as well, and this makes it an orbit and not a sequence of
     exchanges.
 
     The cores travel round a loop, so no individual radius is constant: over one
-    period each varies by about a quarter of its mean. The statement that holds
+    period each varies by about a quarter of its mean. The statement that is true
     is a return. Take the sorted distances from the four cores to their
     centroid, one vector per frame, and compare frames a fixed lag apart against
     the distance between two unrelated frames. On the run of this test the best

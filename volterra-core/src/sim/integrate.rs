@@ -36,16 +36,16 @@ where
 
 /// RK4 step for a right-hand side that depends on the time: `rhs(state, t)`.
 ///
-/// The four stages are evaluated at `t`, `t + dt/2`, `t + dt/2` and `t + dt`,
-/// which is what keeps the method fourth order when the forcing moves. Holding
-/// the forcing at `t` across all four instead costs three orders: measured at
+/// The four stages are evaluated at `t`, `t + dt/2`, `t + dt/2` and `t + dt`.
+/// This keeps the method fourth order when the forcing moves. Holding
+/// the forcing at `t` across all four stages costs three orders: measured at
 /// 0.99 against 4.0 on `dy/dt = cos t` in `tests/integrate_time_dependent.rs`.
 /// That matters here because the magnetic drive makes the molecular field
 /// explicitly time dependent and the drive frequency is the axis the design map
 /// is swept along.
 ///
 /// On an autonomous right-hand side this is the same arithmetic as [`rk4`], to
-/// the last bit, which is also tested.
+/// the last bit, and a test checks this.
 pub fn rk4_t<F, R>(state: &F, t: f64, dt: f64, rhs: R) -> F
 where
     F: FieldVec,

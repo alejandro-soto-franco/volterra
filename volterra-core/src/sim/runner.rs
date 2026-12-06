@@ -151,7 +151,7 @@ mod tests {
         let mut field = 0u64;
         let mut sink = StatsSink::default();
         runner.run(&mut field, &mut Counter, &mut sink);
-        // Still just steps 0,2,4 -> 3 snapshots (no duplicate at step 4).
+        // Steps 0,2,4 give 3 snapshots (no duplicate at step 4).
         assert_eq!(sink.snapshots.len(), 3);
         assert_eq!(sink.snapshots[2].order_param, Some(4.0));
     }

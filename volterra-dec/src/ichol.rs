@@ -1,9 +1,9 @@
 //! Incomplete Cholesky preconditioner for the DEC Poisson stiffness.
 //!
-//! The confined Stokes solve is a biharmonic, so two Poisson solves per step, and
-//! on the lattice-matched nephroid those two accounted for 415 seconds of a 416
-//! second run. Jacobi is the weakest preconditioner there is, and on a cotan
-//! stiffness it leaves the iteration count scaling with the mesh diameter.
+//! The confined Stokes solve is a biharmonic, so two Poisson solves per step. On
+//! the lattice-matched nephroid those two took 415 seconds of a 416 second run.
+//! Jacobi is the weakest preconditioner available, and on a cotan stiffness the
+//! iteration count then scales with the mesh diameter.
 //!
 //! `IChol` is the zero-fill factorisation `A ~ L L^T` restricted to the sparsity
 //! of `tril(A)`. It costs one factorisation for the whole run, since the mesh
@@ -11,7 +11,7 @@
 //! solves per iteration thereafter.
 //!
 //! Zero fill-in is not unconditionally stable: a cotan stiffness with obtuse
-//! triangles carries positive off-diagonal entries, and the factorisation can
+//! triangles has positive off-diagonal entries, and the factorisation can
 //! reach a non-positive pivot even though `A` is positive definite. The remedy
 //! is the standard one, factor `A + alpha diag(A)` and raise `alpha` until it
 //! completes. A shifted factorisation is still a symmetric positive definite
@@ -20,8 +20,8 @@
 
 /// Zero-fill incomplete Cholesky factor, lower triangle in compressed rows.
 ///
-/// Each row holds its columns in ascending order with the diagonal last, which
-/// is what lets both triangular solves run off row access alone.
+/// Each row stores its columns in ascending order with the diagonal last,
+/// so both triangular solves run off row access alone.
 pub struct IChol {
     n: usize,
     /// Column index of each stored entry, row by row.
@@ -74,7 +74,7 @@ impl IChol {
             }
             // A row with no diagonal entry cannot be factored; supply a zero one
             // so the shift has something to act on and the failure is reported
-            // through the pivot test rather than through a missing index.
+            // through the pivot test and not through a missing index.
             if cols[*row_start.last().unwrap()..].last() != Some(&i) {
                 cols.push(i);
                 vals.push(0.0);
@@ -210,8 +210,8 @@ mod tests {
 
     /// The preconditioner has to be symmetric positive definite, or the
     /// conjugate gradient it drives is not a conjugate gradient. Test it on a
-    /// matrix with positive off-diagonals, which is what an obtuse triangle puts
-    /// into a cotan stiffness and what makes zero fill-in break down.
+    /// matrix with positive off-diagonals. An obtuse triangle puts these
+    /// into a cotan stiffness, and they make zero fill-in break down.
     #[test]
     fn the_preconditioner_stays_symmetric_and_positive() {
         let n = 40;
@@ -265,7 +265,7 @@ mod tests {
     }
 
     /// An indefinite matrix has no Cholesky factor at any shift of the sign the
-    /// shift can reach, so the escalation has to give up rather than return a
+    /// shift can reach, so the escalation has to give up and not return a
     /// factor that is not one.
     #[test]
     fn a_negative_diagonal_is_refused() {

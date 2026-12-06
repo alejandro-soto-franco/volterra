@@ -1,4 +1,4 @@
-//! Beris-Edwards RHS and time integrators for 3D active nematics.
+//! Beris–Edwards RHS and time integrators for 3D active nematics.
 //!
 //! ## Governing equation
 //! ```text
@@ -19,7 +19,7 @@ use rayon::prelude::*;
 use volterra_core::ActiveNematicParams3D;
 use volterra_core::{QField3D, VelocityField3D};
 
-/// Full Beris-Edwards RHS: `dQ/dt = -u · nabla Q + S(W, Q) + Gamma_r * H`.
+/// Full Beris–Edwards RHS: `dQ/dt = -u · nabla Q + S(W, Q) + Gamma_r * H`.
 ///
 /// Pass `vel = None` for the dry active model (no Stokes coupling).
 /// Advection uses central differences with periodic boundary conditions.
@@ -100,7 +100,7 @@ impl EulerIntegrator3D {
     }
 }
 
-/// Fourth-order Runge-Kutta time step for QField3D.
+/// Fourth-order Runge–Kutta time step for QField3D.
 ///
 /// Standard 4-stage RK4:
 /// ```text
@@ -113,7 +113,7 @@ impl EulerIntegrator3D {
 ///
 /// **Frozen-flow approximation:** when the RHS closure captures a fixed
 /// `VelocityField3D` (e.g. from a Stokes solve at the start of the time step),
-/// the velocity is held constant across all four RK4 stages. This is an
+/// the velocity is kept constant across all four RK4 stages. This is an
 /// operator-splitting approximation; the Stokes field should be updated between
 /// outer time steps, not within a single RK4 call.
 ///
@@ -162,7 +162,7 @@ fn add_scaled(q: &QField3D, dq: &QField3D, scale: f64) -> QField3D {
 // Parallel versions (rayon)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Parallel Beris-Edwards RHS for the **dry** active nematic (no flow).
+/// Parallel Beris–Edwards RHS for the **dry** active nematic (no flow).
 ///
 /// Uses the fused molecular field (`molecular_field_3d_par`) which computes
 /// the Laplacian stencil and bulk LdG terms in a single parallel pass.
@@ -172,7 +172,7 @@ fn add_scaled(q: &QField3D, dq: &QField3D, scale: f64) -> QField3D {
 ///
 /// `gamma_r * H` in a single pass. [`beris_edwards_rhs_3d_par_dry`] allocates
 /// twice for the same result, once for the molecular field and once more to
-/// scale it, which is 80 MB per call at `N = 100`.
+/// scale it. That is 80 MB per call at `N = 100`.
 pub fn beris_edwards_rhs_3d_par_dry_into(
     q: &QField3D,
     p: &ActiveNematicParams3D,

@@ -7,7 +7,7 @@
 //! The paper's claim about `ell_a = 3` is that the four defects settle into a
 //! periodic orbit whose two `+1/2` defects trace bounded circular paths and
 //! "repeatedly encounter and revolve around each other counterclockwise, with
-//! four such encounters during each orbit", which is the maximal mixing braid of
+//! four such encounters during each orbit". That is the maximal mixing braid of
 //! its Fig. 2a. That braid's entropy per operation is `log(phi + sqrt phi)`, so
 //! with the measured period it predicts
 //!
@@ -15,7 +15,7 @@
 //! h_tilde_max = log(phi + sqrt phi) / (T_tilde / 4).
 //! ```
 //!
-//! Every part of that is measured here except the constant, which is quoted.
+//! Every part of that is measured here except the constant, which is quoted from the paper.
 //!
 //! # Window
 //!
@@ -23,8 +23,8 @@
 //! frames whose defect count never changes. That stretch is taken from the
 //! DEVELOPED state only: the longest one over a whole run lands in the quench,
 //! where the census happens to sit still for a while and the defects wind around
-//! the torus rather than orbiting, and a braid read there is the transient's,
-//! not the attractor's. `--from` sets the fraction of the run to skip, default
+//! the torus without orbiting, and a braid read there is the transient's.
+//! `--from` sets the fraction of the run to skip, default
 //! half. A run whose census never holds for eight frames after that has no braid
 //! to read and the report says so.
 //!
@@ -304,8 +304,7 @@ fn report(run: &Path, from: f64, close_frac: f64) -> std::io::Result<()> {
     let pred = TorusWorldlines::braid_prediction(t_orbit, t_a);
     println!("    prediction  : h_tilde_max = log(phi + sqrt phi) / (T_tilde / 4) = {pred:.4e}");
 
-    // Subsample the worldlines so the file stays a plotting input rather than a
-    // copy of the run.
+    // Subsample the worldlines so the file stays a plotting input of bounded size.
     let stride = (w.n_frames() / 4000).max(1);
     let keep: Vec<usize> = (0..w.n_frames()).step_by(stride).collect();
     let out = serde_json::json!({

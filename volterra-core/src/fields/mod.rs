@@ -343,8 +343,8 @@ impl VelocityField2D {
 
 /// A 2D scalar field φ(x,y) on a regular Cartesian grid with periodic BCs.
 ///
-/// Used to represent the lipid volume fraction φ_l(x,t) in the Cahn-Hilliard
-/// equation of the Beris-Edwards-Cahn-Hilliard (BECH) system.  Each vertex
+/// Used to represent the lipid volume fraction φ_l(x,t) in the Cahn–Hilliard
+/// equation of the Beris–Edwards–Cahn–Hilliard (BECH) system.  Each vertex
 /// stores a single `f64`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ScalarField2D {

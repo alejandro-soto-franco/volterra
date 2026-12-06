@@ -1,10 +1,9 @@
-//! A transported composition field, which nucleation needs and nothing has.
+//! Tests for the transported composition field that nucleation needs.
 //!
 //! Supersaturation is a concentration, so solute lost by the scheme is
 //! nucleation lost by the model, silently. Conservation is therefore the first
 //! property to pin: in flux form the interior fluxes cancel pairwise and the
-//! total is conserved to round-off, which is an exact statement rather than a
-//! tolerance.
+//! total is conserved to round-off, an exact statement.
 //!
 //! The other three properties are that pure diffusion spreads a Gaussian at the
 //! analytic rate, that a monotone profile stays monotone across a front, and
@@ -22,7 +21,7 @@ fn uniform_flow(n: usize, dx: f64, u: [f64; 3]) -> VelocityField3D {
     v
 }
 
-/// A blob at the centre, which is what the schemes are asked to move and spread.
+/// A blob at the centre for the schemes to move and spread.
 fn blob(n: usize, dx: f64, width: f64, species: usize) -> SpeciesField3D {
     let mut f = SpeciesField3D::zeros(species, n, n, n, dx);
     let c = (n as f64 - 1.0) / 2.0;
@@ -46,8 +45,8 @@ fn blob(n: usize, dx: f64, width: f64, species: usize) -> SpeciesField3D {
 #[test]
 fn advection_conserves_every_species_to_round_off() {
     // The property the whole design rests on. A divergence-free flow moves
-    // solute and creates none, and in flux form that is exact rather than
-    // approximate, since each interior face appears twice with opposite sign.
+    // solute and creates none, and in flux form that is exact,
+    // since each interior face appears twice with opposite sign.
     let n = 24;
     let dx = 0.5;
     let mut f = blob(n, dx, 2.0, 3);
@@ -72,8 +71,8 @@ fn advection_conserves_every_species_to_round_off() {
 #[test]
 fn diffusion_conserves_and_spreads_at_the_analytic_rate() {
     // A Gaussian of width w under pure diffusion has width sqrt(w^2 + 2 D t) in
-    // each direction, which is a closed-form answer to check the coefficient
-    // against rather than a shape to eyeball.
+    // each direction. That closed form checks the coefficient
+    // and spares a shape to eyeball.
     let n = 48;
     let dx = 0.5;
     let d = 0.05;
@@ -94,7 +93,7 @@ fn diffusion_conserves_and_spreads_at_the_analytic_rate() {
         "diffusion changed the mass from {mass_before} to {mass_after}"
     );
 
-    // Second moment about the centre, which is the width the analytic law names.
+    // Second moment about the centre, the width the analytic law names.
     let c = (n as f64 - 1.0) / 2.0;
     let mut m0 = 0.0;
     let mut m2 = 0.0;

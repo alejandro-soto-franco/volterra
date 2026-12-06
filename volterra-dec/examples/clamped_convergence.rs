@@ -2,11 +2,11 @@
 //!
 //! `stokes_reproduces_the_clamped_screened_solution` measured a relative L2
 //! error of 0.1076 at 240 boundary vertices, against a 5 per cent band chosen
-//! by analogy with the simply supported test. The pre-existing clamped test
-//! allows 12 per cent, so 10.8 per cent may be the accuracy of the clamped path
-//! rather than an error in the closed form. Refinement separates the two: an
-//! error that falls with the mesh belongs to the discretisation, and one that
-//! sits still belongs to the formula.
+//! by analogy with the supported-plate test. The existing clamped test allows
+//! 12 per cent, so 10.8 per cent may be the accuracy of the clamped path or an
+//! error in the closed form. Refinement separates the two: an error that falls
+//! with the mesh belongs to the discretisation, and one that stays level
+//! belongs to the formula.
 
 use cartan_dec::Operators;
 use cartan_manifolds::euclidean::Euclidean;

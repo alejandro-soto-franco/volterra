@@ -12,16 +12,16 @@
 //! - **Poisson solve** (`solve(l(l+1) Y) -> Y`) and **curved Stokes MMS** (a manufactured
 //!   stream function recovered through the full two-Poisson chain) converge at O(h^2). These
 //!   exercise the SPD-stiffness CG solve in `poisson.rs` / `stokes.rs`.
-//! - **Forward Laplace-Beltrami** (`apply_laplace_beltrami(Y_lm) -> l(l+1) Y_lm`) converges
+//! - **Forward Laplace–Beltrami** (`apply_laplace_beltrami(Y_lm) -> l(l+1) Y_lm`) converges
 //!   at ~1.15 in the area-weighted L2 norm (errors 4.98e-2 -> 2.17e-2 -> 1.02e-2 over levels
 //!   2..4); restricting to the valence-6 bulk lifts it to ~1.49. The 1-to-4 icosphere is not
 //!   a well-centred Delaunay mesh, so the raw operator's DEC consistency error does not
-//!   reach O(h^2). That test certifies monotone first-order-or-better, which still trips hard
+//!   reach O(h^2). That test certifies monotone first-order-or-better, and still fails hard
 //!   on a broken stencil. (The Poisson SOLVE reaches full O(h^2) because the stiffness solve
 //!   is exact for the discrete operator; the ~1.15 is a property of the pointwise operator's
 //!   consistency, not of the solve.)
 //!
-//! Each test prints the (h, error) ladder and the least-squares order before asserting.
+//! Each test prints the (h, error) sequence and the least-squares order before asserting.
 
 mod support;
 use support::*;

@@ -5,29 +5,27 @@
 //! decide the scheme.
 //!
 //! **Conservation is exact.** Every interior face contributes its flux to one
-//! cell and takes it from the other, so the total is conserved to round-off
-//! rather than to a tolerance. Solute a scheme loses is nucleation the model
-//! loses, silently, and a drift is worst where gradients are sharp, which is
-//! where nucleation happens.
+//! cell and takes it from the other, so the total is conserved to round-off. Solute a scheme loses is nucleation the model
+//! loses, silently, and a drift is worst where gradients are sharp, and
+//! nucleation happens there.
 //!
 //! **A front stays between its own bounds.** The face values come from a
 //! van Leer limited reconstruction, second order where the field is smooth and
 //! first order at a front. An unlimited scheme overshoots at a step, and a
 //! negative concentration is a rate law evaluated where no material is.
 //!
-//! # What is reported rather than enforced
+//! # Reported quantities
 //!
 //! [`species_step_limit`] gives the explicit bound the caller has to respect,
 //! and [`batchelor_scale`] says how fine the scalar's own structure is. A
-//! liquid's Schmidt number is of order a thousand, which puts that structure
+//! liquid's Schmidt number is of order a thousand. That puts the scalar's structure
 //! some thirty times below the flow's, and no grid affordable in three
 //! dimensions resolves it. The numbers are reported so a run can state whether
-//! it could, since an unresolved scalar mixes at the scheme's rate rather than
-//! the fluid's.
+//! it could, since an unresolved scalar mixes at the scheme's rate.
 
 use volterra_core::{SpeciesField3D, VelocityField3D};
 
-/// The van Leer limiter, which is what keeps a front monotone.
+/// The van Leer limiter. It keeps a front monotone.
 #[inline]
 fn van_leer(r: f64) -> f64 {
     if !r.is_finite() || r <= 0.0 {
@@ -119,8 +117,8 @@ pub fn advect_diffuse_species(
 /// limits together.
 ///
 /// The diffusive bound is `dx^2 / (6 D)` in three dimensions and the advective
-/// one is `dx / |u|`. Reported rather than imposed, since a caller with its own
-/// stepper needs the number rather than an opinion.
+/// one is `dx / |u|`. A caller with its own stepper receives the number
+/// and applies its own policy.
 pub fn species_step_limit(diffusivity: &[f64], max_speed: f64, dx: f64) -> f64 {
     let diffusive = diffusivity
         .iter()
@@ -141,8 +139,8 @@ pub fn species_step_limit(diffusivity: &[f64], max_speed: f64, dx: f64) -> f64 {
 /// `eta / sqrt(Sc)`, with `eta` the Kolmogorov scale. At a liquid's Schmidt
 /// number of order a thousand this is some thirty times below the flow's own
 /// finest scale, so a grid that resolves the velocity does not resolve the
-/// concentration, and the mixing rate a run reports is the scheme's rather than
-/// the fluid's until a sub-grid model says otherwise.
+/// concentration, and the mixing rate a run reports is the scheme's
+/// until a sub-grid model says otherwise.
 pub fn batchelor_scale(kolmogorov: f64, schmidt: f64) -> f64 {
     if schmidt <= 0.0 {
         return kolmogorov;

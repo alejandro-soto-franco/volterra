@@ -1,14 +1,14 @@
 //! What a relaxed director field in the chain actually does.
 //!
-//! `tests/lobe_chain.rs` measures the charge the wall imposes, which is a
+//! `tests/lobe_chain.rs` measures the charge the wall imposes, a
 //! calculation on the boundary. This runs the interior: a random director field
 //! relaxed inside the chain, with the cores counted where they settle.
 //!
-//! Total charge alone would prove nothing here. It is fixed by the anchoring
-//! and would read correctly off an unrelaxed field, and off a diverged one: an
-//! earlier version of this run blew the free energy from -5e6 to infinity in
-//! seven steps and still reported the right total. The free energy is therefore
-//! checked to have fallen, and the cores are counted rather than summed.
+//! Total charge alone proves nothing here. The anchoring fixes it, so it reads
+//! correctly off an unrelaxed field and off a diverged one: a diverged run
+//! took the free energy from -5e6 to infinity in seven steps and still
+//! reported the right total. The free energy is therefore checked to have
+//! fallen, and the cores are counted and not summed.
 
 use volterra_dec::confined::{MeshOpts, confined_mesh};
 use volterra_dec::confined_ldg::LdgProblem;
@@ -114,8 +114,8 @@ fn each_lobe_settles_two_positive_half_cores() {
 #[test]
 fn the_cores_pin_at_the_necks() {
     // A re-entrant cusp is where the wall anchoring turns the director hardest,
-    // so the cores sit at the necks rather than in the middle of a lobe. That
-    // is what makes the neck width the knob that sets their separation.
+    // so the cores sit at the necks and not in the middle of a lobe. The neck
+    // width therefore sets their separation.
     let n = 3;
     let chain = LobeChain::new(n, 0.25);
     let lobe = chain.length() / n as f64;

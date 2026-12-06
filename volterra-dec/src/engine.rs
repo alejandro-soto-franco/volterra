@@ -1,6 +1,6 @@
 //! Unified active nematohydrodynamics engine on Riemannian 2-manifolds.
 //!
-//! Solves the nondimensionalised Beris-Edwards + Stokes system using
+//! Solves the nondimensionalised Beris–Edwards + Stokes system using
 //! operator splitting:
 //!
 //! ```text

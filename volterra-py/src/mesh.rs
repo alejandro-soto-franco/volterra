@@ -131,7 +131,7 @@ impl PyPlaneCurve {
     /// steps across it in one go: the director then turns by more than a
     /// quarter turn in a single step and [`ConfinedMesh::imposed_charge`]
     /// reports the wrap, with a worst step past 90 degrees and a non-zero count
-    /// beside it. A square sampled at 40 points a side reads 0.5 rather than 1,
+    /// beside it. A square sampled at 40 points a side reads 0.5 where 1 is expected,
     /// and refining to 160 a side reads the same, since the corner is scale
     /// free. Round the corner over a radius the sampling resolves.
     #[staticmethod]
@@ -397,8 +397,7 @@ impl PyConfinedMesh {
     /// for the same curve at `h_bulk = 3.0` and `h_min = 0.8`.
     ///
     /// The quantity that reaches the operator is [`Self::worst_cot_weight`],
-    /// since a cotangent weight turns negative at an angle past a right angle
-    /// rather than at a small one.
+    /// since a cotangent weight turns negative once an angle passes a right angle.
     #[getter]
     fn min_angle_deg(&self) -> f64 {
         self.inner.quality.min_angle_deg
@@ -448,7 +447,7 @@ impl PyConfinedMesh {
     /// turn for the wrap to book the right branch, and a lattice mask at a cusp
     /// is exactly where that fails.
     ///
-    /// Read this number rather than the geometry parameters. A mesh too coarse
+    /// Read this number in place of the geometry parameters. A mesh too coarse
     /// for its own wall reports the charge it will actually impose.
     #[pyo3(signature = (q_anchor = 1.0))]
     fn imposed_charge(&self, q_anchor: f64) -> (f64, f64, usize) {
@@ -503,7 +502,7 @@ impl PyConfinedMesh {
 
     /// The anchored director at each boundary vertex, `(n_boundary, 2)`.
     ///
-    /// The unit vector `m` of `anchoring_q`, which is the wall tangent at
+    /// The unit vector `m` of `anchoring_q`, the wall tangent at
     /// `q_anchor = 1`.
     #[pyo3(signature = (q_anchor = 1.0))]
     fn anchoring_director<'py>(&self, py: Python<'py>, q_anchor: f64) -> Bound<'py, PyArray2<f64>> {
@@ -538,7 +537,7 @@ impl PyConfinedMesh {
 ///
 /// Three stages. The wall is sampled first, so no arc exceeds `boundary_frac` of
 /// the local radius of curvature, and those samples become the mesh's first
-/// vertices in order. Layers then march inward along the normal at the local
+/// vertices in order. Layers then step inward along the normal at the local
 /// size, so the elements stay near-isotropic as the grading tightens. The
 /// remainder is filled by dart throwing at `h_bulk`, and every point is then
 /// triangulated, smoothed and re-triangulated.
@@ -602,7 +601,7 @@ impl PyConfinedMesh {
 ))]
 #[allow(clippy::too_many_arguments)]
 // The negations below are deliberate: `!(x > 0.0)` rejects NaN as well as a
-// non-positive value, which a positive test would let through.
+// non-positive value, and a positive test would let it through.
 #[allow(clippy::neg_cmp_op_on_partial_ord)]
 pub fn confined_mesh_py(
     py: Python<'_>,
@@ -659,7 +658,7 @@ pub fn confined_mesh_py(
     };
     // The curve was sampled into Rust data at construction, so the mesher never
     // calls back into Python and the interpreter is free while it runs. A mesh
-    // of any size takes seconds to minutes, which is long enough for that to
+    // of any size takes seconds to minutes, long enough to
     // matter to anything else in the process.
     let curve = curve.inner.clone();
     let inner = py.detach(move || confined_mesh(curve, opts));

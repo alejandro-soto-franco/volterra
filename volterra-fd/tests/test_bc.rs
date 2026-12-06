@@ -1,6 +1,6 @@
 //! Unit tests for the five boundary-condition kernels in `bc.rs`.
 //!
-//! Each test builds a small `nephroid_boundary(20, 20)`, which has both outer
+//! Each test builds a small `nephroid_boundary(20, 20)`, with both outer
 //! and inner boundary cells, and asserts the documented invariant of exactly one
 //! BC function.  No BC logic is changed; only assertions are added here.
 //!

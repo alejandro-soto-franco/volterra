@@ -162,20 +162,20 @@ def vorticity_direction(omega, eps=None, relative=1e-3):
     plot needs no mask and no guarded division.
 
     The magnitude is the null indicator: ``|d|`` runs from 0 on a null curve to 1
-    in a strong region, which is what an alpha channel wants. Colour by ``d`` and
+    in a strong region, the range an alpha channel wants. Colour by ``d`` and
     fade by ``|d|`` and the null curves appear as the places the colour drains
-    out, rather than as whatever ``0/0`` happened to produce.
+    out, with no stray ``0/0`` values.
 
     ``eps`` defaults to ``relative`` times the field's root mean square, so it
     follows a rescaling of the problem. Pass ``eps`` outright when two fields
     have to share one colour scale.
 
     ``w / (abs(w) + eps)`` is the other common guard. It avoids the division too
-    and its second derivative jumps by ``4 / eps**2`` across a null, which draws
+    and its second derivative jumps by ``4 / eps**2`` across a null, and draws
     a crease along every null curve. The square-root form is smooth.
 
     Matches ``volterra_dec::vorticity`` on every finite field. It differs only on
-    an infinite entry, which that module maps to the sign and this maps to zero.
+    an infinite entry: that module maps it to the sign and this maps it to zero.
     """
     omega = np.asarray(omega, dtype=float)
     vector = omega.ndim > 1
@@ -185,7 +185,7 @@ def vorticity_direction(omega, eps=None, relative=1e-3):
         eps = max(abs(relative) * rms, np.finfo(float).tiny)
     den = np.sqrt(mag ** 2 + eps ** 2)
     # An infinite entry gives inf/inf, which is nan, so it reads as a null here
-    # rather than as the sign. `volterra_dec::vorticity` keeps the sign instead.
+    # and not as the sign. `volterra_dec::vorticity` keeps the sign instead.
     # A rendered field has no infinities, so the two agree on everything a plot
     # ever sees; the difference is recorded so nobody reads parity into it.
     with np.errstate(invalid="ignore", divide="ignore"):
@@ -198,7 +198,7 @@ def vorticity_direction(omega, eps=None, relative=1e-3):
 class TriangleLocator:
     """Locate the containing triangle for a point on a triangle mesh.
 
-    Uses a simple spatial hash for O(1) average lookup instead of brute-force
+    Uses a spatial hash for O(1) average lookup, where brute force costs
     O(n_faces) per query.
     """
 
@@ -324,7 +324,7 @@ def _interp_director(pos, locator, verts, e1, e2, normals, q1, q2, tris):
 
 
 def _hermite_smooth(points, n_output=None):
-    """Smooth a polyline using Catmull-Rom (cubic Hermite) interpolation.
+    """Smooth a polyline using Catmull–Rom (cubic Hermite) interpolation.
 
     Upsamples each segment into sub-segments for a smooth curve.
     """
@@ -343,7 +343,7 @@ def _hermite_smooth(points, n_output=None):
     if total < 1e-14:
         return pts
 
-    # Evaluate Catmull-Rom at uniform arc-length samples.
+    # Evaluate Catmull–Rom at uniform arc-length samples.
     t_out = np.linspace(0, total, n_output)
     result = np.zeros((n_output, 3))
 
@@ -357,7 +357,7 @@ def _hermite_smooth(points, n_output=None):
             continue
         u = (t - arc[seg]) / seg_len  # local param in [0, 1]
 
-        # Catmull-Rom tangents (using neighbouring points).
+        # Catmull–Rom tangents (using neighbouring points).
         p0 = pts[max(seg - 1, 0)]
         p1 = pts[seg]
         p2 = pts[min(seg + 1, n - 1)]
@@ -423,7 +423,7 @@ def build_streamlines_polydata(verts, normals, e1, e2, q1, q2, tris,
                                s, n_seeds=500, n_steps=60):
     """Build a single PolyData with all director streamlines.
 
-    Uses barycentric interpolation for smooth tracing and Catmull-Rom
+    Uses barycentric interpolation for smooth tracing and Catmull–Rom
     spline smoothing to eliminate triangle-boundary kinks.
     """
     nv = len(verts)
@@ -452,7 +452,7 @@ def build_streamlines_polydata(verts, normals, e1, e2, q1, q2, tris,
         if len(pts) < 4:
             continue
 
-        # Catmull-Rom smoothing: 3x upsample for silky curves.
+        # Catmull–Rom smoothing: 3x upsample for silky curves.
         pts = _hermite_smooth(pts, n_output=len(pts) * 3)
 
         # Re-project smoothed points to sphere surface.

@@ -173,7 +173,7 @@ fn curvature_unit_sphere() {
 
 #[test]
 fn gaussian_curvature_integrates_to_4pi() {
-    // Gauss-Bonnet: integral of K over S^2 = 4*pi.
+    // Gauss–Bonnet: integral of K over S^2 = 4*pi.
     let mesh = icosphere(3);
     let mut ed = EvolvingDomain::new(mesh, Sphere::<3>).unwrap();
     ed.recompute_curvatures();

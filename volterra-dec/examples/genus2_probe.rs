@@ -5,15 +5,15 @@
 //! shifted operator `Delta + 2K` annihilates three directions there. A genus-2
 //! surface has `chi = -2`, forcing a net charge of `-2`, and has no continuous
 //! isometry at all, so the same operator should annihilate nothing. Neither
-//! statement can be checked on a sphere, which is the reason for this probe.
+//! statement can be checked on a sphere. This probe checks both.
 //!
 //! Three numbers a geometry cannot fake:
 //!
-//!   1. `V - E + F`, which is `chi` and so fixes the genus.
-//!   2. The angle defect summed over vertices, which discrete Gauss-Bonnet
+//!   1. `V - E + F`, equal to `chi` and so fixing the genus.
+//!   2. The angle defect summed over vertices, which discrete Gauss–Bonnet
 //!      makes exactly `2 pi chi`.
 //!   3. The number of eigenvalues of `Delta + 2K` at zero, taken from the
-//!      SPECTRUM rather than from the solver's three-candidate heuristic.
+//!      SPECTRUM, not from the solver's three-candidate heuristic.
 //!
 //!     cargo run --release -p volterra-dec --example genus2_probe
 
@@ -71,8 +71,8 @@ fn marching_tets(
     // A grid value at exactly zero puts the cut on a corner, so two cuts on
     // different edges land on the same point and the triangle between them has
     // no area. Twenty such triangles appeared at one resolution and broke the
-    // angle-defect identity while leaving V - E + F correct, which is the kind
-    // of fault only Gauss-Bonnet catches. Nudging the sample off zero moves the
+    // angle-defect identity while leaving V - E + F correct. Only Gauss–Bonnet
+    // catches that fault. Nudging the sample off zero moves the
     // surface by less than the rounding already present and removes the case.
     let scale = val.iter().fold(0.0f64, |m, v| m.max(v.abs())).max(1e-300);
     let eps = 1e-9 * scale;
@@ -190,8 +190,8 @@ fn marching_tets(
 /// Move a point onto `f = 0` by Newton steps along the gradient.
 ///
 /// Marching tetrahedra place a vertex by linear interpolation along a grid
-/// edge, which is only first order, and the smoothing below moves vertices off
-/// the surface outright. Both are corrected here.
+/// edge, which is first order only, and the smoothing below moves vertices off
+/// the surface. Both are corrected here.
 fn project(f: &dyn Fn([f64; 3]) -> f64, mut p: [f64; 3], h: f64) -> [f64; 3] {
     for _ in 0..4 {
         let v = f(p);
@@ -387,7 +387,7 @@ fn probe<M: cartan_core::Manifold>(
         .collect();
     let k = gaussian_curvature(n, tris, coords, &star0);
 
-    // Discrete Gauss-Bonnet: the angle defects sum to 2 pi chi exactly, so this
+    // Discrete Gauss–Bonnet: the angle defects sum to 2 pi chi exactly, so this
     // reads back the topology from the geometry.
     let total: f64 = k.iter().zip(&star0).map(|(a, b)| a * b).sum();
     let want = 2.0 * std::f64::consts::PI * chi as f64;
@@ -434,7 +434,7 @@ fn probe<M: cartan_core::Manifold>(
     );
     println!("  vertices with non-positive dual area: {bad} of {n}");
     // 2 pi V - pi F is the identity the raw sum must satisfy. When it does not,
-    // the triangles are not all honest triangles.
+    // some triangles are degenerate.
     let ident = std::f64::consts::TAU * n as f64 - std::f64::consts::PI * tris.len() as f64;
     let degen = tris
         .iter()
@@ -526,8 +526,8 @@ fn probe<M: cartan_core::Manifold>(
         print!(" {:.2e}", rs.abs() / rp.abs().max(1e-300));
     }
     println!();
-    // The residual form, which a sign cancellation cannot fake: a norm in the
-    // numerator instead of a quadratic form.
+    // The residual form is a norm in the numerator in place of a quadratic form,
+    // so a sign cancellation cannot fake it.
     print!("  residual:  ||A v|| / (rho_plain ||v||)      ");
     for axis in 0..3 {
         let v: Vec<f64> = coords.iter().map(|c| c[axis]).collect();

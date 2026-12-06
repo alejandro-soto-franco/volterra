@@ -8,39 +8,15 @@
 //! (`f64::to_bits`) so that any drift in the refactored runners is caught
 //! exactly, not within a tolerance.
 //!
-//! Fixture rationale: the existing `test_runner_dec*` integration tests all use
-//! `FlatMesh::unit_square_grid` + `Euclidean<2>` + `Operators::from_mesh`, which
-//! is the smallest fully deterministic DEC setup available (no Sphere operator
-//! construction, no floating-point order dependence from mesh generation). We
-//! reuse it here at grid resolution 4 (25 vertices) with 4 steps, snap_every 2.
-
-//! **Regenerated 2026-08-20.** Two defects in `stokes.rs` moved every wet
-//! value: `velocity_from_psi` averaged directional derivatives instead of
-//! solving for a gradient, which returned a quarter of the curl and never
-//! converged; and `compute_vorticity_source_from_stress` took the circulation of
-//! a piecewise-CONSTANT force around its own triangle, which is identically
-//! zero, and so accumulated a source diverging as `1/h`. Both are now pinned
-//! against exact solutions. `DRY_*` is unchanged, since the dry runner never
-//! touches the flow.
-//!
-//! **Regenerated again, same day.** `advect_q` had the same defect as the curl:
-//! it averaged directional derivatives over the incident edges and divided by
-//! the valence, which is `u^T A_v grad Q` with `A_v = I/2` on an isotropic fan,
-//! so it returned HALF of `u . grad Q` and held that factor under refinement.
-//! `examples/dbg_advect.rs` measured 0.50 across a factor of eight in spacing
-//! before, and 0.982 to 0.9997 after, and
-//! `advection_recovers_the_directional_derivative_and_converges` pins both the
-//! constant and the convergence. `advect_q_covariant` had it too. `DRY_*` is
-//! again unchanged: the dry runner does not advect.
-
-//!
-//! **Regenerated 2026-08-20, a third time.** The biharmonic was driven with
-//! `+curl f` where steady Stokes gives `-curl f`, so every velocity the wet
-//! runners produced ran BACKWARDS. `DRY_*` is unchanged once more, since the dry
-//! runner has no flow, and that is the signature the sign fix should leave: the
-//! two wet blocks move and the dry one does not. See
-//! `compute_vorticity_source_from_stress` for the derivation and for the three
-//! tests that now pin the sign.
+//! The fixture is `FlatMesh::unit_square_grid` + `Euclidean<2>` +
+//! `Operators::from_mesh`, the smallest fully deterministic DEC setup (no Sphere
+//! operator construction, no floating-point order dependence from mesh
+//! generation), at grid resolution 4 (25 vertices) with 4 steps, snap_every 2.
+//! The wet constants pin the flow-direction sign (derived in
+//! `compute_vorticity_source_from_stress`), the curl recovered by
+//! `velocity_from_psi`, and the directional derivative in `advect_q`, each
+//! checked separately against exact solutions. `DRY_*` has no flow and does not
+//! depend on them.
 
 use cartan_dec::Operators;
 use cartan_dec::mesh::FlatMesh;
@@ -79,13 +55,11 @@ const SNAP_EVERY: usize = 2;
 /// asserts below take over). Left in as a helper for re-capture if the fixture
 /// ever changes intentionally.
 ///
-/// The WET and CONF constants were recaptured when the Poisson solve gained a
-/// complete sparse factorisation of a nearby definite operator as its
-/// preconditioner. A preconditioner changes the sequence of conjugate-gradient
-/// iterates, so a bit-exact oracle moves even though the converged answer does
-/// not: the recapture shifted values by at most 2 ULP, a relative `3.0e-16`.
-/// DRY has no Stokes solve and did not move at all. Defect trajectories over a
-/// 2000-step sphere run were identical to the last bit.
+/// The WET and CONF constants depend on the Poisson preconditioner, a complete
+/// sparse factorisation of a nearby definite operator. A preconditioner changes
+/// the sequence of conjugate-gradient iterates, so a bit-exact oracle moves even
+/// though the converged answer does not; a change shifts values by about 2 ULP,
+/// a relative `3.0e-16`. DRY has no Stokes solve and does not move.
 #[allow(dead_code)]
 fn dump(label: &str, q: &QField, mean_s: &[f64]) {
     eprintln!("// === {label} ===");

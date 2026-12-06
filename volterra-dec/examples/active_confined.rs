@@ -1,6 +1,6 @@
 //! Active nematic in a cusped cavity, on a conforming mesh.
 //!
-//! The lattice cannot carry the four- and five-cusp geometries. Two to four
+//! The lattice cannot represent the four- and five-cusp geometries. Two to four
 //! adjacent boundary cells turn the director by more than a quarter turn, the
 //! winding sum picks the wrong branch, and the imposed winding comes out at two
 //! or three times the value requested. Measured on the reference's own
@@ -12,9 +12,9 @@
 //! cinquefoiloid d = 0.99  L = 250  imposes 3x, and the mask pinches into 2 holes
 //! ```
 //!
-//! A conforming mesh samples the boundary against the local curvature radius
-//! rather than against a fixed cell, so the director step between neighbours
-//! stays small where the wall turns fastest, and it follows the tip down to a
+//! A conforming mesh samples the boundary against the local curvature radius.
+//! A fixed cell does not. The director step between neighbours therefore stays
+//! small where the wall turns fastest, and the mesh follows the tip down to a
 //! radius of a few times `1e-2` where the lattice loses it above `1`.
 //!
 //! Below that the mesh reads the cusped winding too, and correctly: a tip of
@@ -25,7 +25,7 @@
 //! `cgpo-reproduction/symbolic-review/forms/sympy/index_law.py`.
 //!
 //! This drives the full wet system on that mesh: Stokes for the velocity from the
-//! active stress, then the Beris-Edwards equation the reference integrates,
+//! active stress, then the Beris–Edwards equation the reference integrates,
 //!
 //! ```text
 //! dQ/dt + u . grad Q = H / gamma + S
@@ -42,9 +42,9 @@
 //!   cargo run --release -p volterra-dec --example active_confined
 //! ```
 //!
-//! `ACT_DRYRUN=1` stops after the mesh and the anchoring, which is how a
-//! geometry is checked for the imposed winding and the element count before any
-//! time is spent on it.
+//! `ACT_DRYRUN=1` stops after the mesh and the anchoring. A geometry is checked
+//! this way for the imposed winding and the element count before any time is
+//! spent on it.
 
 use std::io::Write;
 
@@ -85,9 +85,8 @@ fn main() {
     };
     let d = env_f64("ACT_D", 0.99);
     // The lobe tip sits at r / 2, so r = 245 puts it at 122.5, the radius of an
-    // L = 250 lattice. Keeping that equal is what lets the braid reader's step
-    // bound and the classifier's window carry over from the lattice runs without
-    // being retuned.
+    // L = 250 lattice. Keeping that equal lets the braid reader's step bound and
+    // the classifier's window transfer from the lattice runs without retuning.
     let r = env_f64("ACT_R", 245.0);
     let als = env_f64("ACT_ALS", 3.5);
     let ncl = env_f64("ACT_NCL", 4.0);
@@ -103,8 +102,8 @@ fn main() {
 
     // The per-triangle winding is exact only while the director turns by less
     // than a quarter turn along an edge, so a core of width ncl needs elements at
-    // or below half of it. This is the same constraint the passive comparison
-    // carries, and it is the one the lattice fails at the cusp.
+    // or below half of it. The passive comparison has the same constraint,
+    // and the lattice fails it at the cusp.
     assert!(
         h_bulk <= ncl / 2.0 + 1e-12,
         "ACT_H {h_bulk} too coarse for ACT_NCL {ncl}"
@@ -123,27 +122,27 @@ fn main() {
     // At `d = 1` the curve is the paper's own epicycloid and its derivative
     // vanishes at every cusp, so there is no tangent to anchor against and no
     // curvature radius to refine towards: `rc` is zero and the grading would run
-    // the element size to zero with it. The cusp is excised at the element size
-    // instead, which is the sharpness the reference lattice itself carries, and
-    // the element size then has nothing left to resolve below `h_bulk`. Default
+    // the element size to zero with it. The cusp is excised at the element size,
+    // the sharpness the reference lattice itself has, and the element size then
+    // has nothing left to resolve below `h_bulk`. Default
     // it off below `d = 1`, where the curve is smooth and the existing grading
     // is what the passive charge test was calibrated against.
     // The sharp treatment at d = 1: one vertex at the exact cusp, with the two
     // boundary edges meeting there an element long. A re-entrant cusp has
     // interior angle `2 pi` and contributes `-pi` to the boundary's turning, so
-    // the nephroid imposes 2 rather than 1, and the interior holds that whole
+    // the nephroid imposes 2 and not 1, and the interior contains that whole
     // number. Rounding the cusp AND resolving it drops the turning number to 1,
     // which the nephroid pays for by gaining two `-1/2` cores: its complement is
     // `(4, 0)` at `d = 1` and `(4, 2)` at `d = 0.72`. Resolving is the second
     // half of that and it is not free, so read the imposed winding printed
-    // below rather than `d`. See `tests/index_law.rs`.
+    // below and ignore `d`. See `tests/index_law.rs`.
     let cusp_edge = env_f64("ACT_CUSPEDGE", if d >= 1.0 { h_bulk } else { 0.0 });
     // With a fillet the element size near the cusp is a choice, not a
     // consequence: there is no curvature radius on the curve to refine towards,
     // and the arc is resolved at whatever `h_min` says. `ACT_HMIN` therefore
     // LOWERS it here, where on a smooth curve it raises a floor under the
     // grading. The binding constraint is the explicit diffusive limit
-    // `gamma h^2 / (4 K)`, which has to stay above `dt`.
+    // `gamma h^2 / (4 K)`, and it has to stay above `dt`.
     let h_min = if cusp_edge > 0.0 {
         if h_floor > 0.0 {
             h_floor.min(h_bulk)
@@ -166,22 +165,21 @@ fn main() {
     let boundary: Vec<usize> = mesh.boundary_vertices.clone();
 
     let params = NematicParams::from_length_scales(als, ncl, r.round() as usize);
-    // The reference integrates at 1e-4, which its lattice needs because its elastic term
-    // is explicit. Here it is implicit and the transport can be taken by a
-    // backward trace, so the step is bounded by accuracy rather than by
-    // stability, and the run length the paper's protocol asks for is otherwise
+    // The reference integrates at 1e-4 because its lattice has an explicit
+    // elastic term. Here it is implicit and the transport can be taken by a
+    // backward trace, so accuracy bounds the step and stability does not, and the run length the paper's protocol asks for is otherwise
     // out of reach: 300 time units at 1e-4 is three million steps.
     let dt = env_f64("ACT_DT", params.dt);
-    // The graded cusp sets the explicit limit, and the elastic term is implicit
-    // precisely so this does not have to hold; it is reported because the bulk
-    // and advective terms are explicit and do have to.
+    // The graded cusp sets the explicit limit. The elastic term is implicit, so
+    // the limit is moot for it; it is reported because the bulk and
+    // advective terms are explicit and do have to satisfy it.
     let dt_diff = params.q_diffusive_dt_limit(mesh_opts.h_min);
 
     let p = LdgProblem::new(mesh, params, q_anchor).expect("operators");
 
     // The wall layer.
     //
-    // The velocity is recovered as a discrete curl of the stream function, which
+    // The velocity is recovered as a discrete curl of the stream function. That
     // divides edge fluxes by dual areas. On a mesh graded a thousand to one those
     // areas fall by a million, so any error in psi is amplified by the same
     // factor, and the speed comes out inversely proportional to the element size:
@@ -191,7 +189,7 @@ fn main() {
     // no-slip wall, and the sliver in question is 0.005 across where a defect
     // core is `ncl = 4`, so the continuum model resolves nothing inside it.
     //
-    // Vertices on elements below `ACT_WALLH` are therefore held at no-slip along
+    // Vertices on elements below `ACT_WALLH` are therefore pinned at no-slip along
     // with the wall itself. The anchoring is untouched: `Q` is still pinned only
     // on the true boundary, so the winding the mesh was chosen for is unaffected.
     let hloc = p.local_h();
@@ -210,18 +208,18 @@ fn main() {
         "  wall layer: {layer} interior vertices on elements below {wall_h}          held at no-slip, {} total",
         noslip.len()
     );
-    // The CLAMPED wall. `new_confined` imposes psi = 0 and Delta psi = 0, which
-    // is the simply supported plate, that is free slip, and on a disc under
-    // uniform load it runs faster than no slip by exactly 2 sqrt 2. Measured
+    // The CLAMPED wall. `new_confined` imposes psi = 0 and Delta psi = 0. That is
+    // the supported plate, free slip, and on a disc under uniform load it runs
+    // faster than no slip by exactly 2 sqrt 2. Measured
     // against the reference lattice at matched als and ncl, this solver sat 2.25
     // times high at the same defect state with everything else already pinned.
     // The clamped constructor adds dpsi/dn = 0 and costs one setup pass.
-    // `ACT_WALL=slip` reverts to the simply supported wall, which exists so the
-    // two conditions can be A/B'd on one binary. The clamped correction adds a
+    // `ACT_WALL=slip` reverts to the supported wall so the two conditions can be
+    // compared on one binary. The clamped correction adds a
     // GLOBAL field, `sum_j coef_j phi_j` with `coef` from a dense solve on the
     // boundary unknowns, so a badly conditioned boundary system pollutes the
-    // whole domain rather than a layer, and only holding everything else fixed
-    // separates that from the physics.
+    // whole domain and not just a layer. Only fixing everything else separates
+    // that from the physics.
     let slip_wall = std::env::var("ACT_WALL")
         .map(|v| v == "slip")
         .unwrap_or(false);
@@ -242,10 +240,10 @@ fn main() {
     );
 
     // `SurfaceStokes::solve` reads only `zeta_eff` and `eta` off this struct;
-    // the molecular field comes from `LdgProblem`, which carries the reference's own
+    // the molecular field comes from `LdgProblem`, which uses the reference's own
     // `H = K grad^2 Q - (A + C Tr(Q^2)) Q`, so the rotor convention's `a_eff`
     // never enters. Activity therefore reaches the physics through the stress
-    // alone, which is where the reference puts it.
+    // alone, as in the reference.
     let mut sp = volterra_core::ActiveNematicParams::default_test();
     sp.zeta_eff = p.params.zeta;
     sp.eta = p.params.eta;
@@ -335,8 +333,8 @@ fn main() {
     // The advective transport. A backward trace by default: the mesh is graded
     // into the cusp, so an explicit `u . grad Q` is limited by the smallest
     // element and not by the bulk one, and at d = 0.99 that is a thousandth of a
-    // bulk element. `ACT_SL=0` selects the differenced form, which is the direct
-    // reading of the reference and is what the two agree on as `dt` falls.
+    // bulk element. `ACT_SL=0` selects the differenced form, the direct reading of the
+    // reference, and the two agree as `dt` falls.
     let sl = if env_usize("ACT_SL", 0) != 0 {
         // Refuses by default. `SemiLagrangian`'s point location is wrong on a
         // flat confined mesh: at zero flow it moves Q by the full magnitude s0,
@@ -409,7 +407,7 @@ fn main() {
     }
 
     // Resume from a checkpoint if one is there and `ACT_RESUME` asks for it, so
-    // a run can be extended rather than repeated.
+    // a run can be extended.
     let mut q = p.random_state(seed);
     let mut resume_step = 0usize;
     let resuming = env_usize("ACT_RESUME", 0) != 0;
@@ -445,17 +443,16 @@ fn main() {
             Err(e) => panic!("ACT_RESUME set but {} unreadable: {e}", f.display()),
         }
     }
-    // An optional passive settle, which starts the active run from an ordered
-    // field rather than from noise. Zero by default: the lattice runs start from
+    // An optional passive settle starts the active run from an ordered field
+    // and not from noise. Zero by default: the lattice runs start from
     // noise and the comparison is against those.
     for _ in 0..relax_steps {
         p.step_passive(&mut q, dt, cg_tol);
     }
 
-    // A resume must extend the record rather than replace it. Opening for
-    // writing truncates, so a continued run would silently destroy the frames it
-    // is continuing from, which is the one outcome a checkpoint exists to
-    // prevent.
+    // A resume must extend the record. Opening for writing truncates, so a
+    // continued run would silently destroy the frames it is continuing from,
+    // the one outcome a checkpoint exists to prevent.
     //
     // The frame to continue from is the checkpoint's, not the last one written.
     // A run stopped between checkpoints has frames on disk that the restored
@@ -514,9 +511,9 @@ fn main() {
     if !resuming {
         writeln!(tsv, "# frame x y charge").unwrap();
     }
-    // Written as the run goes rather than at the end. A run of this length that
-    // is interrupted, and one will be, otherwise leaves no series and no state to
-    // resume from, which is the whole diagnostic record.
+    // Written as the run goes. An interrupted run would otherwise leave no
+    // series and no state to resume from, and the series is the whole
+    // diagnostic record.
     let mut series = std::io::BufWriter::new(open("series.tsv"));
     if !resuming {
         writeln!(
@@ -537,10 +534,9 @@ fn main() {
     };
 
     // Per-frame director field, for rendering. `Q_state.tsv` is a checkpoint and
-    // gets overwritten, so it carries one instant and cannot make a film. These
+    // gets overwritten, so it is one instant and cannot make a film. These
     // are f32 pairs, little-endian, `q1 q2` per vertex in `vertices.tsv` order:
-    // 41 kB a frame against 100 kB as text, and the renderer wants floats rather
-    // than digits anyway. `ACT_QFRAMES=0` turns them off.
+    // 41 kB a frame against 100 kB as text, and the renderer reads floats. `ACT_QFRAMES=0` turns them off.
     let q_frames = env_usize("ACT_QFRAMES", 1) != 0;
     let q_dir = dir.join("qframes");
     if q_frames {
@@ -583,7 +579,7 @@ fn main() {
     let hloc = p.local_h();
     let mut cfl_worst = 0.0_f64;
     let s0_ref = p.params.s0();
-    // Passes of the variational fixed point. DEFAULT 1, which is the sequential
+    // Passes of the variational fixed point. DEFAULT 1, the sequential
     // scheme.
     //
     // Iterating the coupling does NOT implement Onsager's principle and does not
@@ -595,12 +591,12 @@ fn main() {
     // The property that makes the variational integrator stable is monotone
     // decrease of the Rayleighian, which a substitution does not have. Getting it
     // requires solving the minimisation, a descent on R with a line search or a
-    // metric chosen to guarantee R_(eps) <= R_(0), rather than iterating a
-    // sequential update to consistency. `free_energy` is the piece of that which
+    // metric chosen to guarantee R_(eps) <= R_(0). Iterating a sequential update
+    // to consistency does not do it. `free_energy` is the piece of that which
     // exists; the descent is not written.
     let picard = env_usize("ACT_PICARD", 1).max(1);
-    // Chain two vertex-gradient operators for `grad u` instead of taking it from
-    // the stream function. Kept only so the A/B can be run.
+    // Chain two vertex-gradient operators for `grad u` in place of taking it from
+    // the stream function. Kept so the two can be compared.
     let du_chain = env_usize("ACT_DUCHAIN", 0) != 0;
     // Per-report budget of `d|q|^2/dt` at the vertex of largest S, split into the
     // four terms that drive it. A runaway in S has to come from one of them, and
@@ -609,29 +605,29 @@ fn main() {
     let mut picard_worst = 0.0_f64;
     let mut t_stokes = 0.0_f64;
     let mut t_ldg = 0.0_f64;
-    // The stream function carried between steps, so the Stokes solve starts from
-    // the previous answer instead of from zero.
+    // The stream function kept between steps, so the Stokes solve starts from
+    // the previous answer and not from zero.
     let mut psi: Option<Vec<f64>> = None;
     let mut pcg_worst = 0usize;
     let stokes_tol = env_f64("ACT_STOKESTOL", 1e-8);
-    // The full Beris-Edwards stress, or the active term alone. The active term
-    // alone is what every run before 2026-08-19 carried, and it omits the elastic
-    // backflow that opposes the active flow, so it is kept only for comparison.
+    // The full Beris–Edwards stress, or the active term alone. The active term
+    // alone omits the elastic backflow that opposes the active flow, so it is
+    // kept for comparison only.
     let full_stress = env_usize("ACT_FULLSTRESS", 1) != 0;
     // Vertices where the ELASTIC stress is suppressed, the active term kept.
     // The wall layer by default: those elements are below the core size, so a
     // free energy differentiated twice across them is not a force the physics
     // exerts, and it is what makes the explicit stress unstable. ACT_ELASTICMASK=0
-    // keeps the elastic terms everywhere, which is what blows up at d = 0.99.
+    // keeps the elastic terms everywhere, and the run blows up at d = 0.99.
     // Its own threshold, not the no-slip one. The two answer different questions.
     // ACT_WALLH bounds where the discrete curl recovery produces a spurious
     // velocity; ACT_ELASTICH bounds where the explicit elastic stress is stable.
-    // The second is set by the diffusive limit, which goes as h^2: measured on
+    // The second is set by the diffusive limit, which scales as h^2: measured on
     // this mesh, h = 0.05 gives 3.81e-6, h = 0.25 gives 9.54e-5 and h = 0.5 gives
     // 3.81e-4, so a step of 2e-4 needs the elastic terms off below about 0.4.
     // Masking at ACT_WALLH alone moved the blow-up from step 17 to step 177 and
-    // no further, which is what pins the threshold to the diffusive limit rather
-    // than to the recovery artefact.
+    // no further, which pins the threshold to the diffusive limit and excludes
+    // the recovery artefact.
     let elastic_h = env_f64("ACT_ELASTICH", 0.5);
     let elastic_mask: Vec<usize> = if env_usize("ACT_ELASTICMASK", 1) != 0 {
         let mut m = boundary.clone();
@@ -662,8 +658,8 @@ fn main() {
     for step in 0..=steps {
         // One Stokes solve per step, shared by the diagnostics and the update.
         // Solving twice on a saved frame was costing a full Poisson solve every
-        // save, which is invisible at a cadence of a thousand and doubles the
-        // cost of a short probe, so it flattered nothing and confused timing.
+        // save, invisible at a cadence of a thousand and doubling the
+        // cost of a short probe.
         let t_a = std::time::Instant::now();
         // Time-incremental variational step, after Onsager's principle as Zhu,
         // Saintillan and Chern apply it: the potential is evaluated at the NEW
@@ -677,9 +673,9 @@ fn main() {
         // a step of 5e-5, and the field reaches S = 3.1e8 by step 17.
         //
         // Closing the loop removes that. Each pass recomputes the stress from the
-        // current iterate rather than from the old state, so at convergence the
-        // stress, the flow and `Q` are all consistent at the end of the step,
-        // which is the stationarity condition of the discrete Rayleighian. The
+        // current iterate and not from the old state, so at convergence the
+        // stress, the flow and `Q` are all consistent at the end of the step.
+        // That is the stationarity condition of the discrete Rayleighian. The
         // Q solve is already implicit in the Frank term, so what was missing was
         // only the coupling back through the flow. `ACT_PICARD=1` recovers the
         // sequential scheme.
@@ -749,7 +745,7 @@ fn main() {
             let med = s[s.len() / 2];
             let vmax = (0..nv).map(|i| vel.speed(i)).fold(0.0_f64, f64::max);
             // Absolute step and time, so a resumed run's series continues the
-            // one it resumed from instead of restarting its own clock.
+            // one it resumed from and does not restart its own clock.
             let astep = step + resume_step;
             writeln!(
                 series,
@@ -802,7 +798,7 @@ fn main() {
                     onb[v] = true;
                 }
                 // Strain statistics over the interior, the quantity to compare
-                // with the lattice rather than argue about: the reference at
+                // with the lattice: the reference at
                 // these constants has |E| rms 2.88, a divergence of 1.3e-2, and
                 // its max-S cell sits at cos(Q, E) = +0.05, so its co-rotation
                 // pulls S back DOWN.
@@ -875,13 +871,13 @@ fn main() {
                 );
                 std::io::stdout().flush().ok();
             }
-            // Per frame, not per report. These four are running maxima, and
-            // resetting them only when a line is printed made every one of them
-            // a maximum over the report window instead: at `ACT_REPORT=50` the
-            // `worst_dq` column held the initial transient's 1.2e-1 for all
-            // forty-one frames of a run whose true per-frame value was 1e-4 and
-            // falling, which reads exactly like a step limiter binding. The
-            // series carries every frame, so thinning the printing loses nothing.
+            // Reset per frame. These four are running maxima, and resetting them
+            // only when a line is printed made each a maximum over the report
+            // window: at `ACT_REPORT=50` the `worst_dq` column kept the initial
+            // transient's 1.2e-1 for all forty-one frames of a run whose
+            // per-frame value was 1e-4 and falling, which reads like a step
+            // limiter binding. The series has every frame, so thinning the
+            // printing loses nothing.
             cg_worst = 0;
             dq_worst = 0.0;
             cfl_worst = 0.0;
@@ -907,15 +903,13 @@ fn main() {
         cg_worst = cg_worst.max(its);
         dq_worst = dq_worst.max(dq_max);
 
-        // Stop on a field that has left the reals, rather than writing frames of
-        // it. A run that blew up on 2026-08-19 carried on for 300 frames after
-        // `S` reached 5e38, every one of them recorded as a legitimate frame with
-        // `|u|max 0.000` because the solver returns zero on a NaN right-hand
-        // side. The output was indistinguishable from an arrested run at a
-        // glance, which is the reason this check exists.
-        // Finiteness alone is not the check. The run that motivated this reached
-        // S = 5.5e38, which is a perfectly finite f64, and `dQ` then read zero
-        // because the saturated field is a fixed point of the semi-implicit
+        // Stop on a field that has left the reals. A run that blew up on
+        // 2026-08-19 continued for 300 frames after `S` reached 5e38, each
+        // recorded as a valid frame with `|u|max 0.000` because the solver
+        // returns zero on a NaN right-hand side. The output looked like an
+        // arrested run at a glance.
+        // Finiteness alone does not catch this. That run reached S = 5.5e38, a
+        // finite f64, and `dQ` then read zero because the saturated field is a fixed point of the semi-implicit
         // solve. So bound the magnitude against the equilibrium the Landau
         // potential sets: `S` cannot exceed `s0` by any meaningful factor, and a
         // hundredfold is far outside any transient.
@@ -940,8 +934,8 @@ fn main() {
                     ((pw[0] - pb[0]).powi(2) + (pw[1] - pb[1]).powi(2)).sqrt()
                 })
                 .fold(f64::INFINITY, f64::min);
-            // How many vertices have already left the equilibrium, which
-            // separates one bad point from a field-wide failure.
+            // Count of vertices that have left the equilibrium. It separates one
+            // bad point from a field-wide failure.
             let hot = (0..nv)
                 .filter(|&i| (2.0 * (q.q1[i] * q.q1[i] + q.q2[i] * q.q2[i])).sqrt() > 2.0 * s0_ref)
                 .count();
@@ -961,9 +955,9 @@ fn main() {
                 d_wall
             );
             // Flush before leaving. `process::exit` runs no destructors, so an
-            // aborted run used to discard every buffered series row since the
-            // last checkpoint, which is exactly the approach to the blow-up that
-            // the abort exists to let someone look at.
+            // aborted run would discard every buffered series row since the
+            // last checkpoint, including the approach to the blow-up that the
+            // abort exists to expose.
             tsv.flush().ok();
             series.flush().ok();
             std::process::exit(2);
@@ -973,7 +967,7 @@ fn main() {
     series.flush().unwrap();
 
     // The final field, so a run can be restarted or re-measured without the
-    // frames, which are not written: the defect worldlines are the observable
+    // frames. The frames are not written; the defect worldlines are the observable
     // and the fields are what the lattice study had to purge.
     {
         let mut f = String::from("# q1 q2\n");

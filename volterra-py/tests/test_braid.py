@@ -93,13 +93,13 @@ def test_an_integer_core_saturates_a_contour_one_cell_wide():
     """The resolution limit of a four-corner contour on a line field.
 
     Round an integer core the director turns by a right angle between adjacent
-    corners, which is exactly half the period a line field is defined modulo.
+    corners, exactly half the period a line field is defined modulo.
     The fold into that period is a tie at every one of the four bonds, and the
     contour reads twice the charge: `+2` in half units where the field has
     `+1`. Reading an integer core needs a contour wide enough that each bond
-    turns by less than a right angle, which is what the dual lattice supplies
-    for a core on a grid node. Before the cluster charge was summed this
-    returned the sign alone and the doubling was invisible."""
+    turns by less than a right angle, and the dual lattice supplies
+    this for a core on a grid node. Summing the cluster charge makes the
+    doubling visible."""
     n = 64
     qxx, qxy = _core(n, 1.0, 32.5, 32.5)
     found = volterra.braid_detect_defects_winding(qxx, qxy, n, n, [True] * (n * n))
@@ -111,9 +111,9 @@ def test_a_core_on_a_lattice_site_needs_the_dual_contour():
     """The one placement the default contour does not read.
 
     With the singularity exactly on a sampled point, `Q` vanishes there and the
-    director comes from `atan2(0, 0)`, which is zero rather than undefined. The
+    director comes from `atan2(0, 0)`, which is zero. The
     four contours meeting at that point then round inconsistently, and a
-    negative core is lost where a positive one survives. A field from a solver
+    negative core is lost where a positive one is kept. A field from a solver
     never sits exactly on a site, so the default stays where it is; `dual=True`
     averages `Q` over each 2 by 2 block and encloses the site, which reads the
     core at its own position."""
@@ -142,7 +142,7 @@ def test_the_saddle_splay_detector_is_a_marker_rather_than_a_census():
     nothing. The threshold is also on the field's own gradients, so the same
     number behaves differently on a sharp synthetic core and on a relaxed solver
     field: `pi / 2` finds this core and finds nothing at all on a settled run,
-    which reads as a field with no defect rather than as a misused parameter.
+    so the result reads as a field with no defect and gives no sign of a misused parameter.
     Use the winding detector for a census."""
     n = 64
     qxx, qxy = _core(n, 0.5, 32.5, 32.5)
@@ -155,7 +155,7 @@ def test_the_saddle_splay_detector_is_a_marker_rather_than_a_census():
     # The winding detector reads the one core that is actually there.
     assert len(volterra.braid_detect_defects_winding(qxx, qxy, n, n, mask)) == 1
 
-    # And the saddle-splay count moves with the threshold, which a topological
+    # And the saddle-splay count moves with the threshold, and a topological
     # count would not.
     counts = [len(volterra.braid_detect_defects(qxx, qxy, n, n, t, mask))
               for t in (0.01, 0.05, 0.5)]

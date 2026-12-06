@@ -30,8 +30,8 @@ manifest-path = "volterra-py/Cargo.toml"
 module-name = "volterra.volterra"
 # Mixed layout: the package directory ships the stubs and `py.typed` beside the
 # extension, so an installed wheel is typed. Kept in step with the same keys in
-# volterra-py/pyproject.toml, which is the file the release workflow builds
-# against (`--manifest-path volterra-py/Cargo.toml`).
+# volterra-py/pyproject.toml, the file the release workflow builds against
+# (`--manifest-path volterra-py/Cargo.toml`).
 python-source = "volterra-py/python"
 # Always build with --release for scientific workloads
 profile = "release"
@@ -46,7 +46,7 @@ dev = [
 ]
 
 [tool.pyrefly]
-# Full Pyrefly type checking rather than the degraded basic preset.
+# Full Pyrefly type checking with no degraded basic preset.
 
 # braid_tracker_v2.py and compare_cgpo.py are sibling scripts imported by
 # other oracle scripts via a plain `import`, resolved at run time because
@@ -62,8 +62,8 @@ project-excludes = [
     # the external reference this project's DEC solver is measured against.
     # Its numba `prange` loops do not type-check under any stub (numba-stubs
     # types `prange` as non-iterable) and its `get_ipython()` call is guarded
-    # by a bare `except NameError` for the non-notebook case, which is itself
-    # not a name Pyrefly can resolve outside IPython.
+    # by a bare `except NameError` for the non-notebook case, and Pyrefly cannot
+    # resolve that name outside IPython.
     "volterra-braid/oracle/concurrence/flow_solver_run.py",
     # Numba-accelerated one-off scripts that regenerate the Rust reference
     # fixtures under volterra-fd/tests/ref/*.txt. numba is not a project

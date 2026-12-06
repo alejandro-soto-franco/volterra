@@ -12,7 +12,7 @@
 //! In Fourier space the incompressible (divergence-free) velocity field satisfies:
 //!
 //! ```text
-//! η |k|² û_α = (δ_{αβ} - k̂_α k̂_β) f̂_β        (Oseen-Burgers projection)
+//! η |k|² û_α = (δ_{αβ} - k̂_α k̂_β) f̂_β        (Oseen–Burgers projection)
 //! ```
 //!
 //! which projects the body force onto divergence-free modes (Leray projector).
@@ -288,9 +288,9 @@ pub fn stokes_solve_3d(
 /// divergence operator and cancels with the `i` from the divergence-free
 /// condition `k · û = 0`).
 ///
-/// Using `k_eff` in the Leray projector instead of the spectral wavenumber
+/// Using `k_eff` in the Leray projector in place of the spectral wavenumber
 /// `k_phys` guarantees that the output velocity has *exactly* zero
-/// central-difference divergence (up to floating-point round-off), which is
+/// central-difference divergence (up to floating-point round-off), as
 /// what the test measures.
 #[inline]
 fn wavenumber(idx: usize, n: usize, dx: f64) -> f64 {

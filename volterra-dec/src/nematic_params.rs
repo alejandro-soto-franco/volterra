@@ -3,12 +3,12 @@
 //! Three parameterisations are in use across this workspace and the literature,
 //! and they describe the same physics:
 //!
-//! **Dimensional Landau-de Gennes**, which is what the kernels consume and what
+//! **Dimensional Landau–de Gennes** is the form the kernels consume and
 //! `flow-solver.py` sets: a Frank constant `K`, Landau coefficients `A < 0` and
 //! `C > 0`, a rotational viscosity `gamma`, a flow-alignment `lambda`, an activity
 //! `zeta`, a kinematic viscosity `eta` and a density `rho`.
 //!
-//! **The length-scale form**, which specifies the same thing through two lengths
+//! **Length-scale form** specifies the same thing through two lengths
 //! in lattice units, `als` and `ncl`, with everything else fixed:
 //!
 //! ```text
@@ -19,19 +19,19 @@
 //! so `als = sqrt(K / zeta)` is the active length and `ncl = sqrt(K / C)` the
 //! nematic coherence length, both in lattice sites.
 //!
-//! **The nondimensional form** used by `active_nematic_engine`, which measures
-//! those two lengths against the domain instead of against the lattice:
+//! **Nondimensional form** is used by `active_nematic_engine` and measures
+//! those two lengths against the domain in place of the lattice:
 //!
 //! ```text
 //! Pe = (L / als)^2 = zeta L^2 / K        epsilon = ncl / L
 //! ```
 //!
-//! The three are the same two numbers in different units, so there is no reason to
-//! carry more than one set of state. [`NematicParams`] stores the dimensional set,
-//! which is what every kernel reads, and every other form is a constructor into it
-//! or an accessor out of it. Nothing is converted per step.
+//! The three are the same two numbers in different units, so one set of state
+//! suffices. [`NematicParams`] stores the dimensional set, which every kernel
+//! reads, and every other form is a constructor into it or an accessor out of it.
+//! Nothing is converted per step.
 //!
-//! ## The two conventions for the cubic term
+//! ## Cubic-term conventions
 //!
 //! The reference's molecular field is
 //!
@@ -45,9 +45,9 @@
 //! H = -K Delta_L Q - a_eff Q - 2 c_landau Tr(Q^2) Q,   a_eff = a_landau - zeta/2
 //! ```
 //!
-//! Two differences, and both bite. The cubic coefficient is `2 c_landau` against
+//! Two differences matter. The cubic coefficient is `2 c_landau` against
 //! the reference's `C`, so `c_landau = C / 2`. The rotor model also folds half the
-//! activity into the linear term, where the reference puts activity in the stress
+//! activity into the linear term, and the reference puts activity in the stress
 //! alone. [`NematicParams::to_rotor_convention`] performs both corrections, so a
 //! caller cannot get them wrong by hand.
 
@@ -68,21 +68,20 @@ pub enum Parameterisation {
     Direct,
 }
 
-/// The dimensional Landau-de Gennes and Beris-Edwards constants.
+/// The dimensional Landau–de Gennes and Beris–Edwards constants.
 ///
 /// Every field is in the units the kernels use. Construct with
-/// [`Self::from_length_scales`],
-/// [`Self::nondimensional`] or [`Self::direct`], and read the derived groups off
-/// the accessors rather than recomputing them at a call site.
+/// [`Self::from_length_scales`], [`Self::nondimensional`] or [`Self::direct`], and read the derived groups off
+/// the accessors without recomputing them at a call site.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct NematicParams {
-    /// Frank elastic constant, `L` in the Landau-de Gennes free energy.
+    /// Frank elastic constant, `L` in the Landau–de Gennes free energy.
     pub k_frank: f64,
     /// Landau quadratic coefficient, negative for an ordered nematic.
     pub a_landau: f64,
     /// Landau quartic coefficient, positive so large `|Q|` is penalised.
     pub c_landau: f64,
-    /// Rotational viscosity. The Q relaxation carries `1 / gamma`.
+    /// Rotational viscosity. The Q relaxation scales with `1 / gamma`.
     pub gamma: f64,
     /// Flow alignment: 1 is flow-aligning, 0 co-rotational.
     pub lambda: f64,
@@ -121,9 +120,9 @@ impl NematicParams {
     /// fixed.
     ///
     /// `lx` enters only as provenance and for the nondimensional accessors; the
-    /// dimensional constants do not depend on it, which is why two runs at
-    /// different resolutions and the same `als` and `ncl` are the same physics at
-    /// different discretisations rather than different physics.
+    /// dimensional constants do not depend on it. Two runs at
+    /// different resolutions and the same `als` and `ncl` are therefore the same
+    /// physics at different discretisations.
     pub fn from_length_scales(als: f64, ncl: f64, lx: usize) -> Self {
         let c = constants::K / (ncl * ncl);
         Self {
@@ -189,7 +188,7 @@ impl NematicParams {
         }
     }
 
-    /// Equilibrium scalar order parameter, `sqrt(-2 A / C)`, which is `sqrt(2)`
+    /// Equilibrium scalar order parameter, `sqrt(-2 A / C)`. It equals `sqrt(2)`
     /// whenever `A = -C`, as the reference sets it.
     pub fn s0(&self) -> f64 {
         (-2.0 * self.a_landau / self.c_landau).sqrt()
@@ -225,11 +224,11 @@ impl NematicParams {
     }
 
     /// The paper's own dimensionless lengths, both divided by the square root of
-    /// the confined area rather than by the grid side.
+    /// the confined area and not by the grid side.
     ///
     /// The plotting script behind Fig 7 uses `sqrt(A_sys) = 0.764031 L` for the
-    /// nephroid, so passing the interior cell count of the run is what reproduces
-    /// its axes; passing the mesh's own area does the same for a mesh.
+    /// nephroid, so passing the interior cell count of the run reproduces
+    /// its axes, and passing the mesh's own area does the same for a mesh.
     pub fn paper_lengths(&self, area: f64) -> (f64, f64) {
         let s = area.sqrt();
         (self.active_length() / s, self.coherence_length() / s)
@@ -249,9 +248,9 @@ impl NematicParams {
     ///
     /// The elastic term relaxes at `K / gamma` per unit area, so an explicit step
     /// on a mesh of smallest edge `h` needs `dt < gamma h^2 / (4 K)`. At the reference's
-    /// constants and `h = 1` that is `1.5e-3`, and his `dt = 1e-4` sits a factor of
-    /// fifteen inside it. A graded mesh has a much smaller `h` at the cusp, so this
-    /// is the number that decides whether the same `dt` is usable there.
+    /// constants and `h = 1` that is `1.5e-3`, and its `dt = 1e-4` sits a factor of
+    /// fifteen inside it. A graded mesh has a much smaller `h` at the cusp, and
+    /// this limit decides whether the same `dt` is usable there.
     pub fn q_diffusive_dt_limit(&self, h_min: f64) -> f64 {
         self.gamma * h_min * h_min / (4.0 * self.k_frank)
     }
@@ -269,7 +268,7 @@ impl NematicParams {
     /// `H = K grad^2 Q - (A + C Tr(Q^2)) Q`. Matching them needs `c = C / 2` and
     /// `a_eff = A`, and since that function derives `a_eff` from its own fields the
     /// activity has to be handed to it as zero and applied through the stress
-    /// instead, which is where the reference puts activity anyway.
+    /// as in the reference.
     ///
     /// Returns `(a_landau_for_rotor, c_landau_for_rotor, zeta_eff_for_rotor)`.
     pub fn to_rotor_convention(&self) -> (f64, f64, f64) {
@@ -283,8 +282,8 @@ mod tests {
 
     #[test]
     fn length_scales_reproduce_the_reference_constants() {
-        // The values `flow-solver.py` derives at als = 2.8, ncl = 4.6, which is
-        // the stable-golden point of the supplementary videos.
+        // The values `flow-solver.py` derives at als = 2.8, ncl = 4.6, the
+        // stable-golden point of the supplementary videos.
         let p = NematicParams::from_length_scales(2.8, 4.6, 200);
         assert!((p.k_frank - 16384.0).abs() < 1e-9);
         assert!((p.zeta - 16384.0 / (2.8 * 2.8)).abs() < 1e-9);
@@ -327,7 +326,7 @@ mod tests {
     #[test]
     fn paper_lengths_match_the_plotting_script() {
         // Fig 7's axes are als and ncl divided by sqrt(A_sys) = 0.764031 L for the
-        // nephroid, which is the factor its plotting script hard-codes.
+        // nephroid, the factor its plotting script hard-codes.
         let l = 100.0;
         let area = (0.764031 * l) * (0.764031 * l);
         let p = NematicParams::from_length_scales(1.0, 9.0, 100);
@@ -366,7 +365,7 @@ mod tests {
         assert!(p.dt < p.q_diffusive_dt_limit(1.0));
         assert!(p.dt < p.viscous_dt_limit(1.0));
         // And at the cusp scale of a d = 0.99 mesh the diffusive limit is far
-        // below it, so an implicit step is needed there rather than optional.
+        // below it, so an implicit step is needed there.
         assert!(p.q_diffusive_dt_limit(1e-3) < p.dt);
     }
 }

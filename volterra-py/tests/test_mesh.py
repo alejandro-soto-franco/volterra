@@ -188,8 +188,8 @@ def test_a_tabulated_wall_meshes_like_the_analytic_one():
 
 
 def test_a_wall_that_is_no_epitrochoid_meshes():
-    """A five-lobed flower, which no branch of the reference lattice's
-    `set_boundary` covers."""
+    """A five-lobed flower: no branch of the reference lattice's
+    `set_boundary` covers it."""
     c = v.PlaneCurve.from_callable(
         lambda u: ((1.0 + 0.3 * math.cos(5.0 * u)) * 20.0 * math.cos(u),
                    (1.0 + 0.3 * math.cos(5.0 * u)) * 20.0 * math.sin(u)),
@@ -235,8 +235,8 @@ def filleted_square(n=800, half=45.0, radius=12.0):
 
 
 def test_a_right_angle_corner_is_reported_as_unresolved():
-    """A square turns the director by a quarter turn at each corner, which is
-    the bound the winding sum needs, so the corner shows up in the diagnostics:
+    """A square turns the director by a quarter turn at each corner, the
+    bound the winding sum needs, so the corner shows up in the diagnostics:
     the worst doubled-angle step is over 90 degrees and the count is non-zero.
     Refining the sampling does not remove it, since a corner is scale free.
 
@@ -367,8 +367,8 @@ def _nephroid_points(n=900, d=0.85):
 
 
 def test_auto_finds_nothing_on_a_circle():
-    """Every sample sits at the circle-equivalent radius, which is the case that
-    says the scale is right rather than merely consistent."""
+    """Every sample sits at the circle-equivalent radius, the case that
+    shows the scale is right and not merely consistent."""
     c = v.PlaneCurve.from_points(
         _sampled(600, lambda u: (30 * math.cos(u), 30 * math.sin(u))), features="auto"
     )
@@ -399,7 +399,7 @@ def test_auto_recovers_the_mesh_that_declaring_nothing_loses():
     auto = v.confined_mesh(v.PlaneCurve.from_points(pts, features="auto"), **opts)
     assert bare.min_angle_deg < 10.0
     assert auto.min_angle_deg > 15.0
-    # The charge reads the boundary rather than the elements, so it is right
+    # The charge reads the boundary and not the elements, so it is right
     # either way. Quality is what the declaration buys.
     assert bare.imposed_charge(1.0)[0] == pytest.approx(1.0, abs=1e-9)
     assert auto.imposed_charge(1.0)[0] == pytest.approx(1.0, abs=1e-9)
@@ -420,13 +420,13 @@ def test_from_callable_takes_auto_in_its_own_parameter():
         samples=2048, features="auto",
     )
     assert len(c.features) == 2
-    # Reported in the sample index, which is the curve's parameter either way.
+    # Reported in the sample index, the curve's parameter either way.
     assert c.period == 2048.0
     assert c.features[0] == pytest.approx(512.0, abs=2.0)
 
 
 def test_a_wrong_word_is_rejected_by_name():
-    """The stub rejects these two statically as well, which is why they are
+    """The stub rejects these two statically as well, so they are
     ignored here: the test is that the run time rejects them too, for a caller
     who never ran a type checker."""
     with pytest.raises(ValueError, match='"auto"'):

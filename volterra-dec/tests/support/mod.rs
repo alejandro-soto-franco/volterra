@@ -1,13 +1,12 @@
 //! Shared harness for the analytic-oracle integration tests.
 //!
 //! These helpers turn `volterra-dec`'s operators into checks against *closed-form*
-//! results (spherical-harmonic spectra, Gauss-Bonnet, manufactured Stokes solutions)
-//! rather than single-resolution regression thresholds. The point is an independent
-//! oracle: a discretisation that is subtly wrong fails these even when it "looks right".
+//! results (spherical-harmonic spectra, Gauss–Bonnet, manufactured Stokes solutions)
+//! in place of single-resolution regression thresholds. The oracle is independent: a discretisation that is subtly wrong fails these even when it "looks right".
 //!
 //! Nothing here depends on a second implementation. The spherical harmonics are the
-//! Cartesian monomials restricted to the unit sphere, which are exact eigenfunctions of
-//! the Laplace-Beltrami operator with eigenvalue `-l(l+1)`.
+//! Cartesian monomials restricted to the unit sphere, and are exact eigenfunctions of
+//! the Laplace–Beltrami operator with eigenvalue `-l(l+1)`.
 
 #![allow(dead_code)] // helpers are shared across several test binaries; not all use all
 
@@ -29,7 +28,7 @@ pub fn coords_of<M: cartan_core::Manifold>(domain: &DecDomain<M>) -> Vec<[f64; 3
     volterra_dec::stokes::extract_coords(&domain.mesh)
 }
 
-/// The Laplace-Beltrami eigenvalue magnitude `l(l+1)` for degree `l`.
+/// The Laplace–Beltrami eigenvalue magnitude `l(l+1)` for degree `l`.
 ///
 /// On the unit sphere `-Delta Y_lm = l(l+1) Y_lm`, so `Delta Y_lm = -l(l+1) Y_lm`.
 pub fn sph_eigenvalue(l: usize) -> f64 {

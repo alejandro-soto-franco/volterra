@@ -79,9 +79,9 @@ impl SemiLagrangian {
     ///
     /// This is the advective transport `Q(x) <- Q(x - u dt)` and nothing else.
     /// [`Self::advect_with_params`] additionally applies the deformation
-    /// gradient, which realises a Lie or Jaumann derivative and so folds a
+    /// gradient. That realises a Lie or Jaumann derivative and so folds a
     /// particular flow-coupling closure into the transport. The reference system
-    /// carries its own closure explicitly, as
+    /// has its own closure explicitly, as
     ///
     /// ```text
     /// S = lambda S E + Q omega - omega Q - 2 Tr(Q E) Q
@@ -95,7 +95,7 @@ impl SemiLagrangian {
     /// `u . grad Q` is unstable there long before accuracy binds, while a
     /// backward trace is stable at any step.
     ///
-    /// A departure point outside the mesh keeps the arrival value, which is the
+    /// A departure point outside the mesh keeps the arrival value, the
     /// same fallback [`Self::advect_with_params`] uses. On a no-slip wall the
     /// velocity vanishes, so the trace from a boundary vertex does not leave.
     pub fn transport(&self, q: &QField, vel: &VelocityField, dt: f64) -> QField {

@@ -6,15 +6,14 @@
 //! fluid.
 //!
 //! The power density is `P = u . f`, with `f` the active force. It is positive
-//! where the nematic does work on the fluid, which the reference reports as a
-//! region of positive power around every `+1/2` defect. That is a checkable
-//! statement rather than a convention, and `sphere_power_is_positive_at_plus_half`
-//! in the tests asserts it.
+//! where the nematic does work on the fluid. The reference reports a region of
+//! positive power around every `+1/2` defect. That is a checkable statement,
+//! and `sphere_power_is_positive_at_plus_half` in the tests asserts it.
 //!
 //!     sphere_fields <run-dir> <step> [<step> ...]
 //!
 //! Writes `fields_<step>.npy` beside the snapshot: one `(n_vertices, 9)` array
-//! holding `ux uy uz |u| omega fx fy fz P`.
+//! with columns `ux uy uz |u| omega fx fy fz P`.
 
 use std::io::{Read, Write};
 use std::path::Path;
@@ -124,8 +123,8 @@ fn main() {
             stokes.e1_frames(),
         );
 
-        // Vorticity from the stream function: `omega = -Delta psi`, which the
-        // Laplace-Beltrami operator gives directly.
+        // Vorticity from the stream function: `omega = -Delta psi`, given
+        // directly by the Laplace–Beltrami operator.
         let mut omega = vec![0.0_f64; nv];
         for (i, o) in omega.iter_mut().enumerate() {
             let mut acc = 0.0;

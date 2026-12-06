@@ -3,7 +3,7 @@
 //! The boundary of a through-flow chamber is one loop whose wall segments are
 //! each a streamline, so `psi` is constant on each of them, and whose ports
 //! ramp `psi` from one wall's value to the other's. The total change round the
-//! loop is zero, which is the statement that what enters leaves.
+//! loop is zero: what enters leaves.
 
 use std::f64::consts::TAU;
 
@@ -86,7 +86,7 @@ fn the_wall_and_the_two_ports_partition_the_boundary() {
     let mut all = r.boundary.clone();
     all.sort_unstable();
     assert_eq!(seen, all, "every boundary vertex lands in exactly one part");
-    // Both end walls are resolved well enough to carry a profile.
+    // Both end walls are resolved well enough for a profile.
     for k in 0..2 {
         assert!(
             r.ports.port_vertices(k).len() >= 8,

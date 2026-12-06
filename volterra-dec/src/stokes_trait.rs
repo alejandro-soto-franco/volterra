@@ -313,7 +313,7 @@ fn velocity_from_psi(
         // Approximate face normal from the two endpoint positions and a
         // perpendicular direction. For a surface mesh we can get a good
         // normal by finding a third vertex that shares a face with this edge.
-        // As a robust fallback, use the cross product of the edge with the
+        // As a fallback, use the cross product of the edge with the
         // average position vector (works for convex surfaces like spheres).
         let mid = mid3(coords[v0], coords[v1]);
         let mid_len = norm3(mid);

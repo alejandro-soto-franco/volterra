@@ -9,7 +9,7 @@ of documented, asserted string patches to produce `flow_solver_run.py` in this
 directory:
 
   * run ONE (active_length_scale, nematic_coherence_length) point from env
-    (FD_ALS / FD_NCL) instead of the 4x5 sweep;
+    (FD_ALS / FD_NCL) in place of the 4x5 sweep;
   * grid size and step budget from env (FD_LX/FD_LY/FD_MAX_STEPS/FD_MAX_T)
     so a short smoke run is possible before the full 1.5e6-step run;
   * dump the initial director field theta (theta_ic_<runname>.txt) for the
@@ -31,7 +31,7 @@ SRC = pathlib.Path.home() / "Chaos-Generating-Periodic-Orbits" / "flow-solver.py
 DST = pathlib.Path(__file__).parent / "flow_solver_run.py"
 
 PATCHES = [
-    # single phase point from env instead of the 4x5 sweep
+    # single phase point from env in place of the 4x5 sweep
     ("for active_length_scale in [1, 2, 3, 4]:",
      "for active_length_scale in [int(os.environ.get('FD_ALS', '2'))]:  # patched: single point"),
     ("    for nematic_coherence_length in [4, 5, 6, 7, 8]:",
@@ -45,16 +45,16 @@ PATCHES = [
      "max_steps = int(os.environ.get('FD_MAX_STEPS', '1500000'))  # patched"),
     ("max_t = 1500000",
      "max_t = int(os.environ.get('FD_MAX_T', '1500000'))  # patched"),
-    # dump the matched initial condition, just after the sim is launched
+    # dump the matched initial condition, immediately before the sim is launched
     ("        run_active_nematic_sim(u, Q, p, boundary, bounds, consts_dict, runname)",
      "        np.savetxt(f'theta_ic_{runname}.txt', theta_initial)  # patched: matched IC for SP3\n"
      "        run_active_nematic_sim(u, Q, p, boundary, bounds, consts_dict, runname)"),
     # snapshot cadence from env, so a comparison can match another solver's
-    # frame spacing rather than the published 1000 steps
+    # frame spacing in place of the published 1000 steps
     ("        save_every_n_steps = 10 * jit_loops",
      "        save_every_n_steps = int(os.environ.get('FD_SAVE_EVERY', str(10 * jit_loops)))  # patched"),
-    # the notebook display hook, which a script run never reaches and which
-    # newer IPython no longer exports from that module
+    # the notebook display hook: a script run never reaches it and newer
+    # IPython no longer exports it from that module
     ("from IPython.core.display import display",
      "def display(*_a, **_k):  # patched: notebook display, unused in a script run\n    pass"),
     # epitrochoid geometry from env: the published sweep is per shape, and the

@@ -5,12 +5,12 @@ Covariant active nematics simulation on Riemannian manifolds, in Rust.
 [![crates.io](https://img.shields.io/crates/v/volterra.svg)](https://crates.io/crates/volterra)
 [![docs.rs](https://docs.rs/volterra/badge.svg)](https://docs.rs/volterra)
 
-This is the facade crate: it re-exports the volterra workspace so downstream
-users can depend on a single crate.
+This facade crate re-exports the volterra workspace, so downstream
+users depend on a single crate.
 
 ## Overview
 
-`volterra` solves the Beris-Edwards nematohydrodynamics equations for active
+`volterra` solves the Beris–Edwards nematohydrodynamics equations for active
 liquid crystals on curved spaces. It is built on the
 [cartan](https://crates.io/crates/cartan) Riemannian geometry library and uses
 discrete exterior calculus (DEC) to discretise covariant differential operators
@@ -25,13 +25,13 @@ The facade re-exports:
 - `volterra-solver`: time integration, Stokes solvers, and defect tracking.
 
 Parallel transport of the spin-2 Q-tensor is covariant through the
-Levi-Civita connection, with the transport represented either as SO(d) matrices
+Levi-Civita connection. The transport is represented either as SO(d) matrices
 or as geometric-algebra rotors from `cartan-core`.
 
 ## Python
 
 A Python distribution is published separately on PyPI as `volterra-py`
-(`pip install volterra-py`), imported as `import volterra`.
+(`pip install volterra-py`) and is imported with `import volterra`.
 
 ## License
 

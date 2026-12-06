@@ -6,7 +6,7 @@
 //! open question is its dimension on a chamber whose first Betti number is one.
 //!
 //! Prints the nullity directly, from the singular values of the stacked
-//! constraint, against the same measurement on a simply connected box.
+//! constraint, against the same measurement on a box with trivial topology.
 
 use nalgebra::DMatrix;
 use volterra_dec::mimetic::assemble_star;

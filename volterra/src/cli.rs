@@ -133,7 +133,7 @@ pub struct Cartesian3dArgs {
     ///
     /// The fraction alone reports lines in the noise of a field whose defects
     /// have annihilated. Read the threshold each snapshot records: one falling
-    /// by orders of magnitude while the order parameter holds steady means the
+    /// by orders of magnitude while the order parameter stays steady means the
     /// disclinations have gone and the floor is what says so.
     #[arg(long)]
     pub threshold_floor: Option<f64>,

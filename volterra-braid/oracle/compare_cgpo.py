@@ -56,7 +56,7 @@ BRAID_TRACKER = FD_DIR / "braid_tracker.py"
 # frames at sorted indices 80..139.
 WINDOW = slice(80, 140)
 
-# fpg=10 makes the 60-frame window (frames 80-139) hold exactly 6 crossings, an
+# fpg=10 makes the 60-frame window (frames 80-139) contain exactly 6 crossings, an
 # integer number of braid periods (3 for golden, 1 for silver), so each window
 # word reduces cleanly to the analytic braid.
 CONFIGS = {
@@ -75,8 +75,8 @@ def disk_orbit(n: int, codes: list[int], fpg: int, periods: int):
     Defects rest at distinct (grid-x, grid-y); each generator slides the adjacent
     pair (by grid-y rank) past each other along grid-y while one detours far in
     grid-x (the over strand) and the other the opposite way. The large grid-x gap
-    at the crossing makes the over/under -- hence the generator sign -- robust to
-    detection noise. The braid axis is grid-y, which is the axis braid_tracker.py
+    at the crossing keeps the over/under, and hence the generator sign, stable
+    under detection noise. The braid axis is grid-y, the axis braid_tracker.py
     reads. Returns frames of strand-indexed (grid-x, grid-y) centres.
     """
     cx = cy = float(RADIUS)
@@ -144,7 +144,7 @@ def circular_mask():
     return mask
 
 
-# disk_orbit braids along the grid-y axis, which is the axis braid_tracker.py
+# disk_orbit braids along the grid-y axis, the axis braid_tracker.py
 # reads (it stores X<-y, Y<-x at lines 283-286 and orders by X). volterra orders
 # by its first coordinate, so we feed it the swapped (grid-y, grid-x) so both
 # read the same braid axis with the sign taken from grid-x.
@@ -264,8 +264,8 @@ def compare_config(name: str, cfg: dict, mask, run_real: bool) -> int:
         fails += 1
 
     # Braiding analytics: each window word, reduced to its period, should have
-    # the analytic topological entropy (a conjugacy invariant; robust to a
-    # mirrored sign convention which gives the same entropy).
+    # the analytic topological entropy (a conjugacy invariant, so a mirrored
+    # sign convention gives the same entropy).
     for label, seq in (("braid_tracker.py", real_codes), ("volterra", vol_codes)):
         per = cyclic_period(seq)
         h = v2.topological_entropy(n, per) if per else 0.0

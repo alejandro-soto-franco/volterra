@@ -16,7 +16,7 @@
 //!
 //! The defect count and the cusp geometry are exact. The three regime
 //! boundaries have forms fixed by dimensional analysis and four coefficients
-//! fitted against the 250 classified points of that paper's Fig. 7, which
+//! fitted against the 250 classified points of that paper's Fig. 7. They
 //! agree with its classification on 72% of them: essentially all of its
 //! braiding points and about half of its turbulent ones. The bias is towards
 //! calling a point braiding, so a prediction of braiding is worth checking and
@@ -37,7 +37,7 @@ use crate::boundary::Epitrochoid;
 /// ```
 ///
 /// Three and one for the cardioid, four and two for the nephroid. None of it is
-/// imposed: the boundary condition carries winding number one, the same as a
+/// imposed: the boundary condition has winding number one, the same as a
 /// disk's, and the `-1/2` defects are pinned dynamically.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DefectPopulation {
@@ -68,8 +68,7 @@ pub fn topological_defects(epi: &Epitrochoid) -> DefectPopulation {
 /// `r = 99` and 0.0018 for a nephroid at `r = 49`, four orders of magnitude
 /// below any coherence length a lattice can resolve. The regularisation is
 /// therefore invisible to the physics: the cusps are sharp at every usable
-/// `ell_c`, which is why they pin a `-1/2` at every parameter point rather than
-/// only at sharp ones.
+/// `ell_c`, which is why they pin a `-1/2` at every parameter point.
 pub fn cusp_radius(epi: &Epitrochoid, r: f64) -> f64 {
     let m = 2.0 * epi.q - 1.0;
     if m <= 1.0 {
@@ -91,8 +90,8 @@ pub struct RegimeConstants {
     pub c_core: f64,
     /// Least motility number `ell_c / ell_a^2` at which defects move.
     pub m_arrest: f64,
-    /// Cores the domain holds is `c_room / ell_c^2`. Nucleation needs room for
-    /// two more, which is what puts turbulence at small `ell_c`.
+    /// The number of cores the domain accommodates is `c_room / ell_c^2`. Nucleation needs room for
+    /// two more, and that puts turbulence at small `ell_c`.
     pub c_room: f64,
 }
 
@@ -124,7 +123,7 @@ pub enum Regime {
     /// Activity nucleates pairs, so the defect count is not constant and no
     /// braid closes.
     Turbulent,
-    /// A fixed set of mobile `+1/2` defects, which is what braids.
+    /// A fixed set of mobile `+1/2` defects, and that is what braids.
     Braiding,
 }
 
@@ -145,8 +144,8 @@ pub struct Prediction {
 
 /// Fraction of the interior with its nematic order destroyed.
 ///
-/// Cores laid down at random cover `1 - exp(-N pi ell_c^2)` rather than
-/// `N pi ell_c^2`, since they overlap. At the coherence lengths of Fig. 7 that
+/// Cores laid down at random cover `1 - exp(-N pi ell_c^2)`, which is below
+/// `N pi ell_c^2` because they overlap. At the coherence lengths of Fig. 7 that
 /// is the difference between predicting 58% and predicting 44%, against a
 /// measured 42%.
 ///

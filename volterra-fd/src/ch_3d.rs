@@ -1,12 +1,12 @@
 #![allow(clippy::needless_range_loop)]
 // ~/volterra/volterra-solver/src/ch_3d.rs
 
-//! ETD (exponential time differencing) integrator for the Cahn-Hilliard equation
+//! ETD (exponential time differencing) integrator for the Cahn–Hilliard equation
 //! on a 3D periodic grid.
 //!
 //! ## Physics
 //!
-//! The Cahn-Hilliard equation governs lipid concentration φ_l:
+//! The Cahn–Hilliard equation governs lipid concentration φ_l:
 //!
 //! ```text
 //! ∂_t φ = M_l ∇²μ
@@ -37,7 +37,7 @@
 //!
 //! where L = -M_l κ_CH k⁴ and N̂ = -k² × FFT[M_l(a_CH φ + b_CH φ³ - χ_MS Tr(Q²))]
 //!
-//! The ETD1 exact update (Cox-Matthews):
+//! The ETD1 exact update (Cox–Matthews):
 //! ```text
 //! φ̂_new = φ̂ e^{L dt}  +  N̂ (e^{L dt} - 1) / L     (L ≠ 0)
 //! φ̂_new = φ̂ + dt N̂                                  (k = 0, DC mode)
@@ -51,7 +51,7 @@ use volterra_core::{QField3D, ScalarField3D};
 // Public API
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Advance the Cahn-Hilliard concentration field φ by one ETD step.
+/// Advance the Cahn–Hilliard concentration field φ by one ETD step.
 ///
 /// Uses ETD1 (exponential time differencing, first-order) to handle the stiff
 /// biharmonic operator exactly while treating the nonlinear part explicitly.
@@ -260,7 +260,7 @@ fn wavenumber(idx: usize, n: usize, dx: f64) -> f64 {
     theta.sin() / dx
 }
 
-/// Advance the enriched Cahn-Hilliard concentration field φ by one ETD step.
+/// Advance the enriched Cahn–Hilliard concentration field φ by one ETD step.
 ///
 /// Implements the Approach B free energy:
 ///
@@ -588,13 +588,13 @@ mod tests {
         );
     }
 
-    /// Cahn-Hilliard must conserve the spatial mean (total concentration).
+    /// Cahn–Hilliard must conserve the spatial mean (total concentration).
     ///
     /// When a_ch = b_ch = chi_ms = 0, the nonlinear part N = 0 everywhere,
     /// so the equation reduces to pure linear diffusion. In that case the
     /// DC Fourier mode is unchanged by both the ETD step (Euler with N̂=0)
     /// and the non-DC step (multiplied by exp(L dt) with L real and negative,
-    /// but the DC mode is skipped (it uses the Euler branch, which gives
+    /// but the DC mode is skipped (it uses the Euler branch, giving
     /// φ̂_new[DC] = φ̂[DC] + 0 = φ̂[DC]). The spatial mean equals
     /// φ̂[DC] / N, so it is exactly conserved.
     #[test]

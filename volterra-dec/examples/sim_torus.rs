@@ -1,6 +1,6 @@
 //! Wet active nematic on a torus (T^2 embedded in R^3).
 //!
-//! Full Beris-Edwards + Stokes on a torus mesh with variable Gaussian
+//! Full Beris–Edwards + Stokes on a torus mesh with variable Gaussian
 //! curvature. K > 0 on the outer equator, K < 0 on the inner equator.
 
 use std::path::Path;

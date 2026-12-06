@@ -5,7 +5,7 @@
 //! (arXiv:2607.10234) confine their active nematic in: a liquid-crystal double
 //! emulsion, where a scalar phase field `phi` marks the interior of a cylinder
 //! and the nematic lives where `phi = phi_0`. The confining surface is a level
-//! set of `phi` rather than a meshed boundary, so a curved wall needs no
+//! set of `phi`, with no meshed boundary, so a curved wall needs no
 //! boundary geometry at all, and anchoring on it is a term in the free energy:
 //!
 //! ```text
@@ -17,14 +17,14 @@
 //!
 //! # Why the phase field is static here
 //!
-//! `phi` obeys a Cahn-Hilliard equation in general. The reference's own
+//! `phi` obeys a Cahn–Hilliard equation in general. The reference's own
 //! protocol evolves it for `10^4` steps to relax the interface and then
 //! **freezes it**, initialises `Q` at random, relaxes that, and only then
 //! switches on activity. Nothing after the freeze moves `phi`. So reproducing
 //! that protocol needs the equilibrium profile and not the equation that
-//! reaches it, which [`PhaseField3D::capped_cylinder`] writes down in closed
-//! form. `crate::ch_3d` carries a Cahn-Hilliard integrator for a different free
-//! energy (a lipid field coupled to `Tr(Q^2)`), and is not what this uses.
+//! reaches it. [`PhaseField3D::capped_cylinder`] writes the profile down in closed
+//! form. `crate::ch_3d` has a Cahn–Hilliard integrator for a different free
+//! energy (a lipid field coupled to `Tr(Q^2)`), and this module does not use it.
 //!
 //! # Free-energy convention
 //!
@@ -35,7 +35,7 @@
 //! (A0/2)(1 - chi/3) Q_ab Q_ab  -  (A0 chi/3) Q_ab Q_bc Q_ca  +  (A0 chi/4) (Q_ab Q_ab)^2
 //! ```
 //!
-//! which is the `a Tr(Q^2) + b Tr(Q^3) + c (Tr Q^2)^2` volterra already carries,
+//! the `a Tr(Q^2) + b Tr(Q^3) + c (Tr Q^2)^2` form volterra already has,
 //! at
 //!
 //! ```text
@@ -266,9 +266,9 @@ impl Default for ConfinedLdg {
 /// `H = kappa lap Q - 2a Q - 4c Tr(Q^2) Q - 3b [Q^2 - Tr(Q^2)/3 I] + H_anchor`,
 /// with `(a, b, c)` evaluated per site from the local `chi(phi)`, so the
 /// exterior sits below `chi_cr` and relaxes to `Q = 0` while the interior orders.
-/// The bulk terms are the same ones [`crate::mol_field_3d`] carries, written
+/// The bulk terms are the same ones [`crate::mol_field_3d`] has, written
 /// against its `f = a Tr(Q^2) + b Tr(Q^3) + c (Tr Q^2)^2` convention, with the
-/// coefficients allowed to vary in space rather than fixed for the field.
+/// coefficients allowed to vary in space and are not fixed for the field.
 ///
 /// `Gamma` is not applied here, matching `mol_field_3d`'s own split.
 pub fn molecular_field_confined_3d(
@@ -312,8 +312,8 @@ pub fn molecular_field_confined_3d(
 /// One explicit relaxation step of the confined nematic, with no flow.
 ///
 /// `Q <- Q + dt Gamma H`. The reference relaxes `Q` this way to its free-energy
-/// minimum on a frozen `phi` before any activity is switched on, which is the
-/// stage this reproduces.
+/// minimum on a frozen `phi` before any activity is switched on. This function
+/// reproduces that stage.
 pub fn relax_step_confined_3d(q: &mut QField3D, phase: &PhaseField3D, p: &ConfinedLdg, dt: f64) {
     let h = molecular_field_confined_3d(q, phase, p);
     let step = dt * p.gamma;
@@ -385,7 +385,7 @@ mod confinement_tests {
     }
 
     // An odd grid puts the box centre on a lattice point, so the cylinder axis
-    // and the +x wall midpoint are sites rather than half-cell offsets.
+    // and the +x wall midpoint are sites.
     const N: usize = 49;
     const C: usize = 24;
 
@@ -393,7 +393,7 @@ mod confinement_tests {
     fn cylinder_is_full_inside_and_empty_outside() {
         let f = PhaseField3D::capped_cylinder(N, N, N, 1.0, 10.0, 24.0, PHI_0, 2.0);
         // The interface is diffuse, so the interior approaches phi_0 as tanh
-        // rather than reaching it: at five interface widths from the wall the
+        // and stops short of it: at five interface widths from the wall the
         // shortfall is 1 - tanh(5), about 9e-5.
         let centre = f.phi[f.idx(C, C, C)];
         assert!(
@@ -541,7 +541,7 @@ mod confinement_tests {
     #[test]
     fn relaxation_lowers_the_free_energy_monotonically() {
         // A gradient flow on a frozen phi must not increase the energy it
-        // descends, which is the check that the molecular field is the
+        // descends. That checks that the molecular field is the
         // variation of the energy it claims to be.
         let n = 24;
         let p = ConfinedLdg::default();

@@ -14,7 +14,7 @@ Constants:
     C     =  K / 81.0
 
 Field layout (Python side): arr[x, y, c] with C-order numpy arrays.
-Output files: one value per line, row-major over (x, y, c) — matches
+Output files: one value per line, row-major over (x, y, c), matching
 Rust's flat index (x*ly + y)*2 + c.
 
 Pi_A is scalar [x, y]: output row-major over (x, y).

@@ -266,9 +266,9 @@ pub fn apply_q_boundary_conditions(q: &mut [f64], bnd: &Boundary, s0: f64, net_c
                 // Q for the tangent director. The Python writes
                 //   Q[x,y,0] = S0 * (nny**2 - 1/2)
                 //   Q[x,y,1] = S0 * (-nnx * nny)
-                // which is the traceless-symmetric form Q_ij = S0*(n_i n_j - delta_ij/2)
+                // the traceless-symmetric form Q_ij = S0*(n_i n_j - delta_ij/2)
                 // evaluated at n = (nny, -nnx): the outward normal turned through a
-                // right angle, which is the tangent.
+                // right angle, giving the tangent.
                 q[vi(x, y, ly, 0)] = s0 * (nny * nny - 0.5);
                 q[vi(x, y, ly, 1)] = s0 * (-nnx * nny);
             }

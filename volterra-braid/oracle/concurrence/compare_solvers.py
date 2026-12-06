@@ -7,7 +7,7 @@
 Both solvers are run on the nephroid at the published phase point and read for
 the same three quantities: the defect complement, the net charge, and the braid
 the positive cores trace. The fields diverge pointwise, since the system is
-chaotic, so the comparison is on the invariants rather than on the trajectory.
+chaotic, so the comparison uses the invariants and ignores the trajectory.
 
 The point. The published pair `(l_a, l_c) = (0.0128, 0.0766)` maps to lattice
 units through the per-shape divisor `0.764031 Lx`, giving `als = 2` and
@@ -15,10 +15,10 @@ units through the per-shape divisor `0.764031 Lx`, giving `als = 2` and
 constants, `dt = 1e-4`, and the same 500-step frame cadence.
 
 Matching the WALL is what makes the two comparable. The lattice mask at
-`d = 0.99` imposes a charge of `+1`, so the mesh is run at `d = 0.9`, which
-imposes `+1` as well and needs no cusp treatment; at `d = 1` the mesh imposes
-`+2` and holds four positive cores with no negative ones, which is a different
-boundary condition rather than a different answer.
+`d = 0.99` imposes a charge of `+1`, so the mesh is run at `d = 0.9`. That
+imposes `+1` as well and needs no cusp treatment. At `d = 1` the mesh imposes
+`+2` and has four positive cores with no negative ones: a different boundary
+condition and no different answer.
 
 Measured over 120000 steps, 240 frames:
 
@@ -115,7 +115,7 @@ def read_reference(qdir, lx, k=2, d=0.99):
 
     The mask is the reference's own in-bound test, transcribed. Reading these
     with `braid_detect_defects` and an angle-sized threshold returns nothing on
-    a settled field, which is why the winding detector is used here.
+    a settled field, so this reader uses the winding detector.
     """
     import volterra as v
     from scipy.optimize import fsolve
@@ -160,7 +160,7 @@ def run_mesh(lx=200, steps=120_000, every=500, seed=0):
     # `h_bulk = 4.0` sits well inside the cap the core sets, `ncl / 2 = 5.85`,
     # and it is the value the numbers in the README were measured at. Element
     # quality is not monotone in it: 3.90 gives a minimum angle of 12.4 degrees
-    # where 4.0 gives 24.3, so the value is pinned rather than derived.
+    # where 4.0 gives 24.3, so the value is pinned and not derived.
     h_bulk = 4.0
     mesh = v.confined_mesh(curve, h_bulk=h_bulk, h_min=min(max(r_cusp / 4, 0.05), h_bulk))
     charge, worst, over = mesh.imposed_charge(1.0)

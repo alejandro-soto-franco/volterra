@@ -1,6 +1,6 @@
 //! Wet active nematic on S^2 (unit sphere).
 //!
-//! Runs the full Beris-Edwards + Stokes DEC solver on an icosahedral mesh
+//! Runs the full Beris–Edwards + Stokes DEC solver on an icosahedral mesh
 //! with Weitzenboeck curvature correction K = 1 (unit sphere).
 //! Writes .npy snapshots and mesh.json for the visualisation pipeline.
 //!

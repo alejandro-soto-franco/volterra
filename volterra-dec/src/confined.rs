@@ -2,18 +2,18 @@
 //!
 //! `epitrochoid.rs` samples the true epicycloid and fills the interior with a
 //! regular grid, then triangulates the union. That puts the boundary vertices on
-//! the curve exactly, which is the point of a mesh, but wherever the grid meets
-//! the curve at a shallow incidence the Delaunay triangulation of the union has
-//! no choice but to emit a sliver: measured min angle falls from 0.60 degrees at
-//! spacing 4 to 0.09 degrees at spacing 0.5, so refinement makes it worse. The DEC
-//! cotangent Laplacian carries the weight `(cot a + cot b) / 2` per edge, and
+//! the curve exactly. Wherever the grid meets the curve at a shallow incidence
+//! the Delaunay triangulation of the union must emit a sliver: measured min angle
+//! falls from 0.60 degrees at
+//! spacing 4 to 0.09 degrees at spacing 0.5, so refinement makes it worse. The
+//! DEC cotangent Laplacian has the weight `(cot a + cot b) / 2` per edge, and
 //! `cot 179.7 = -191`, so a sliver costs the discrete maximum principle and lets
 //! the order parameter overshoot into a core the physics never put there.
 //!
 //! This module fixes three things at once.
 //!
 //! **The regularisation `d` is a parameter.** `epitrochoid.rs` hard-codes the true
-//! cusp. The tip's radius of curvature is `3 R (1 - d)^2 / 8`, which vanishes
+//! cusp. The tip's radius of curvature is `3 R (1 - d)^2 / 8`, vanishing
 //! quadratically, and at `d = 1` the domain fails to be Lipschitz: the interior
 //! angle at the tip is zero, no mesh of bounded aspect ratio exists there, and the
 //! regularity of the solution is delicate in its own right. The defensible study
@@ -28,9 +28,9 @@
 //! everywhere except the tip, where it reaches 297 per cent. Here the step is
 //! chosen so the arc never exceeds a set fraction of the local radius.
 //!
-//! **The interior is layered, then filled.** Points march inward from each
-//! boundary sample along the inward normal at a geometric rate, thinning along the
-//! wall as they go so each layer stays near-isotropic, until the local size
+//! **The interior is layered, then filled.** Points advance inward from each
+//! boundary sample along the inward normal at a geometric rate, thinning along
+//! the wall as they go so each layer stays near-isotropic, until the local size
 //! reaches the bulk size. The remainder is filled by dart throwing at the bulk
 //! size. Both steps place points at a controlled spacing from their neighbours, so
 //! the Delaunay triangulation of the result has no reason to produce a sliver, and
@@ -116,7 +116,7 @@ impl Epitrochoid {
         ]
     }
 
-    /// `|r'(u)|`, which collapses to `3 a (1 - d)` at a cusp of the nephroid.
+    /// `|r'(u)|`, equal to `3 a (1 - d)` at a cusp of the nephroid.
     pub fn speed(&self, u: f64) -> f64 {
         let p = self.d1(u);
         (p[0] * p[0] + p[1] * p[1]).sqrt()
@@ -136,9 +136,9 @@ impl Epitrochoid {
 
     /// Radius of curvature at a cusp.
     ///
-    /// For the nephroid it is `3 a (1 - d)^2 / |3d - 1|` with `a = r / 4`, which
-    /// reduces to `3 a (1 - d)^2 / 2` only in the limit `d -> 1`. Using the limit
-    /// away from it is wrong by a factor of four at `d = 0.5`.
+    /// For the nephroid it is `3 a (1 - d)^2 / |3d - 1|` with `a = r / 4`,
+    /// reducing to `3 a (1 - d)^2 / 2` only in the limit `d -> 1`. Using the
+    /// limit away from it is wrong by a factor of four at `d = 0.5`.
     pub fn cusp_radius(&self) -> f64 {
         if self.cusps() == 0 {
             return f64::INFINITY;
@@ -153,7 +153,7 @@ impl Epitrochoid {
     /// `w(u) = exp(i u)(1 + d exp(i k u))` whose second factor has real part at
     /// least `1 - d > 0` and therefore contributes no turning. `(k + 2)/2` at
     /// `d = 1`, where `w = 2 cos(k u/2) exp(i (k+2) u/2)` and the `k` sign
-    /// changes of the cosine are the cusps, which a line field cannot see.
+    /// changes of the cosine are the cusps, invisible to a line field.
     ///
     /// A mesh reads this number only when it resolves the tip. See
     /// [`Epitrochoid::aliasing_deficit`].
@@ -224,9 +224,8 @@ impl Epitrochoid {
     /// Whether every boundary sampling reads the same winding, however coarse.
     ///
     /// True below the threshold `d_c(k)` where the deficit reaches a half turn.
-    /// Above it a boundary that steps across a tip in one go reads
-    /// `(k + 2)/2` instead of `1`, which is what every `d = 0.99` production run
-    /// does.
+    /// Above it a boundary that steps across a tip in one go reads `(k + 2)/2`
+    /// and not `1`, as every `d = 0.99` production run does.
     pub fn winding_is_sampling_independent(&self) -> bool {
         self.aliasing_deficit() <= PI
     }
@@ -286,8 +285,8 @@ impl Epitrochoid {
         let n = [-t[1], t[0]];
         let p = self.point(u);
         // The curve is traced anticlockwise, so the left normal points inward;
-        // rather than rely on that, take the candidate that moves towards the
-        // centroid of the whole curve, which is the origin by symmetry.
+        // take the candidate that moves towards the centroid of the whole curve,
+        // the origin by symmetry, and do not rely on that.
         let towards = -(p[0] * n[0] + p[1] * n[1]);
         if towards >= 0.0 { n } else { [-n[0], -n[1]] }
     }
@@ -298,27 +297,27 @@ impl Epitrochoid {
     ///
     /// This is the sharp treatment, and it is the one the index law needs. A
     /// re-entrant cusp has interior angle `2 pi`, so it contributes `-pi` to the
-    /// boundary's total turning and the tangent's turning number is `k/2 + 1`
-    /// rather than 1: the nephroid imposes 2, not 1, and each cusp then holds a
+    /// boundary's total turning and the tangent's turning number is `k/2 + 1` and
+    /// not 1: the nephroid imposes 2, not 1, and each cusp then has a
     /// `-1/2` surface defect, leaving the interior at `4 x (1/2) - 2 x (1/2) = +1`.
     /// That is `(k+2, k)`. Rounding the cusp, by a chord or a fillet or a `d < 1`
     /// curve, drops the turning number to 1 and takes the `k` negative defects
     /// with it, after which `(2, 0)` satisfies the topology perfectly well and
     /// nothing pins at the wall.
     ///
-    /// The obstruction is not the corner, which a polygon vertex represents
-    /// exactly at zero cost. It is the EXTERIOR spike between the branches: they
+    /// A polygon vertex represents the corner exactly. The difficulty is the
+    /// EXTERIOR spike between the branches: they
     /// separate as `8 a eps^3` while running `3 a eps^2` along, so one element
     /// from the tip the walls are half an element apart and no mesh of that size
     /// fits between them. Sampling down to a one-element separation and closing
-    /// on the exact cusp point leaves the corner intact and no sub-element
-    /// feature behind it, which is what the reference lattice's mask does by
-    /// simply not resolving the spike below one cell.
+    /// on the exact cusp point leaves the corner intact with no sub-element
+    /// feature after it. The reference lattice's mask does the same by not
+    /// resolving the spike below one cell.
     ///
     /// Zero when the curve has no cusp, and for `edge <= 0`.
     pub fn cusp_edge_param(&self, edge: f64) -> f64 {
-        // `!(edge > 0.0)` catches NaN as well as non-positive, which is the
-        // point: an unset or malformed edge length must fall through here.
+        // `!(edge > 0.0)` catches NaN as well as non-positive, so an unset or
+        // malformed edge length falls through here.
         #[allow(clippy::neg_cmp_op_on_partial_ord)]
         if self.cusps() == 0 || !(edge > 0.0) {
             return 0.0;
@@ -349,8 +348,8 @@ impl Epitrochoid {
 ///
 /// Every geometric quantity is the analytic one already written above; the
 /// trait adds the cusp parameters as the features to grade towards, and the
-/// statement that the arcs between them are congruent, which is what lets the
-/// boundary be sampled symmetrically.
+/// statement that the arcs between them are congruent, so the boundary can be
+/// sampled symmetrically.
 impl PlaneCurve for Epitrochoid {
     fn point(&self, u: f64) -> [f64; 2] {
         Epitrochoid::point(self, u)
@@ -380,7 +379,7 @@ pub struct MeshOpts {
     pub h_bulk: f64,
     /// Smallest element size, used at the tip. Set from the cusp radius.
     pub h_min: f64,
-    /// Geometric growth of element size per layer, marching inward.
+    /// Geometric growth of element size per layer, moving inward.
     pub grade: f64,
     /// Boundary arc as a fraction of the local radius of curvature.
     pub boundary_frac: f64,
@@ -440,7 +439,7 @@ pub struct MeshQuality {
     /// Smallest angle over all triangles, in degrees. Above 25 is workable.
     pub min_angle_deg: f64,
     pub max_angle_deg: f64,
-    /// Triangles with an angle past a right angle, which give a negative
+    /// Triangles with an angle past a right angle, each giving a negative
     /// cotangent weight on the opposite edge.
     pub obtuse: usize,
     /// The most negative cotangent weight in the Laplacian, in units of the
@@ -489,8 +488,8 @@ fn arc_step<C: PlaneCurve + ?Sized>(curve: &C, u: f64, ds: f64, cap: f64) -> f64
         ((p[0] - p0[0]).powi(2) + (p[1] - p0[1]).powi(2)).sqrt()
     };
     let seed = (ds / curve.speed(u).max(1e-12)).min(cap);
-    // `!(seed > 0.0)` rejects NaN as well as a non-positive value, which is the
-    // point: a curve whose speed returns NaN must fall through to the bound.
+    // `!(seed > 0.0)` rejects NaN as well as a non-positive value, so a curve
+    // whose speed returns NaN falls through to the bound.
     #[allow(clippy::neg_cmp_op_on_partial_ord)]
     if !(seed > 0.0) {
         return cap;
@@ -507,9 +506,8 @@ fn arc_step<C: PlaneCurve + ?Sized>(curve: &C, u: f64, ds: f64, cap: f64) -> f64
         return hi;
     }
     // The chord rises from zero and the bracket now straddles the target, so
-    // bisection finishes it. The chord is not monotone over a whole circuit,
-    // which is why the bracket is grown from a local seed rather than set to
-    // the period.
+    // bisection finishes it. The chord is not monotone over a whole circuit, so
+    // the bracket is grown from a local seed and not set to the period.
     let (mut lo, mut hi) = (0.0_f64, hi);
     for _ in 0..60 {
         let mid = 0.5 * (lo + hi);
@@ -520,9 +518,8 @@ fn arc_step<C: PlaneCurve + ?Sized>(curve: &C, u: f64, ds: f64, cap: f64) -> f64
 
 /// Local target size: the bulk size, reduced towards `h_min` near a cusp.
 ///
-/// The reduction is geometric in the distance to the nearest cusp, which is what
-/// makes the element count grow with the logarithm of the grading ratio rather
-/// than with its square.
+/// The reduction is geometric in the distance to the nearest cusp, so the element
+/// count grows with the logarithm of the grading ratio and not with its square.
 fn target_size(p: [f64; 2], cusps: &[[f64; 2]], o: &MeshOpts) -> f64 {
     // A cusp gentler than the bulk size needs no refinement, so the floor is the
     // smaller of the two: clamping to a floor above the ceiling would panic, and a
@@ -543,10 +540,10 @@ fn target_size(p: [f64; 2], cusps: &[[f64; 2]], o: &MeshOpts) -> f64 {
 ///
 /// The epitrochoid is symmetric about every cusp AND every tip, so one such arc
 /// generates the whole boundary by reflection and rotation. Building it that way
-/// rather than walking once round makes the sampling exactly symmetric: walking
-/// round leaves the stride wherever the previous step ended, and beside a cusp
+/// makes the sampling exactly symmetric, where walking once round does not:
+/// walking round leaves the stride wherever the previous step ended, and beside a cusp
 /// that gave edges of 0.60 approaching against 1.24 leaving, a factor of two at
-/// the one feature whose symmetry holds a defect in place.
+/// the one feature whose symmetry pins a defect in place.
 fn cusp_to_tip_offsets<C: PlaneCurve + ?Sized>(curve: &C, o: &MeshOpts, trunc: f64) -> Vec<f64> {
     let feats = curve.features();
     let half = 0.5 * curve.period() / feats.len() as f64;
@@ -593,9 +590,9 @@ fn cusp_to_tip_offsets<C: PlaneCurve + ?Sized>(curve: &C, o: &MeshOpts, trunc: f
 /// radius, nor the local target size.
 ///
 /// Two constructions. With `cusp_edge` set the curve has true cusps and the
-/// boundary is built from one cusp-to-tip arc, reflected and rotated, which is
-/// exactly symmetric. Otherwise it walks once round, which is what every smooth
-/// `d < 1` mesh was calibrated against.
+/// boundary is built from one cusp-to-tip arc, reflected and rotated, so it is
+/// exactly symmetric. Otherwise it walks once round, as every smooth `d < 1` mesh
+/// was calibrated against.
 fn sample_boundary<C: PlaneCurve + ?Sized>(curve: &C, o: &MeshOpts) -> (Vec<[f64; 2]>, Vec<f64>) {
     let feats = curve.features();
     let sharp = if curve.feature_symmetric() && !feats.is_empty() {
@@ -654,15 +651,15 @@ fn sample_boundary_walk<C: PlaneCurve + ?Sized>(
         // the triangle spanning the long edge beside the short ones is thin by
         // construction: on the cardioid at `d = 0.9` the wall spacing was
         // bimodal at 0.037 and 1.6 with nothing between, and the worst triangles
-        // all had one edge of exactly `h_bulk`. Capping the growth per step
-        // makes the spacing Lipschitz, which is the property the interior size
+        // all had one edge of exactly `h_bulk`. Capping the growth per step makes
+        // the spacing Lipschitz, the property the interior size
         // field then inherits.
         if let Some(prev) = last_ds {
             ds = ds.min(prev * o.grade);
         }
         last_ds = Some(ds);
-        // Step the arc rather than the parameter, so a vanishing speed at a cusp
-        // lengthens the increment instead of truncating the arc.
+        // Step the arc and not the parameter, so a vanishing speed at a cusp
+        // lengthens the increment and does not truncate the arc.
         u += arc_step(curve, u, ds, period / 16.0);
     }
     // Drop a final sample that has wrapped onto the first.
@@ -681,7 +678,7 @@ fn sample_boundary_walk<C: PlaneCurve + ?Sized>(
 
 /// The element size the interior is filled at, read off the wall it has to meet.
 ///
-/// [`target_size`] grades towards a cusp POINT, which leaves the interior beside
+/// [`target_size`] grades towards a cusp POINT and leaves the interior beside
 /// a finely sampled stretch of wall filled at the bulk size. The triangle
 /// spanning two close wall vertices and one distant interior vertex is then a
 /// sliver, and the smoother cannot repair it because both of its short-edge
@@ -698,7 +695,7 @@ fn sample_boundary_walk<C: PlaneCurve + ?Sized>(
 /// for `s_k` the wall's own spacing at sample `k`, so the fill beside a fine
 /// stretch of wall is fine and coarsens inward at the grading rate. Only sources
 /// within `(h_bulk - floor) / (grade - 1)` can pull the value below the bulk
-/// size, which bounds the query.
+/// size, and that bounds the query.
 /// A wall sample and the spacing the fill beside it has to match.
 type SizedSample = ([f64; 2], f64);
 
@@ -764,8 +761,8 @@ impl WallSizeField {
                 }
             }
         }
-        // The floor is the sampling floor rather than `h_min`, for the same
-        // reason: the wall may be finer than `h_min` where its curvature
+        // The floor is the sampling floor and not `h_min`, for the same reason:
+        // the wall may be finer than `h_min` where its curvature
         // demanded it, and the fill has to follow.
         h.clamp(self.floor, self.h_bulk)
     }
@@ -821,7 +818,7 @@ impl HashGrid {
 ///
 /// The ray is cast along `+x` and a crossing is counted when the edge straddles
 /// the ray's height, with the half-open convention on the endpoints so a vertex
-/// lying exactly on the ray is counted once rather than twice.
+/// lying exactly on the ray is counted once.
 fn inside(bpts: &[[f64; 2]], p: [f64; 2]) -> bool {
     let n = bpts.len();
     let mut c = false;
@@ -857,9 +854,9 @@ fn circumcircle(a: [f64; 2], b: [f64; 2], c: [f64; 2]) -> Option<([f64; 2], f64)
 
 /// Delaunay triangulation of `pts` restricted to the domain `bpts` bounds.
 ///
-/// Bowyer-Watson against a super-triangle, then every triangle whose centroid
+/// Bowyer–Watson against a super-triangle, then every triangle whose centroid
 /// falls outside the boundary polygon is discarded. That is what keeps the mesh
-/// off the exterior spike between the branches of a cusp, which is the whole
+/// off the exterior spike between the branches of a cusp. That is the whole
 /// difficulty of a re-entrant corner: the triangulation of the point set covers
 /// its convex hull, and only the domain test knows the notch is not domain.
 ///
@@ -923,7 +920,7 @@ fn triangulate(pts: &[[f64; 2]], bpts: &[[f64; 2]]) -> Vec<[usize; 3]> {
         if bad.is_empty() {
             continue;
         }
-        // Boundary of the cavity: edges held by exactly one bad triangle.
+        // Boundary of the cavity: edges owned by exactly one bad triangle.
         edges.clear();
         for &t in &bad {
             let tr = tris[t];
@@ -977,8 +974,7 @@ fn triangulate(pts: &[[f64; 2]], bpts: &[[f64; 2]]) -> Vec<[usize; 3]> {
 /// `worst_cot_weight` is the most negative `cot(theta) / 2` over every corner,
 /// which is the contribution a single triangle makes to the cotangent weight of
 /// the edge opposite it. Zero means no corner is obtuse and every weight in the
-/// Laplacian is non-negative, which is the condition for the discrete maximum
-/// principle.
+/// Laplacian is non-negative, the condition for the discrete maximum principle.
 fn quality(pts: &[[f64; 2]], tris: &[[usize; 3]], n_b: usize) -> MeshQuality {
     let mut min_angle = f64::MAX;
     let mut max_angle = f64::MIN;
@@ -1048,9 +1044,9 @@ fn quality(pts: &[[f64; 2]], tris: &[[usize; 3]], n_b: usize) -> MeshQuality {
 /// [`PlaneCurve`].
 ///
 /// Three stages. The boundary is sampled first and its points are the mesh's
-/// first `n_b` vertices, in order along the curve, which is what lets the
-/// anchoring index them directly. Layers then march inward from the wall, each
-/// offset by its own local size so the elements stay near-isotropic rather than
+/// first `n_b` vertices, in order along the curve, so the anchoring indexes them
+/// directly. Layers then advance inward from the wall, each offset by its own
+/// local size so the elements stay near-isotropic and do not
 /// stretching as the grading tightens. The remainder is filled by dart throwing
 /// against a hash grid, and the whole point set is triangulated, smoothed and
 /// re-triangulated.
@@ -1066,8 +1062,8 @@ pub fn confined_mesh<C: PlaneCurve + 'static>(curve: C, o: MeshOpts) -> Confined
     // can read the spacing it has to meet. `target_size` grades towards a cusp
     // point and knows nothing about how finely the wall beside it was sampled.
     let size = WallSizeField::new(&bpts, &o);
-    // The wall's own spacing at each sample, which is the unit the layer march
-    // strides in.
+    // The wall's own spacing at each sample, the unit the layer stride is
+    // measured in.
     let wall_spacing: Vec<f64> = (0..n_b)
         .map(|k| {
             let next = bpts[(k + 1) % n_b];
@@ -1081,8 +1077,8 @@ pub fn confined_mesh<C: PlaneCurve + 'static>(curve: C, o: MeshOpts) -> Confined
         grid.insert(*p, i);
     }
 
-    // Layers marching inward. At each layer the along-wall stride grows with the
-    // layer's own size, so the elements stay near-isotropic instead of becoming
+    // Layers advance inward. At each layer the along-wall stride grows with the
+    // layer's own size, so the elements stay near-isotropic and do not become
     // long and thin as the layer shortens.
     let normals: Vec<[f64; 2]> = bparams.iter().map(|&u| curve.inward_normal(u)).collect();
     let mut depth = vec![0.0_f64; n_b];
@@ -1218,9 +1214,8 @@ impl ConfinedMesh2 {
     /// it contributes `-pi` to the boundary's turning and the turning number is
     /// `k/2 + 1`: the nephroid imposes 2 where the same curve rounded imposes 1.
     ///
-    /// The interior then holds that whole number. An earlier revision of this
-    /// comment had the `k` cusps holding a `-1/2` surface defect each, bringing
-    /// the interior back to `+1`; the runs say otherwise. Final-frame census of
+    /// The interior then contains that whole number. The runs show that the `k`
+    /// cusps contribute no `-1/2` surface defect each. Final-frame census of
     /// `defects.tsv`, in half-charge units, against each run's own recorded
     /// `imposed_charge`:
     ///
@@ -1231,8 +1226,8 @@ impl ConfinedMesh2 {
     ///   trefoiloid d = 1.00   imposes 2.5   complement (6, 1)   interior +2.5
     /// ```
     ///
-    /// so sharpening the nephroid REMOVES its two `-1/2` cores rather than
-    /// binding them to the wall, and the interior total equals the imposed
+    /// so sharpening the nephroid REMOVES its two `-1/2` cores and does not bind
+    /// them to the wall, and the interior total equals the imposed
     /// charge on every run measured.
     pub fn imposed_charge(&self, q_anchor: f64) -> (f64, f64, usize) {
         let n = self.boundary_params.len();
@@ -1274,7 +1269,7 @@ mod tests {
     }
 
     /// Curve for the lattice-matched nephroid: the paper's own epicycloid at the
-    /// size that carries its effective system length.
+    /// size that gives its effective system length.
     fn latmatch() -> Epitrochoid {
         Epitrochoid {
             q: 2.0,
@@ -1340,7 +1335,7 @@ mod tests {
                 let n = c.inward_normal(u);
                 let step = [p[0] + 1e-3 * n[0], p[1] + 1e-3 * n[1]];
                 // Inside means nearer the centre than the wall along that ray,
-                // which for these shapes is simply a smaller radius.
+                // which for these shapes is a smaller radius.
                 assert!(
                     step[0].hypot(step[1]) < p[0].hypot(p[1]) + 1e-9,
                     "d = {d}, u = {u}: normal points outward"
@@ -1351,7 +1346,7 @@ mod tests {
 
     #[test]
     fn boundary_vertices_sit_on_the_curve() {
-        // The point of a conforming mesh. Every boundary vertex carries the
+        // The point of a conforming mesh. Every boundary vertex stores the
         // parameter it came from, and has to be that point of the curve.
         let c = neph(0.9);
         let m = confined_mesh(
@@ -1374,7 +1369,7 @@ mod tests {
     fn imposed_charge_equals_the_anchoring_winding() {
         // The whole reason for a conforming boundary: the charge the anchoring
         // imposes has to be the number it was asked for, at every d and for both
-        // anchoring windings, where the lattice gives +4 instead of +2.
+        // anchoring windings, where the lattice gives +4 and not +2.
         //
         // Every d here is below 1, so the curve is smooth and its turning number
         // is 1. A TRUE cusp is a different case and is tested separately.
@@ -1400,16 +1395,12 @@ mod tests {
 
     #[test]
     fn a_true_cusp_imposes_the_turning_number_its_corners_give_it() {
-        // The correction that cost an evening. A re-entrant cusp has interior
-        // angle `2 pi`, so it contributes `-pi` to the boundary's total turning:
-        // the smooth part must turn by `2 pi + k pi` and the tangent's turning
-        // number is `k/2 + 1`, which is 2 for the nephroid, NOT 1.
-        //
-        // That is not a defect to be repaired. Each cusp then holds a `-1/2`
-        // surface defect, and the interior is left at `4 x (1/2) - 2 x (1/2) = +1`,
-        // which is the index law `(k+2, k)`. Rounding the cusp drops the turning
-        // number to 1 and takes the k negative defects with it, after which
-        // `(2, 0)` satisfies the topology and nothing pins at the wall.
+        // A re-entrant cusp has interior angle `2 pi`, so it contributes `-pi`
+        // to the boundary's total turning: the smooth part must turn by
+        // `2 pi + k pi` and the tangent's turning number is `k/2 + 1`: 2 for the
+        // nephroid and NOT 1. Rounding the cusp drops the turning number to 1,
+        // and `(2, 0)` then satisfies the topology with nothing pinned at the
+        // wall.
         let c = latmatch();
         let (charge, worst, big) = confined_mesh(c, sharp_opts()).imposed_charge(1.0);
         assert!(
@@ -1420,8 +1411,8 @@ mod tests {
 
         // One cusp, and the law is the same: `k / 2 + 1` is 3/2 for the
         // cardioid. That is three mobile `+1/2` cores against the nephroid's
-        // four, which is the golden braid's three strands against the silver's
-        // four, and it is why the paper pairs each shape with the braid it does.
+        // four, the golden braid's three strands against the silver's four, and
+        // the paper pairs each shape with its braid for that reason.
         let (charge, worst, big) = confined_mesh(cardmatch(), sharp_opts()).imposed_charge(1.0);
         assert!(
             (charge - 1.5).abs() < 1e-6,
@@ -1485,7 +1476,7 @@ mod tests {
         let n = pts.len();
         for &uc in c.cusp_params().iter() {
             let cusp = c.point(uc);
-            // A vertex exactly on the cusp, which is what makes the corner exact.
+            // A vertex exactly on the cusp makes the corner exact.
             let k = (0..n)
                 .min_by(|&a, &b| {
                     let da = (pts[a][0] - cusp[0]).hypot(pts[a][1] - cusp[1]);
@@ -1538,8 +1529,8 @@ mod tests {
             // arc, reflected and rotated, so its symmetry is exact everywhere
             // and the test says so. The fillet path walks once round, and beyond
             // the tangency the stride is not mirrored: edge lengths differ by
-            // about fifteen percent, which moves sample points along the curve
-            // and never the curve. The centroid check below covers the domain.
+            // about fifteen percent. That moves sample points along the curve and
+            // never the curve. The centroid check below covers the domain.
             // The sharp path builds the whole boundary from one cusp-to-tip
             // arc, reflected and rotated, so its symmetry is exact everywhere.
             let span = f64::INFINITY;
@@ -1619,7 +1610,7 @@ mod tests {
     fn a_cusp_treatment_costs_little_area_and_nothing_at_all_when_off() {
         // Either treatment perturbs the domain, and it has to stay far below the
         // 0.9 percent the reference lattice's own staircased mask loses, or the
-        // geometry no longer carries the paper's effective system length.
+        // geometry no longer has the paper's effective system length.
         let c = latmatch();
         let a = c.r / (c.k() + 2.0);
         let exact = PI * a * a * (c.k() + 1.0) * ((c.k() + 1.0) + c.d * c.d);

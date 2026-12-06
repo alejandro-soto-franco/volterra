@@ -21,10 +21,10 @@
 //! ## Threading
 //!
 //! One thread per grid cell, indexed `idx = x * ly + y`, so `x = idx / ly` and
-//! `y = idx % ly`. The 2D grid is 100x100 in the runs this exists for, which is
-//! 10,000 cells and does not fill a modern device on its own; the batched entry
-//! points take a run index as the slowest dimension so a parameter sweep fills
-//! it instead.
+//! `y = idx % ly`. The 2D grid is 100x100 in the runs this exists for. That is
+//! 10,000 cells and does not fill a modern device on its own, so the batched
+//! entry points take a run index as the slowest dimension and a parameter
+//! sweep fills the device.
 
 use cuda_device::{DisjointSlice, kernel, thread};
 use cuda_host::cuda_module;
@@ -84,8 +84,7 @@ pub mod kernels {
     /// The same stencil applied to each component of a 2-vector field.
     ///
     /// Ports `volterra_fd::ops::laplacian_vector`. One thread per cell writes
-    /// both components, so the neighbour index arithmetic is shared rather than
-    /// repeated per component.
+    /// both components and shares the neighbour index arithmetic between them.
     #[kernel]
     #[allow(clippy::too_many_arguments)]
     pub fn laplacian_vector(
@@ -176,7 +175,7 @@ pub mod kernels {
     /// branch is on `u > 0` exactly as the CPU writes it, so a zero velocity
     /// takes the same side on both.
     ///
-    /// Accumulates, so `out` carries whatever the caller left in it.
+    /// Accumulates into `out`, which keeps whatever the caller left in it.
     #[kernel]
     #[allow(clippy::too_many_arguments)]
     pub fn upwind_advective(
@@ -218,8 +217,8 @@ pub mod kernels {
         let tmp_y = half * uy;
 
         // The x contribution lands first and the y contribution second, each
-        // added to the running value, which is the order the CPU writes as two
-        // separate `out[...] +=` statements. Summing the two terms before
+        // added to the running value, matching the two separate `out[...] +=`
+        // statements on the CPU. Summing the two terms before
         // adding them associates differently and lands one ulp away.
         if let Some(slot) = out.get_mut(tid) {
             for c in 0..2 {
@@ -241,11 +240,11 @@ pub mod kernels {
 
     /// The molecular field `H` and the co-rotation tensor `S`, in one pass.
     ///
-    /// Ports `volterra_fd::nematic::h_s_from_q`, which the CPU runs as two
-    /// passes: `laplacian_vector(q, h, K)` and then a per-cell correction that
-    /// subtracts the bulk Landau-de Gennes term and writes `S`. Both touch only
+    /// Ports `volterra_fd::nematic::h_s_from_q`. The CPU runs two passes:
+    /// `laplacian_vector(q, h, K)` and then a per-cell correction that
+    /// subtracts the bulk Landau–de Gennes term and writes `S`. Both touch only
     /// interior cells and neither reads what the other writes, so one thread
-    /// per cell does both and reads `q` once instead of twice.
+    /// per cell does both and reads `q` once.
     ///
     /// `h` is written only inside the mask, so its exterior keeps whatever the
     /// caller left there, matching the CPU.
@@ -327,8 +326,8 @@ pub mod kernels {
 
     /// The symmetric and antisymmetric stresses, in one pass.
     ///
-    /// Ports `volterra_fd::nematic::calculate_pi`, which the CPU runs as four
-    /// passes over the field: `Pi_S = -lambda H - zeta Q` everywhere, minus the
+    /// Ports `volterra_fd::nematic::calculate_pi`. The CPU makes four passes over
+    /// the field: `Pi_S = -lambda H - zeta Q` everywhere, minus the
     /// Ericksen stress inside the mask, plus `2 Tr[QH] Q` everywhere, and
     /// `Pi_A = 2 (Q0 H1 - H0 Q1)` everywhere. Each cell's value depends only on
     /// that cell and its neighbours, and the three writes to `Pi_S` happen in
@@ -398,8 +397,8 @@ pub mod kernels {
     /// One Jacobi sweep of the 9-point pressure Poisson stencil.
     ///
     /// Ports `volterra_fd::stokes::relax_pressure_inner_loop`. Reads only
-    /// `p_aux` and writes only `p`, which is what makes the sweep Jacobi and
-    /// what makes one thread per cell safe with no ordering between them.
+    /// `p_aux` and writes only `p`. That makes the sweep Jacobi and makes one
+    /// thread per cell safe with no ordering between threads.
     #[kernel]
     pub fn jacobi_sweep(
         p_aux: &[f64],
@@ -444,8 +443,8 @@ pub mod kernels {
 
     /// The non-divergence part of the pressure Poisson right-hand side.
     ///
-    /// Ports `volterra_fd::stokes::calculate_pressure_terms`, which
-    /// accumulates `div F - rho * (d_i u_j)(d_j u_i)` onto `rhs`.
+    /// Ports `volterra_fd::stokes::calculate_pressure_terms`. It accumulates
+    /// `div F - rho * (d_i u_j)(d_j u_i)` onto `rhs`.
     #[kernel]
     #[allow(clippy::too_many_arguments)]
     pub fn pressure_terms(
@@ -496,10 +495,10 @@ pub mod kernels {
 
     /// The velocity time derivative, in one pass.
     ///
-    /// Ports `volterra_fd::stokes::get_u_update`, which the CPU runs as three
-    /// passes accumulating into `dudt`: the viscous term `nu lap u`, the
+    /// Ports `volterra_fd::stokes::get_u_update`. The CPU makes three passes
+    /// accumulating into `dudt`: the viscous term `nu lap u`, the
     /// convective term by upwind advection, and the pressure and stress
-    /// gradients. They accumulate in that order, which this keeps.
+    /// gradients. This kernel accumulates in the same order.
     #[kernel]
     #[allow(clippy::too_many_arguments)]
     pub fn u_update(
@@ -593,8 +592,8 @@ pub mod kernels {
 
     /// No-slip: zero the velocity on every boundary cell.
     ///
-    /// Ports `volterra_fd::bc::apply_u_boundary_conditions`, which sets both
-    /// components to zero at any cell carrying a normal in either layer.
+    /// Ports `volterra_fd::bc::apply_u_boundary_conditions`. It sets both
+    /// components to zero at any cell with a normal in either layer.
     #[kernel]
     #[allow(clippy::too_many_arguments)]
     pub fn apply_u_bc(
@@ -662,9 +661,9 @@ pub mod kernels {
             return;
         };
 
-        // Written out rather than as `nx.clamp(-1.0, 1.0)`: clamp asserts that
-        // its bounds are ordered, and a panic path in device code is worth
-        // avoiding for a comparison the compiler would fold anyway.
+        // Written out in place of `nx.clamp(-1.0, 1.0)`: clamp asserts that its
+        // bounds are ordered, and a panic path in device code is worth avoiding
+        // for a comparison the compiler would fold anyway.
         #[allow(clippy::manual_clamp)]
         let clamped = if nx > 1.0 {
             1.0
@@ -685,7 +684,7 @@ pub mod kernels {
         }
     }
 
-    /// The molecular-field boundary condition that holds `dQ/dt` at zero on the
+    /// The molecular-field boundary condition that sets `dQ/dt` to zero on the
     /// wall.
     ///
     /// Ports `volterra_fd::bc::apply_h_boundary_conditions`. The one-sided
@@ -855,8 +854,8 @@ pub mod kernels {
     ///
     /// Ports `volterra_fd::step::get_q_update`: `dQ = H/gamma + S` at every
     /// cell, then minus the upwind advection inside the mask. The first part
-    /// carries no mask and the second does, which is why the mask test sits
-    /// where it does rather than at the top.
+    /// has no mask and the second does, so the mask test sits between them.
+    /// It is not at the top.
     #[kernel]
     #[allow(clippy::too_many_arguments)]
     pub fn q_update(
@@ -1009,8 +1008,8 @@ pub mod kernels {
 
     /// `field += dt * rate`, over a 2-vector field with no mask.
     ///
-    /// Ports both integrate steps of `update_step_inner`, which advance `Q` by
-    /// `dQ` and `u` by `du/dt` over every cell.
+    /// Ports both integrate steps of `update_step_inner`: `Q` advances by `dQ`
+    /// and `u` by `du/dt` over every cell.
     #[kernel]
     pub fn integrate(rate: &[f64], len: u32, dt: f64, mut field: DisjointSlice<f64>) {
         let tid = thread::index_1d();

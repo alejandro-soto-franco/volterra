@@ -2,7 +2,7 @@
 //!
 //! A tangentially anchored line field in a simply connected domain has total
 //! index equal to the winding of the boundary line field, so the wall fixes how
-//! many defects the domain must hold before any physics runs. For the
+//! many defects the domain must have before any physics runs. For the
 //! epitrochoid the tangent traces `w(u) = exp(i u)(1 + d exp(i k u))` and that
 //! winding is
 //!
@@ -20,12 +20,12 @@
 //! `2 arcsin(d)` and back, and a boundary step spanning the swing books the
 //! wrong branch and adds a half turn. `Epitrochoid::aliasing_deficit` measures
 //! how much one step can accumulate, and the reading is spacing-dependent
-//! exactly when that exceeds a half turn, which fixes a threshold
+//! exactly when that exceeds a half turn. That fixes a threshold
 //! `d_c(k)` bracketed by `1/sqrt(2)` and `sin(pi (k+2)/(4(k+1)))`.
 //!
 //! So there are three regimes and all three are tested here: a true cusp, a
 //! boundary that resolves a blunted tip, and the production spacing, which does
-//! not. Every `d = 0.99` run therefore integrates a cusped wall, and its
+//! not resolve it. Every `d = 0.99` run therefore integrates a cusped wall, and its
 //! recorded `imposed_charge` says so.
 //!
 //! The exact statements are machine-checked in
@@ -219,7 +219,7 @@ fn a_misreading_is_always_a_whole_number_of_half_turns() {
     // The shape of the error, across the family. A boundary either follows a
     // tip's swing or steps over it, so what it reports is `1 + j/2` for `j` the
     // count of tips it stepped over, and nothing between. `j = 0` whenever the
-    // deficit stays below a half turn, which is the direction the criterion
+    // deficit stays below a half turn, the direction the criterion
     // states without qualification.
     for (q, k, r) in SHAPES {
         let dc = Epitrochoid::alias_threshold(k);
@@ -254,8 +254,8 @@ fn a_misreading_is_always_a_whole_number_of_half_turns() {
 fn the_production_spacing_starts_misreading_once_the_tip_falls_below_a_fortieth() {
     // Above the threshold a misreading is POSSIBLE, and whether a given boundary
     // realises it depends on where its samples land, so the onset in `d` is
-    // measured rather than derived. This mesher samples the wall at
-    // `boundary_frac` of the local radius of curvature, which follows the swing
+    // measured. This mesher samples the wall at
+    // `boundary_frac` of the local radius of curvature, and that follows the swing
     // on its own until the tip is small enough that the sampler stops keeping
     // up. Measured 2026-08-22 at the production spacing `h = 1`:
     //
@@ -296,7 +296,7 @@ fn the_production_spacing_starts_misreading_once_the_tip_falls_below_a_fortieth(
 fn the_cusp_radius_vanishes_only_at_d_equals_one() {
     // R_cusp = a c (1-d)^2 / |1 - c d| with c = k+1 and a = r/(k+2). It is the
     // radius the mesh grades towards, so a run at d < 1 has a finite tip and a
-    // run at d = 1 has a genuine cusp.
+    // run at d = 1 has a true cusp.
     for (q, k, r) in SHAPES {
         let sharp = Epitrochoid { q, d: 1.0, r }.cusp_radius();
         let round = Epitrochoid { q, d: 0.72, r }.cusp_radius();

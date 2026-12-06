@@ -2,7 +2,7 @@
 //! Euler run finds, on a case with a closed-form answer.
 //!
 //! Case: a spatially uniform director along z, so the Laplacian is exactly
-//! zero everywhere and only the bulk Landau-de Gennes term acts. With
+//! zero everywhere and only the bulk Landau–de Gennes term acts. With
 //! `zeta_eff = 0` (passive) the bulk molecular field for a uniaxial state
 //! `Q = S(nn - I/3)` is `H = Q * (-a_eff - (4/3) c S^2)`, using
 //! `Tr((nn-I/3)^2) = 2/3` for a unit director in 3D. The nonzero-`H` root is
@@ -15,7 +15,7 @@
 //! 0` (so `a_eff = a_landau`), `S0 = sqrt(1.5 / 18) = 0.288675...`.
 //!
 //! This is deliberately a case "where the answer is known": the closed-form
-//! `S0`, not just self-consistency between the two integrators.
+//! `S0`, which checks more than self-consistency between the two integrators.
 
 use volterra_core::ActiveNematicParams3D;
 use volterra_core::QField3D;
@@ -99,7 +99,7 @@ fn fire_and_long_euler_agree_on_the_analytic_equilibrium() {
         "FIRE and Euler equilibria disagree: fire={s_fire} euler={s_euler}"
     );
 
-    // Every site must agree, not just site 0 (the field started uniform and
+    // Every site must agree, including site 0 (the field started uniform and
     // has no spatial coupling in this case, so it must stay uniform).
     for k in 0..fire_result.q.len() {
         let s_k = scalar_order_param(&fire_result.q.q[k]);

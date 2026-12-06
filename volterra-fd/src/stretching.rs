@@ -13,9 +13,9 @@
 //!
 //! A curve stretched exponentially loses resolution exponentially, so a segment
 //! longer than `max_segment` is halved, repeatedly, at every step. The paper's
-//! own note that this becomes exponentially expensive in time, which is why
-//! they move to the E-tec ensemble algorithm for the parameter sweep, is the
-//! same cost: [`MaterialLine::points`] grows like `exp(h t)`. [`MaterialLine`]
+//! own note that this becomes exponentially expensive in time is the
+//! same cost, and it is why they move to the E-tec ensemble algorithm for the
+//! parameter sweep: [`MaterialLine::points`] grows like `exp(h t)`. [`MaterialLine`]
 //! stops refining at `max_points` and records the step it stopped at in
 //! [`MaterialLine::saturated_at`], so a fit can be restricted to the interval
 //! where the curve was still resolved.
@@ -24,8 +24,7 @@
 //!
 //! Periodic in both directions, with unit lattice spacing, matching
 //! [`crate::boundary::periodic_boundary`]. Segment lengths use the minimum
-//! image, so a segment that crosses the seam is measured across it rather than
-//! around the box.
+//! image, so a segment that crosses the seam is measured across it.
 
 use crate::index::vi;
 
@@ -115,10 +114,10 @@ impl MaterialLine {
     /// Advance every vertex by `dt` under `u`, then refine and record.
     ///
     /// `u` is the two-component velocity field of
-    /// [`crate::step::State`], sampled bilinearly. The field is held fixed
+    /// [`crate::step::State`], sampled bilinearly. The field is kept fixed
     /// across the step, so the integrator is fourth order in space and inherits
     /// the solver's own first-order treatment of the field in time; at the
-    /// timestep an explicit Beris-Edwards run needs, that is the smaller error.
+    /// timestep an explicit Beris–Edwards run needs, that is the smaller error.
     pub fn advect(&mut self, u: &[f64], ly_cells: usize, dt: f64, step: usize, t: f64) {
         // Once refinement has stopped the curve is no longer resolved, so its
         // length is a lower bound that drifts further off with every step and no
@@ -258,7 +257,7 @@ fn wrap(p: [f64; 2], lx: f64, ly: f64) -> [f64; 2] {
 
 /// Bilinear sample of a two-component field at a real-valued lattice position.
 ///
-/// Cell `(x, y)` carries the value at lattice point `(x, y)`, and neighbours
+/// Cell `(x, y)` has the value at lattice point `(x, y)`, and neighbours
 /// wrap, matching every stencil in [`crate::ops`].
 #[inline]
 pub fn sample(u: &[f64], p: [f64; 2], lx: usize, ly: usize) -> [f64; 2] {
@@ -335,8 +334,8 @@ mod tests {
 
     /// A pure shear stretches a transverse segment at a rate the fit must
     /// recover. `u = (a y, 0)` maps a vertical segment of length `L` onto one of
-    /// length `L sqrt(1 + (a t)^2)`, which is not exponential, so use the
-    /// uniform-strain field `u = (a x, -a y)` instead: a segment along `x`
+    /// length `L sqrt(1 + (a t)^2)`, which is not exponential, so the test uses the
+    /// uniform-strain field `u = (a x, -a y)`: a segment along `x`
     /// stretches as `exp(a t)` exactly.
     #[test]
     fn uniform_strain_gives_the_exact_exponential_rate() {

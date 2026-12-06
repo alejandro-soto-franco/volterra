@@ -1,21 +1,21 @@
 [package]
 name = "volterra-cuda"
-description = "Double-precision CUDA FIRE minimiser for volterra's passive Landau-de Gennes relaxation, via cuda-oxide"
+description = "Double-precision CUDA FIRE minimiser for passive Landau–de Gennes relaxation in volterra, built with cuda-oxide"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
 
-# Its own workspace, exactly as cartan-cuda: the pinned toolchain and the
-# codegen backend must not leak into volterra's stable workspace, which is
-# why this crate is not a member of ../Cargo.toml.
+# Own workspace, as in cartan-cuda. The pinned toolchain and the codegen
+# backend stay out of volterra's stable workspace, so this crate is not a
+# member of ../Cargo.toml.
 [workspace]
 
 [lib]
 name = "volterra_cuda"
 path = "src/lib.rs"
 
-# The validation + timing harness: fired at N small (CPU cross-check) and
+# Validation and timing harness: run at small N (CPU cross-check) and at
 # N=100 (the benchmark), both against volterra_solver's CPU FIRE.
 [[bin]]
 name = "volterra-cuda"
@@ -26,7 +26,7 @@ cuda-device = { git = "https://github.com/NVIDIA/cuda-rust", rev = "9df9e7cef561
 cuda-host = { git = "https://github.com/NVIDIA/cuda-rust", rev = "9df9e7cef561e03a066230b3bb433b3d8285da81" }
 cuda-core = { git = "https://github.com/NVIDIA/cuda-rust", rev = "9df9e7cef561e03a066230b3bb433b3d8285da81" }
 
-# The CPU reference the GPU path is checked against, and the shared IC
-# generator so both sides start from bit-identical initial conditions.
+# CPU reference for the GPU path, and the shared IC generator that gives
+# both sides bit-identical initial conditions.
 volterra-core = { path = "../volterra-core" }
 volterra-fd = { path = "../volterra-fd" }

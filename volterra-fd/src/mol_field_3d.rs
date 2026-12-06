@@ -70,7 +70,7 @@
 //! parameter `M`, confirming the two codes' bulk equilibria agree exactly
 //! once their `(a,b,c)` are matched this way.
 //!
-//! ## Co-rotation tensor (FULL nonlinear Beris-Edwards form)
+//! ## Co-rotation tensor (FULL nonlinear Beris–Edwards form)
 //! S_ij = xi(D_ik Q_kj + Q_ik D_kj) - 2 xi Q_ij (Q_kl D_kl) + Omega_ik Q_kj - Q_ik Omega_kj
 //!
 //! The nonlinear term -2 xi Q Tr(Q*D) keeps Q within eigenvalue bounds [-1/3, 2/3].
@@ -119,7 +119,7 @@ pub(crate) fn cubic_bulk_term(
 /// rotating in the xy plane at `omega` and static along x when `omega` is zero.
 ///
 /// The magnetic and the electric couplings have the same form, differing only in
-/// which coefficient and amplitude they carry: both are quadratic in a field and
+/// which coefficient and amplitude they use: both are quadratic in a field and
 /// both prefer a director along it (or across it, where the anisotropy is
 /// negative). One function serves both.
 ///
@@ -200,7 +200,7 @@ pub fn molecular_field_3d(q: &QField3D, p: &ActiveNematicParams3D, t: f64) -> QF
 ///
 /// Computes the active molecular field H at each vertex using a single
 /// parallel pass that inlines the 6-point Laplacian stencil with the
-/// bulk Landau-de Gennes terms. Avoids allocating an intermediate
+/// bulk Landau–de Gennes terms. Avoids allocating an intermediate
 /// Laplacian field.
 pub fn molecular_field_3d_par(q: &QField3D, p: &ActiveNematicParams3D, t: f64) -> QField3D {
     let a_eff = p.a_eff();
@@ -273,13 +273,13 @@ pub fn molecular_field_3d_par(q: &QField3D, p: &ActiveNematicParams3D, t: f64) -
 
 /// `scale * H` written into an existing buffer, allocating nothing.
 ///
-/// [`molecular_field_3d_par`] returns a fresh `QField3D`, which is a 40 MB
+/// [`molecular_field_3d_par`] returns a fresh `QField3D`, a 40 MB
 /// allocation per call at `N = 100`. Called once per FIRE iteration, and
 /// followed by a second full pass and a second allocation to apply `gamma_r`,
 /// that dominated the CPU minimiser: the pages are new mappings every time, so
 /// each iteration faults them in again, and page faults serialise where the
 /// arithmetic does not. Passing `scale = gamma_r` here gives the dry
-/// Beris-Edwards right-hand side in one pass with no allocation at all.
+/// Beris–Edwards right-hand side in one pass with no allocation at all.
 ///
 /// `out` must already have `q`'s dimensions.
 pub fn molecular_field_3d_par_into(
@@ -340,7 +340,7 @@ pub fn molecular_field_3d_par_into(
 /// Fused Euler step: computes the molecular field and applies the Euler
 /// update `Q <- Q + dt * gamma_r * H` in a single parallel pass.
 ///
-/// Combines the Laplacian stencil, bulk Landau-de Gennes terms, magnetic
+/// Combines the Laplacian stencil, bulk Landau–de Gennes terms, magnetic
 /// torque, and time integration into one kernel per vertex. Allocates a
 /// single output vector (the updated Q) with no intermediate fields.
 pub fn euler_step_fused_par(q: &mut QField3D, p: &ActiveNematicParams3D, t: f64) {
@@ -465,7 +465,7 @@ pub fn euler_step_fused_par(q: &mut QField3D, p: &ActiveNematicParams3D, t: f64)
 
 /// Compute the co-rotation tensor S(D, Omega, Q) at each vertex.
 ///
-/// Uses the full nonlinear Beris-Edwards form:
+/// Uses the full nonlinear Beris–Edwards form:
 /// ```text
 /// S = xi*(D*Q + Q*D) - 2*xi*Tr(Q*D)*Q + Omega*Q - Q*Omega
 /// ```

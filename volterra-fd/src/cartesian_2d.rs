@@ -1,14 +1,14 @@
 //! Finite-difference nematohydrodynamics on a two-dimensional Cartesian grid.
 //!
-//! The Landau-de Gennes molecular field, the co-rotation term, the full
-//! Beris-Edwards right-hand side, a spectral Stokes solve, the Bessel-kernel
+//! The Landau–de Gennes molecular field, the co-rotation term, the full
+//! Beris–Edwards right-hand side, a spectral Stokes solve, the Bessel-kernel
 //! convolution and holonomy defect detection, all over `QField2D` and
 //! `VelocityField2D`.
 //!
 //! This was `volterra-solver`'s crate root until that crate was dissolved. It
-//! sits here because it is finite difference on a Cartesian grid, which is what
-//! this crate is; the parts of `volterra-solver` written against DEC meshes
-//! went to `volterra-dec` instead.
+//! sits here because it is finite difference on a Cartesian grid, as this
+//! crate is. The parts of `volterra-solver` written against DEC meshes went to
+//! `volterra-dec`.
 
 use rustfft::{FftPlanner, num_complex::Complex};
 use volterra_core::{ActiveNematicParams, Integrator};
@@ -61,7 +61,7 @@ pub fn molecular_field(q: &QField2D, params: &ActiveNematicParams) -> QField2D {
 /// Compute the co-rotation–strain coupling `S(W, Q)` at each vertex.
 ///
 /// For a 2D Q-tensor `Q = [[q1,q2],[q2,-q1]]` and 2D velocity gradients,
-/// the coupling term (following Beris-Edwards with alignment parameter λ) is:
+/// the coupling term (following Beris–Edwards with alignment parameter λ) is:
 ///
 /// ```text
 /// S(W,Q) = λ(D·Q + Q·D) - (Ω·Q - Q·Ω)
@@ -171,7 +171,7 @@ pub fn corotation_strain(
     out
 }
 
-/// The flow-aligning source `λ S D` of the Beris-Edwards equation, `S = 2|q|`.
+/// The flow-aligning source `λ S D` of the Beris–Edwards equation, `S = 2|q|`.
 ///
 /// For an incompressible 2D flow `D = [[d_xx, d_xy], [d_xy, -d_xx]]`, so the
 /// source is `(λ S d_xx, λ S d_xy)` in the `(q1, q2)` components. Applied only
@@ -205,10 +205,10 @@ pub fn strain_alignment(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Beris-Edwards RHS
+// Beris–Edwards RHS
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Compute `dQ/dt` from the Beris-Edwards equation.
+/// Compute `dQ/dt` from the Beris–Edwards equation.
 ///
 /// For the dry active model (v = None):
 ///
@@ -265,7 +265,7 @@ impl Integrator<QField2D> for EulerIntegrator {
     }
 }
 
-/// Fourth-order Runge-Kutta integrator (RK4).
+/// Fourth-order Runge–Kutta integrator (RK4).
 ///
 /// ```text
 /// k1 = f(Q_n)
@@ -350,8 +350,8 @@ fn bessel_k0(x: f64) -> f64 {
 /// The integral is truncated at `r_max = 6 ξ_l` (the K₀ kernel decays as
 /// `exp(-r/ξ_l)`, so the tail beyond 6ξ_l contributes < 2.5e-3 of the total).
 /// Self-interaction (r = 0) is excluded since K₀(0) diverges: the singular
-/// part is integrable and represents the local self-energy, which is already
-/// captured by the Landau-de Gennes free energy. In practice this is handled
+/// part is integrable and represents the local self-energy, already
+/// captured by the Landau–de Gennes free energy. In practice this is handled
 /// by skipping r = 0 in the discrete sum (error O(dx²) for smooth Q^rot).
 ///
 /// The result is the lipid Q-tensor `Q^lip`, the primary output of Component 2.
@@ -592,7 +592,7 @@ pub fn stokes_solve(q: &QField2D, params: &ActiveNematicParams) -> VelocityField
             }
             let k4 = k2 * k2;
             // ψ̂ = [(k_y² - k_x²) ŝ₂ + 2 k_x k_y ŝ₁] / (η k⁴), with the active
-            // stress ŝ = (ζ Q)^ already carrying ζ (scalar or spatial).
+            // stress ŝ = (ζ Q)^ which already includes ζ (scalar or spatial).
             let mut rhs = (ky * ky - kx * kx) * s2_hat[k] + 2.0 * kx * ky * s1_hat[k];
             // Curl of the passive forces: an antisymmetric stress A gives
             // -∇²A, and a body force f gives ∂_x f_y - ∂_y f_x.
@@ -626,7 +626,7 @@ pub fn stokes_solve(q: &QField2D, params: &ActiveNematicParams) -> VelocityField
 /// Run the active nematic simulation with full hydrodynamic coupling.
 ///
 /// At each time step the Stokes velocity field is re-computed from the active
-/// stress and fed back into the Beris-Edwards equation, enabling the
+/// stress and fed back into the Beris–Edwards equation, enabling the
 /// flow-alignment instability that drives active turbulence.
 ///
 /// The defect density in the turbulent steady state follows `ρ_d ~ ζ_eff / K_r`.
@@ -878,10 +878,10 @@ pub fn run_dry_active_nematic(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Cahn-Hilliard chemical potential (BECH Component)
+// Cahn–Hilliard chemical potential (BECH Component)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Compute the Cahn-Hilliard chemical potential μ_l at each vertex.
+/// Compute the Cahn–Hilliard chemical potential μ_l at each vertex.
 ///
 /// The full BECH chemical potential is:
 ///
@@ -891,11 +891,11 @@ pub fn run_dry_active_nematic(
 ///
 /// where `Tr(Q²) = 2(q₁² + q₂²)` for the 2D sym-traceless parametrisation.
 ///
-/// The Maier-Saupe term `-χ_MS Tr(Q_lip²)` is the key coupling: it lowers
+/// The Maier–Saupe term `-χ_MS Tr(Q_lip²)` is the key coupling: it lowers
 /// the chemical potential in regions of high orientational order (large
 /// |Q_lip|), driving lipid accumulation wherever the rotor defect network
 /// has templated strong order in the lipid phase.  At defect cores, where
-/// |Q_lip| → 0, the Maier-Saupe term vanishes and the double-well potential
+/// |Q_lip| → 0, the Maier–Saupe term vanishes and the double-well potential
 /// drives φ_l toward the disordered minimum, creating the concentration
 /// contrast that templates concentration-field closure on the defect scale ℓ_d.
 ///
@@ -921,13 +921,13 @@ pub fn ch_chemical_potential(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ETD1 Cahn-Hilliard time step (BECH Component)
+// ETD1 Cahn–Hilliard time step (BECH Component)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Advance the lipid volume fraction φ_l by one time step using an
 /// Exponential Time Differencing (ETD1) scheme.
 ///
-/// The Cahn-Hilliard equation is split into stiff-linear and nonlinear parts:
+/// The Cahn–Hilliard equation is split into stiff-linear and nonlinear parts:
 ///
 /// ```text
 /// ∂_t φ = L[φ] + N[φ, Q, v]
@@ -954,7 +954,7 @@ pub fn ch_chemical_potential(
 /// Because L̂_k < 0 for all k ≠ 0, the exponential factor is always
 /// a contraction.  The factor `(e^x - 1)/x` is evaluated via its Taylor
 /// expansion for `|x| < 10⁻¹⁰` to avoid catastrophic cancellation.
-/// The k=0 mode is held fixed at the initial mean (Cahn-Hilliard conserves
+/// The k=0 mode is kept fixed at the initial mean (Cahn–Hilliard conserves
 /// the total lipid mass ∫ φ d²x).
 ///
 /// # Arguments
@@ -1139,21 +1139,21 @@ pub struct BechStats {
     pub mean_grad_phi_sq: f64,
 }
 
-/// Run the full Beris-Edwards-Cahn-Hilliard (BECH) simulation.
+/// Run the full Beris–Edwards–Cahn–Hilliard (BECH) simulation.
 ///
-/// Couples the active rotor Q-tensor field (Beris-Edwards + Stokes) to the
-/// lyotropic lipid volume fraction φ_l (Cahn-Hilliard + Maier-Saupe) via the
+/// Couples the active rotor Q-tensor field (Beris–Edwards + Stokes) to the
+/// lyotropic lipid volume fraction φ_l (Cahn–Hilliard + Maier–Saupe) via the
 /// K₀ orientational transfer map.  At each time step:
 ///
 /// 1. **Stokes**: `v ← stokes_solve(Q^rot, params)`: compute the incompressible
 ///    velocity field driven by active stress σ^a = -ζ_eff Q^rot.
-/// 2. **Beris-Edwards (Euler)**: `Q^rot ← Q^rot + dt · [−v·∇Q^rot + S(W,Q^rot) + Γ_r H]`,
+/// 2. **Beris–Edwards (Euler)**: `Q^rot ← Q^rot + dt · [−v·∇Q^rot + S(W,Q^rot) + Γ_r H]`,
 ///    advancing the rotor Q-field with flow.
 /// 3. **Transfer map**: `Q^lip ← K₀ * Q^rot`: convolve to get the lipid orientational
 ///    field (Component 2 one-way coupling, valid when Da < 1 and Sp < 1).
 /// 4. **CH-ETD1**: `φ_l ← ch_step_etd(φ_l, Q^lip, v, params)`: advance lipid
 ///    concentration with exact integration of the stiff linear part and
-///    explicit Euler for the nonlinear Maier-Saupe + advection terms.
+///    explicit Euler for the nonlinear Maier–Saupe + advection terms.
 ///
 /// The Stokes step is re-solved every step because the active stress changes
 /// at every BE step; Stokes is linear and instantaneous (Re ≪ 1 throughout).
@@ -1521,7 +1521,7 @@ mod tests {
 
     #[test]
     fn ch_maier_saupe_lowers_chemical_potential() {
-        // With Q > 0 and χ_ms > 0, the Maier-Saupe term -χ_ms Tr(Q²) < 0
+        // With Q > 0 and χ_ms > 0, the Maier–Saupe term -χ_ms Tr(Q²) < 0
         // lowers μ relative to the Q=0 case (lipid is drawn into ordered regions).
         let params = ActiveNematicParams::default_test();
         assert!(params.chi_ms > 0.0);
@@ -1530,7 +1530,7 @@ mod tests {
         let q_ord = QField2D::uniform(8, 8, 1.0, [0.3, 0.0]);
         let mu_no_q = ch_chemical_potential(&phi, &q_zero, &params);
         let mu_with_q = ch_chemical_potential(&phi, &q_ord, &params);
-        // Maier-Saupe term = -χ_ms * 2(0.3² + 0) = -χ_ms * 0.18 < 0.
+        // Maier–Saupe term = -χ_ms * 2(0.3² + 0) = -χ_ms * 0.18 < 0.
         assert!(
             mu_with_q.phi[0] < mu_no_q.phi[0],
             "Maier-Saupe term should lower μ: {} vs {}",
@@ -1603,7 +1603,7 @@ mod tests {
     #[test]
     fn run_bech_phi_variance_grows() {
         // Starting from uniform φ with a non-uniform Q (from active turbulence),
-        // the Maier-Saupe coupling should drive phase separation: Var[φ] increases.
+        // the Maier–Saupe coupling should drive phase separation: Var[φ] increases.
         let params = ActiveNematicParams::default_test();
         // Use a larger χ_ms to make the effect visible in a short run.
         let mut p = params.clone();
@@ -1617,7 +1617,7 @@ mod tests {
 
         let var_init = stats.first().unwrap().phi_variance;
         let var_fin = stats.last().unwrap().phi_variance;
-        // Variance should grow (or at minimum not shrink) as Maier-Saupe
+        // Variance should grow (or at minimum not shrink) as Maier–Saupe
         // drives accumulation near ordered regions.
         assert!(
             var_fin >= var_init - 1e-12,

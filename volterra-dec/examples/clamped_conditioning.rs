@@ -8,11 +8,10 @@
 //!
 //! `the_clamped_wall_holds_under_screening` reported an infinite condition
 //! number at `l_s = 0.1` on a disc of radius 1. This sweeps the screening
-//! length and the boundary resolution together, so the answer separates into
-//! one of two: the matrix loses rank once `l_s` falls below the boundary
-//! spacing, which is a resolution limit and is fixable by refining; or it loses
-//! rank at a fixed `l_s / R` whatever the resolution, which condemns the
-//! method in the Hele-Shaw regime the chip needs.
+//! length and the boundary resolution together. Either the matrix loses rank
+//! once `l_s` falls below the boundary spacing, a resolution limit that
+//! refinement fixes, or it loses rank at a fixed `l_s / R` at every resolution,
+//! and the method fails in the Hele-Shaw regime the chip needs.
 
 use cartan_dec::Operators;
 use cartan_manifolds::euclidean::Euclidean;

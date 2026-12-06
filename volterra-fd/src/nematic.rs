@@ -344,7 +344,7 @@ pub fn calculate_pi(
         }
     }
 
-    // Steps 2 and 3 are the part of the Beris-Edwards stress that Giomi and
+    // Steps 2 and 3 are the part of the Beris–Edwards stress that Giomi and
     // Mitchell et al. do not write. `StressModel` selects between them.
     if stress == crate::StressModel::Full {
         // Step 2: add Ericksen stress (interior cells)

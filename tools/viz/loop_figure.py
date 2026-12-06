@@ -5,7 +5,7 @@ The tube is the isosurface of the disclination density, the scalar that vanishes
 in the ordered bulk and peaks on a core. It is coloured by the local `cos(beta)`,
 which is what Head, Negro and co-authors colour theirs by: `+1` is a comet, the
 `+1/2` profile, `-1` a triradius, the `-1/2` profile, and `0` a twist between
-them. The map is viridis, identified by fitting their Fig. 1 rather than assumed.
+them. The map is viridis, identified by fitting their Fig. 1.
 
 Both fields come from the same density tensor the line detector reads, so the
 surface drawn is the surface measured.
@@ -48,12 +48,10 @@ def interior(field: np.ndarray, margin: int, axis_radius: float = 0.0) -> np.nda
     The derivative stencil wraps, so a field that is not periodic reads a seam at
     the box faces. And the seeded texture refers to the radial direction, which
     is undefined on the box axis, so a line forms there too. Both come from the
-    initial condition rather than from the solver, and both are stated in the
-    caption rather than quietly removed.
+    initial condition and not from the solver, and the caption states both.
     """
     out = field.copy()
-    # `out[-0:]` is the whole array, so a zero margin would blank the field
-    # rather than leave it alone.
+    # `out[-0:]` is the whole array, so a zero margin would blank the field.
     if margin > 0:
         out[:margin] = out[-margin:] = 0.0
         out[:, :margin] = out[:, -margin:] = 0.0
@@ -128,12 +126,12 @@ def render_volume(meta, density, character, flow, margin, axis_radius, size=(160
         )
 
     if flow is not None:
-        # Streamlines seeded on a sphere about the loop, which is where the
+        # Streamlines seeded on a sphere about the loop, where the
         # active stress of the texture actually drives the fluid.
         grid.point_data["flow"] = flow.reshape(-1, 3, order="F")
         centre = (n - 1) * dx / 2.0
         # Few seeds and short traces. A dense streamline set is a picture of the
-        # integrator rather than of the flow, and it hides the loop the figure
+        # integrator and not of the flow, and it hides the loop the figure
         # is about.
         seed = pv.Sphere(radius=0.30 * n * dx, center=(centre, centre, centre),
                          theta_resolution=6, phi_resolution=5)
@@ -230,9 +228,9 @@ def compose(meta, panel, out_path: Path, has_flow: bool):
     ])
     bar.ax.tick_params(labelsize=10)
     # matplotlib-stubs types Colorbar.outline as the Spines container class
-    # (a MutableMapping) rather than the single Spine instance matplotlib
+    # (a MutableMapping), not the single Spine instance matplotlib
     # actually assigns at runtime, so its __getattr__ fallback resolves
-    # set_edgecolor to a Spine value instead of the real bound method.
+    # set_edgecolor to a Spine value and not the real bound method.
     bar.outline.set_edgecolor(INK)  # pyrefly: ignore[not-callable]
     cax.set_title(
         r"winding character $\cos\beta = \hat{\Omega}\cdot\hat{T}$",

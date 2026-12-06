@@ -101,10 +101,10 @@ fn wet_dec_order_grows_with_activity() {
 /// Screening suppresses the flow: in the Darcy limit the peak speed goes as
 /// `l_s^2`, so a strongly screened run sits closer to the zero-activity run than
 /// an unscreened one does. Both halves matter. The first asserts the two runs
-/// differ at all, which fails if the parameter never reaches the solver. The
-/// second asserts they differ in the right DIRECTION, which fails if the
+/// differ at all, and fails if the parameter never reaches the solver. The
+/// second asserts they differ in the right DIRECTION, and fails if the
 /// screening is applied with the wrong sign, since an inverted shift would
-/// amplify the flow rather than suppress it.
+/// amplify the flow and not suppress it.
 #[test]
 fn the_wet_runner_screens_when_the_params_say_so() {
     use volterra_core::Screening;

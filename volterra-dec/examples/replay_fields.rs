@@ -91,7 +91,7 @@ fn main() {
     let seed = g("seed") as u64;
     let dt_frame = g("dt") * g("save_every");
 
-    // `h_min` and the cusp treatment are read back rather than re-derived. The
+    // `h_min` and the cusp treatment are read back from the run. The
     // run's own value is the one its mesh was built from, and a derivation that
     // drifted would put the fields on a different mesh from the defects.
     let cusp_edge = env_f64("ACT_CUSPEDGE", if d >= 1.0 { h_bulk } else { 0.0 });
@@ -107,7 +107,7 @@ fn main() {
     let nv = mesh.mesh.n_vertices();
     let boundary: Vec<usize> = mesh.boundary_vertices.clone();
 
-    // The rebuilt mesh has to BE the run's mesh, not merely one like it.
+    // The rebuilt mesh has to BE the run's mesh, not a lookalike.
     {
         let text = std::fs::read_to_string(run.join("vertices.tsv")).expect("vertices.tsv");
         let mut worst = 0.0_f64;
@@ -184,7 +184,7 @@ fn main() {
     let area_total: f64 = area.iter().sum();
 
     // A force whose potential is known, so the pressure solve is checked against
-    // an answer rather than against its own plausibility.
+    // a known answer.
     if env_usize("REPLAY_SELFTEST", 0) != 0 {
         let k = 2.0 * std::f64::consts::PI / r;
         let phi: Vec<f64> = (0..nv)
@@ -262,8 +262,8 @@ fn main() {
     )
     .unwrap();
 
-    // The run's own `speed_max`, so the replay can be checked against the solver
-    // that produced the frames rather than trusted.
+    // The run's own `speed_max`, so the replay is checked against the solver
+    // that produced the frames.
     let mut recorded: std::collections::HashMap<usize, f64> = std::collections::HashMap::new();
     if let Ok(text) = std::fs::read_to_string(run.join("series.tsv")) {
         for line in text
@@ -300,7 +300,7 @@ fn main() {
             q.q2[i] = b as f64;
         }
         // The frame is f32, so the anchored values arrive truncated. Re-imposing
-        // restores them exactly, which is what the solver stepped with.
+        // restores exactly the values the solver stepped with.
         p.impose_anchoring(&mut q);
 
         let (s1, s2, sa) = p.beris_edwards_stress_masked(&q, &elastic_mask);
@@ -367,7 +367,7 @@ fn main() {
     }
     println!("{} frames -> {}", frames.len(), run.display());
     // A replay that disagrees with the run is a replay of a DIFFERENT solver.
-    // The frames carry `Q` and nothing about the code that produced them, so a
+    // The frames contain `Q` and nothing about the code that produced them, so a
     // run made before a change to the Stokes path, the Poisson solver or the
     // stress replays into fields the run never had. Nothing else detects that.
     if checked > 0 {

@@ -7,14 +7,14 @@
 //!
 //! The field used here is a `+1/2` and a `-1/2` straight line, parallel, both
 //! running the full depth of the box. Superposing the two windings makes the
-//! director single-valued far from either core, so the box faces carry no jump
+//! director single-valued far from either core, so the box faces have no jump
 //! and neither detector is being asked about an artefact of the test field.
 //!
 //! Measured on that field at `32^3`: the density
 //! tensor puts both cores within a hundredth of a lattice unit of where they
 //! were placed and follows each line the full depth of the box, while the
 //! holonomy path returns one line of four vertices covering two of the
-//! thirty-two slices. The assertions below are on the tensor, which is what the
+//! thirty-two slices. The assertions below are on the tensor, the quantity the
 //! confined-cylinder work uses.
 
 use volterra_braid::disclination::{decompose, disclination_density, disclination_lines};

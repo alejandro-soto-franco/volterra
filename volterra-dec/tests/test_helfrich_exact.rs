@@ -1,7 +1,7 @@
 //! Exact discrete Helfrich gradient: the defining property and the sphere regression.
 //!
 //! The governing requirement is that the returned force be the exact gradient of
-//! the discrete energy with respect to vertex positions. Once that holds, a
+//! the discrete energy with respect to vertex positions. Once that is so, a
 //! discrete equilibrium is a true critical point at every resolution, and the
 //! flow dissipates energy by construction.
 //!
@@ -23,7 +23,7 @@ fn sphere_mesh(level: usize) -> (Vec<Vector3<f64>>, Vec<[usize; 3]>) {
 }
 
 /// Deterministic smooth perturbation, so the test mesh is a generic surface
-/// rather than one sitting on a symmetry orbit.
+/// and not one sitting on a symmetry orbit.
 fn perturb(verts: &mut [Vector3<f64>], eps: f64) {
     for (i, v) in verts.iter_mut().enumerate() {
         let t = i as f64;
@@ -129,7 +129,7 @@ fn bending_residual_converges_under_refinement() {
 #[test]
 fn gradient_descent_dissipates_energy_monotonically() {
     // The payoff of an exact gradient: descent on the discrete energy cannot
-    // increase it. The old force is not the gradient of anything, so it carries
+    // increase it. The old force is not the gradient of anything, so it has
     // no such guarantee.
     let (mut verts, tris) = sphere_mesh(3);
     perturb(&mut verts, 0.03);

@@ -13,9 +13,9 @@
 //! - `domain.laplacian_mean_curvatures` comes from `apply_laplace_beltrami`,
 //!   which is the POSITIVE operator `-Delta`, so the
 //!   `lap_h` term enters with the wrong sign.
-//! - The prefactor should be `kappa/2` rather than `kappa` for
+//! - The prefactor should be `kappa/2` and not `kappa` for
 //!   `E = (kappa/2) integral (H - H0)^2 dA`.
-//! - The `H0` variation is incomplete: `2(H - H0)(H^2 - K)` should carry the
+//! - The `H0` variation is incomplete: `2(H - H0)(H^2 - K)` should include the
 //!   spontaneous-curvature coupling `2(H - H0)(H^2 + H0 H - K)`.
 //!
 //! Use [`crate::bending::bending_energy`] and

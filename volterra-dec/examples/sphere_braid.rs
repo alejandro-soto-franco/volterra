@@ -1,8 +1,8 @@
 //! Active nematic on a sphere, with the defects tracked so the braid can be read.
 //!
-//! Runs Beris-Edwards with a Stokes flow on an icosphere and writes, at every
+//! Runs Beris–Edwards with a Stokes flow on an icosphere and writes, at every
 //! snapshot, the position and charge of every defect. Four `+1/2` defects is
-//! what a sphere owes by Poincare-Hopf when the field is half-charged
+//! what a sphere owes by Poincare–Hopf when the field is half-charged
 //! throughout, and at low activity they sit at the corners of a tetrahedron,
 //! which is the configuration a braid is read from.
 //!
@@ -13,8 +13,8 @@
 //! Pe = zeta R^2 / K
 //! ```
 //!
-//! Everything else is held: `K = 0.01`, `eta = 1`, `gamma_r = 1`, `R = 1`,
-//! `lambda = 1`, and a Ginzburg-Landau bulk with `c = 1` and `a_eff = -1`, so
+//! Everything else is fixed: `K = 0.01`, `eta = 1`, `gamma_r = 1`, `R = 1`,
+//! `lambda = 1`, and a Ginzburg–Landau bulk with `c = 1` and `a_eff = -1`, so
 //! the equilibrium order is `|z| = 0.5` and the core size is
 //! `sqrt(K/|a_eff|) = 0.1`, about two edges at refinement 5.
 //!
@@ -43,13 +43,13 @@ use volterra_dec::surface_defects::{detect_defects_surface, total_charge};
 /// We fix K_frank = 0.01, eta = 1, gamma_r = 1, R = 1 (unit sphere).
 /// Then Pe = zeta * R^2 / K = zeta / K = 100 * zeta.
 ///
-/// The Ginzburg-Landau bulk sets the equilibrium order:
+/// The Ginzburg–Landau bulk sets the equilibrium order:
 ///   |z|_eq = sqrt(-a_eff / (4c))
 /// We target |z|_eq ~ 0.5 (S_eq ~ 1.0) by fixing c = 1 and a_eff = -1.
 /// Read a `(n_vertices, 2)` float64 `.npy` snapshot back into a Q field.
 ///
 /// Accepts only the header this crate's own writer produces, so a file from
-/// anywhere else fails loudly instead of being reinterpreted.
+/// anywhere else fails loudly.
 fn read_snapshot(path: &std::path::Path, nv: usize) -> std::io::Result<QField> {
     use std::io::{Error, ErrorKind, Read};
     let mut f = std::io::BufReader::new(std::fs::File::open(path)?);
@@ -288,7 +288,7 @@ fn main() {
     // A random start finds the tetrahedron only sometimes: of five seeds
     // relaxed with no activity, two reached it, two stopped part way and one
     // settled into a coplanar square. Continuing from a state already relaxed
-    // into the tetrahedron enters the configuration rather than waiting for it.
+    // into the tetrahedron starts in that configuration.
     let mut q = match &q_init {
         Some(path) => {
             let f = read_snapshot(std::path::Path::new(path), nv)
@@ -339,8 +339,8 @@ fn main() {
     // The Peclet number the run actually realises, as the reference defines it:
     // the advective rate against the elastic relaxation rate at the domain
     // scale, `u R / (gamma_r K)` with `R = 1`. The flag sets an active stress,
-    // which fixes this only once the order parameter has settled, so it is
-    // measured rather than declared.
+    // which fixes this only once the order parameter has settled, so the
+    // run measures it.
     let mut u_rms = 0.0_f64;
     let mut psi_prev: Option<Vec<f64>> = None;
     let mut cg_iters = 0usize;
@@ -368,9 +368,9 @@ fn main() {
                 .unwrap();
             }
             let npl = defs.iter().filter(|d| d.1 > 0).count();
-            // The total is Poincare-Hopf and must be four halves on a sphere at
-            // every step. It is recorded rather than asserted so a run that
-            // breaks it is diagnosable afterwards rather than merely dead.
+            // The total is Poincare–Hopf and must be four halves on a sphere at
+            // every step. It is recorded and not asserted, so a run that
+            // breaks it stays diagnosable.
             let pe_measured = u_rms / (params.gamma_r * params.k_r);
             writeln!(
                 fstat,
@@ -407,7 +407,7 @@ fn main() {
             // The source moves by order `dt` per step, so last step's stream
             // function is already close to this step's and the iteration is
             // short. Started cold the solve repeats its whole descent every
-            // step, which is where the run was spending most of its time.
+            // step, and the run spent most of its time there.
             let (vel, psi_next, its) = stokes.solve_warm(
                 &q,
                 &params,

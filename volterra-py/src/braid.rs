@@ -137,16 +137,16 @@ impl PyBraidWord {
 /// Detect defects by the saddle-splay density, thresholded.
 ///
 /// `threshold` bounds the SADDLE-SPLAY quantity
-/// `d_x Qxy d_y Qxx - d_x Qxx d_y Qxy`, taken by central differences, which is
-/// what the reference implementation marks its defects with. It is not an
+/// `d_x Qxy d_y Qxx - d_x Qxx d_y Qxy`, taken by central differences, as the
+/// reference implementation does to mark its defects. It is not an
 /// angle, and its scale follows the field's own gradients: the reference draws
 /// at `0.05 * S0`, about 0.07 for `S0 = sqrt 2`. Passing an angle such as
 /// `pi / 2` is 22 times too large and returns nothing on a smooth field while
-/// still firing on a noisy initial condition, which makes the mistake look like
+/// still firing on a noisy initial condition. The mistake then looks like
 /// a physical result.
 ///
-/// Prefer [`braid_detect_defects_winding`], which reads the director's holonomy
-/// and needs no threshold.
+/// [`braid_detect_defects_winding`] reads the director's holonomy
+/// and needs no threshold; prefer it.
 ///
 /// Returns one `(x, y, charge)` triple per detected defect.
 #[pyfunction]
@@ -185,9 +185,9 @@ fn braid_detect_defects(
 ///
 /// `dual` chooses the contour lattice. The default contours enclose the points
 /// at `(x + 1/2, y + 1/2)`, and a core sitting on a grid node then shares its
-/// singular corner between the contours around it, which reads twice the
+/// singular corner between the contours around it, and reads twice the
 /// charge. With `dual=True` the components are averaged over each 2 by 2 block
-/// first and the contours enclose the grid nodes, which is the setting for a
+/// first and the contours enclose the grid nodes, the setting for a
 /// field whose cores sit on grid points, such as an analytic test field. A
 /// solver's own output has cores in general position and wants the default.
 ///

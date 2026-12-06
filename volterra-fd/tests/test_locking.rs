@@ -169,7 +169,7 @@ fn the_switch_changes_the_step_only_when_it_is_on() {
 /// `7.14e-7`, five orders of magnitude, with median `|omega_A|` essentially
 /// unchanged at `0.149` against `0.168`. This test asserts the direction and
 /// the scale of the collapse on a grid small enough to run in a unit test, not
-/// the reference's own numbers, which need its `200 x 200` domain and a
+/// the reference's own numbers; those need its `200 x 200` domain and a
 /// developed turbulent state.
 #[test]
 fn enhanced_locking_collapses_the_median_fracturing_rate() {
@@ -207,7 +207,7 @@ fn enhanced_locking_collapses_the_median_fracturing_rate() {
         "fracturing median did not collapse: {f_be} -> {f_benl}"
     );
     // And under the standard model it is a sizeable fraction of the advective
-    // rate, which is the reference's complaint about that model.
+    // rate, the reference's complaint about that model.
     assert!(
         f_be > 0.05 * a_be,
         "standard model showed no bulk fracturing: {f_be} against {a_be}"

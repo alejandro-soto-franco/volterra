@@ -2,7 +2,7 @@
 
     row 1, the nematic and the flow it drives
       A  order parameter, director glyphs, defect markers
-      E  Q isocontours: the zero sets of Qxx and Qxy, which CROSS at every
+      E  Q isocontours: the zero sets of Qxx and Qxy; the sets CROSS at every
          defect, over isolines of S
       V  velocity, with the flow speed under the arrows
 
@@ -13,8 +13,8 @@
 
     row 3, the two director rotation rates and the discriminator
       RA advective rotation rate, the part of dn/dt the flow turns
-      RF fracturing rotation rate, the part the molecular field turns, which is
-         the term enhanced nematic locking switches off in the ordered bulk
+      RF fracturing rotation rate, the part the molecular field turns; enhanced
+         nematic locking switches this term off in the ordered bulk
       G  defect count and RMS velocity against time, whose periodicity is what
          separates the periodic orbit of Phys. Rev. E 109, 014606 (2024) from
          the chaotic state
@@ -67,7 +67,7 @@ run, out_mp4 = Path(sys.argv[1]), sys.argv[2]
 opt = {a.split("=")[0]: a.split("=")[1] for a in sys.argv[3:] if "=" in a}
 stride = int(opt.get("--stride", 1))
 # Skip the quench when accumulating and when fixing scales. The field is still
-# condensing before this and its vorticity is cell-scale noise, which would
+# condensing before this and its vorticity is cell-scale noise that would
 # dominate an accumulation started at t = 0 and hide the gyres the panel exists
 # to show.
 start_t = float(opt.get("--start", 1.0))
@@ -136,7 +136,7 @@ for st in steps:
 V_HI = float(np.max(sp_hi))
 W_HI = float(np.max(w_hi))
 # One scale for both rates. The advective one sets it, so a collapsed fracturing
-# rate reads as a blank panel rather than as a rescaled copy of its own noise.
+# rate reads as a blank panel.
 R_HI = float(np.max(wa_hi))
 # An accumulated RMS is bounded away from zero everywhere the flow ever moved,
 # so anchoring it at zero paints the whole panel at the top of the scale and the
@@ -236,7 +236,7 @@ for k, st in enumerate(steps):
            fontsize=11, bbox=dict(facecolor="#ffffff", edgecolor="none", alpha=0.8,
                                   pad=1.6))
 
-    # E: the zero sets of the two Q components, which cross at every defect.
+    # E: the zero sets of the two Q components; they cross at every defect.
     # A +-1/2 core is where BOTH components vanish, so the crossings of the two
     # curves are the defect set, found without a detector and without a merge
     # radius. The S isolines behind them are the cores those crossings sit in.
@@ -324,8 +324,8 @@ for k, st in enumerate(steps):
             sp.set_color("#000000")
 
     fig.suptitle(SUP, fontsize=16)
-    # No bbox_inches="tight": it resizes every frame to its own content, which
-    # makes the film jitter and the layout read as cropped.
+    # No bbox_inches="tight": it resizes every frame to its own content, so
+    # the film jitters and the layout reads as cropped.
     fig.savefig(png / f"panel_{k:05d}.png")
     plt.close(fig)
     if (k + 1) % 25 == 0:

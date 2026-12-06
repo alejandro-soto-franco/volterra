@@ -5,7 +5,7 @@ use volterra_dec::implicit::genus2_mesh;
 /// A genus-2 surface has `chi = -2`, and the mesh must say so.
 ///
 /// The Euler characteristic is combinatorial, so this checks the marching and
-/// the remeshing together: neither is allowed to open a hole, weld two sheets
+/// the remeshing together: neither may to open a hole, weld two sheets
 /// or drop a triangle.
 #[test]
 fn the_genus_two_mesh_has_euler_characteristic_minus_two() {
@@ -66,7 +66,7 @@ fn the_genus_two_mesh_is_closed_and_has_no_degenerate_triangle() {
 
 /// The angle defects sum to `2 pi chi`.
 ///
-/// Discrete Gauss-Bonnet is an identity for a closed triangulation, so this
+/// Discrete Gauss–Bonnet is an identity for a closed triangulation, so this
 /// reads the topology back out of the geometry and fails on exactly the
 /// degeneracies the count of `chi` cannot see.
 #[test]
@@ -93,10 +93,10 @@ fn the_genus_two_mesh_satisfies_gauss_bonnet() {
     );
 }
 
-/// The cotangent weights are non-negative, which is what DEC needs.
+/// The cotangent weights are non-negative, as DEC needs.
 ///
 /// Marching output has slivers with angles under a tenth of a degree, and the
-/// remeshing exists to remove them. Without it the genus-2 mesh had over two
+/// remeshing exists to remove them. Without it the genus-2 mesh has over two
 /// thousand non-Delaunay edges.
 #[test]
 fn the_genus_two_mesh_is_delaunay() {

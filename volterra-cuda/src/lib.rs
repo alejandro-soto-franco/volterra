@@ -1,4 +1,4 @@
-//! Double-precision CUDA FIRE minimiser for volterra's passive Landau-de
+//! Double-precision CUDA FIRE minimiser for volterra's passive Landau–de
 //! Gennes relaxation, via cuda-oxide (the pattern `cartan-cuda` establishes:
 //! kernels are ordinary Rust, compiled to PTX by `rustc-codegen-cuda`).
 //!

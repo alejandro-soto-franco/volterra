@@ -1,7 +1,7 @@
 //! A tetrahedral complex with its full chain of exterior derivatives.
 //!
-//! `cartan-dec` builds two incidence matrices from a `Mesh<M, K, B>`, which at
-//! `K = 4` are the face-to-vertex incidence and the tet-to-face incidence.
+//! `cartan-dec` builds two incidence matrices from a `Mesh<M, K, B>`; at
+//! `K = 4` these are the face-to-vertex incidence and the tet-to-face incidence.
 //! Neither is `d1`, and edges never enter that type at all, so the complex a
 //! three-dimensional Hodge Laplacian needs is built here.
 //!
@@ -57,7 +57,7 @@ impl TetComplex {
     ///
     /// Each tetrahedron is sorted ascending on entry, so a caller may supply any
     /// vertex order. A degenerate tetrahedron, one whose four vertices are
-    /// coplanar or repeated, is rejected rather than assembled: its orientation
+    /// coplanar or repeated, is rejected and not assembled: its orientation
     /// sign is undefined and every mass matrix built on it is singular.
     pub fn new(vertices: Vec<[f64; 3]>, tets: Vec<[usize; 4]>) -> Result<Self, TetMeshError> {
         let nv = vertices.len();
@@ -389,8 +389,8 @@ fn norm(a: [f64; 3]) -> f64 {
 /// That rule reads only the two global indices, so the two prisms sharing a
 /// quadrilateral choose the same diagonal and the result is conforming. A split
 /// chosen per prism instead leaves a pair of triangles crossing each other on
-/// the shared quadrilateral, which builds a face of valence one where the mesh
-/// is interior and no assembled operator afterwards is meaningful.
+/// the shared quadrilateral. That builds a face of valence one where the mesh
+/// is interior, and no assembled operator afterwards is meaningful.
 ///
 /// Vertices are laid out layer by layer, so the copy of planar vertex `i` in
 /// layer `j` is at `j * n + i`.
@@ -543,8 +543,7 @@ impl StructuredBox {
     ///
     /// The arithmetic names one cell of the grid; the six tetrahedra over it are
     /// tested by barycentric coordinate, and a point on a shared face lands in
-    /// whichever is tried first. A point that misses them all, which happens only
-    /// when it sits within a rounding error of a cell wall, falls back to the
+    /// whichever is tried first. A point that misses them all falls back to the
     /// twenty-six neighbouring cells before the search gives up.
     pub fn locate(&self, mesh: &TetComplex, x: [f64; 3]) -> Option<usize> {
         let tol = -1e-9;
@@ -595,7 +594,7 @@ impl StructuredBox {
 /// arbitrary region bounded by a `PlaneCurve`, and the extrusion gives it a
 /// uniform depth. Single-layer soft lithography moulds exactly that shape, a
 /// planar footprint at one depth, so the prism restriction is the fabrication
-/// process rather than a limitation of the mesher. A chamber whose depth varies
+/// process. A chamber whose depth varies
 /// needs a constrained tetrahedraliser, and it also needs a second lithography
 /// layer.
 pub fn prism_extrude_flat(
@@ -666,7 +665,7 @@ pub fn pillar_mesh(
 /// A degree-five, seven-point quadrature rule on the reference triangle, in
 /// barycentric coordinates with weights summing to one.
 ///
-/// The manufactured source of the validation ladder is a degree-eleven
+/// The manufactured source of the validation suite is a degree-eleven
 /// polynomial, so the quadrature error on a cell of diameter `h` is `O(h^6)`
 /// against a degree of freedom of size `O(h^2)`. That is six orders below the
 /// first-order convergence the method itself has, so the rule never enters the
@@ -737,7 +736,7 @@ mod tests {
         &a * &b
     }
 
-    /// Dense mat-vec, so a test reads a plain slice rather than a sparse vector.
+    /// Dense mat-vec, so a test reads a plain slice.
     fn matvec(m: &CsMat<f64>, x: &[f64]) -> Vec<f64> {
         let mut y = vec![0.0; m.rows()];
         for (v, (r, c)) in m.iter() {
@@ -802,7 +801,7 @@ mod tests {
 
     /// Flux degrees of freedom of a constant field have zero divergence in
     /// every cell. This is the test with power over the `orient(t)` factor in
-    /// `d2`: drop it and the negatively oriented tetrahedra, which are half of
+    /// `d2`: drop it and the negatively oriented tetrahedra, half of
     /// the prism split, report a divergence of twice the wrong flux.
     #[test]
     fn a_constant_field_is_divergence_free_cell_by_cell() {

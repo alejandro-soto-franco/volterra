@@ -49,7 +49,7 @@ fn compare(a: &[f64], b: &[f64]) -> Gap {
         abs = abs.max(d);
         // One ulp of a double near `m` is `m * 2^-52`, so the ratio below is
         // the difference counted in ulps. Values below 1 are measured against
-        // 1, which understates nothing.
+        // 1, so small values are not understated.
         let m = x.abs().max(y.abs()).max(1.0);
         ulps = ulps.max(d / (m * f64::EPSILON));
     }
@@ -61,12 +61,11 @@ fn compare(a: &[f64], b: &[f64]) -> Gap {
 }
 
 /// As [`compare`], but each element's difference is measured against a scale
-/// the caller supplies rather than against the result.
+/// the caller supplies.
 ///
 /// For an expression that cancels, the result is much smaller than the terms
-/// that formed it, and rounding in those terms carries through undiminished. A
-/// difference counted in ulps of the result then reports the cancellation
-/// rather than the agreement. `Pi_A = 2 (Q0 H1 - H0 Q1)` is the case here: the
+/// that formed it, and rounding in those terms passes through undiminished. A
+/// difference counted in ulps of the result then reports the cancellation. `Pi_A = 2 (Q0 H1 - H0 Q1)` is the case here: the
 /// bulk part of `H` is parallel to `Q` and cancels out of the cross product
 /// exactly, so what survives is the elastic part alone, tens of times smaller
 /// than either product. Passing `|Q0 H1| + |H0 Q1|` measures the two codes
@@ -93,13 +92,13 @@ fn compare_scaled(a: &[f64], b: &[f64], scale: &[f64]) -> Gap {
 
 /// `tol_ulps` is how many units in the last place the kernel may differ by.
 ///
-/// Zero means bit for bit, which is what an operator with no fused
+/// Zero means bit for bit, as an operator with no fused
 /// multiply-add opportunity should manage. A small non-zero budget is for
 /// kernels whose compiled PTX contracts a multiply and an add into one
 /// instruction: that rounds once where the CPU rounds twice, so the device
 /// result is a correctly rounded evaluation of the same expression and differs
-/// in the last bit. It is not a licence for an algebra error, which shows up as
-/// a large `ulps` rather than a small one.
+/// in the last bit. It gives no room for an algebra error, which shows up as
+/// a large `ulps`.
 fn report(name: &str, g: &Gap, n: usize, tol_ulps: f64) -> bool {
     let ok = g.ulps <= tol_ulps;
     println!(
@@ -116,7 +115,7 @@ fn report(name: &str, g: &Gap, n: usize, tol_ulps: f64) -> bool {
 /// `volterra_fd::ops::upwind_advective_term` with each accumulation written
 /// as a fused multiply-add.
 ///
-/// Exists to identify the device's arithmetic rather than to be used: if the
+/// Identifies the device's arithmetic and has no other use: if the
 /// device matches this and not the plain CPU form, the difference between them
 /// is FMA contraction and nothing else.
 fn upwind_reference_fma(
@@ -229,7 +228,7 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
 
     {
         // Is the one-ulp gap above FMA contraction? The device is free to fuse
-        // `slot += tmp * expr` into a single fused multiply-add, which rounds
+        // `slot += tmp * expr` into a single fused multiply-add that rounds
         // once where the CPU's separate multiply and add round twice. If that
         // is what it is doing, a CPU reference written with `mul_add` matches
         // the device exactly, and nothing else would make it do so.
@@ -242,7 +241,7 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
 
     {
         // A velocity of exactly zero takes the same branch on both axes on both
-        // sides, which is the case a sign convention gets wrong.
+        // sides. A sign convention gets that case wrong.
         let zero = vec![0.0_f64; n * 2];
         let mut cpu = seed_vector.clone();
         ops::upwind_advective_term(&zero, &vector, &mut cpu, &bnd, -1.0);
@@ -258,7 +257,7 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
         // Isolate the fused Laplacian inside `h_s_from_q` from everything else
         // it does: with the bulk coefficients and the flow-alignment parameter
         // all zero, `H` is exactly `K lap Q` and must equal what the standalone
-        // Laplacian kernel produced, which was bit for bit.
+        // Laplacian kernel produced, bit for bit.
         let mut h_cpu = seed_vector.clone();
         ops::laplacian_vector(&vector, &mut h_cpu, &bnd, params.k_elastic);
         let mut s_scratch = vec![0.0; n * 2];
@@ -283,15 +282,15 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
         );
     }
 
-    // A smooth Q, which is what a run carries. The random field used above is
+    // A smooth Q, as a run produces. The random field used above is
     // the worst case for a 9-point stencil: neighbouring values are
     // uncorrelated, so the -20/4/1 weights cancel almost entirely and the
-    // result lands orders of magnitude below the terms that formed it, which
+    // result lands orders of magnitude below the terms that formed it. That
     // amplifies any last-bit difference in those terms. At `K = 16384` that
     // shows as a hundred ulp on a kernel whose own Laplacian is bit for bit,
-    // which the isolation check above establishes. A smooth field cancels no
+    // as the isolation check above establishes. A smooth field cancels no
     // worse than the physics does.
-    // The two components carry different frequencies on purpose. A single
+    // The two components have different frequencies on purpose. A single
     // phase in both makes `Q` a plane wave, and the Laplacian of a plane wave
     // is a multiple of itself, so `H` comes out parallel to `Q` and
     // `Pi_A = 2 (Q0 H1 - H0 Q1)` cancels to nothing. Comparing two codes on a
@@ -491,7 +490,7 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    // The boundary conditions, which need the layers and normals, not just the
+    // The boundary conditions need the layers and normals as well as the
     // interior mask.
     {
         let d_full = DeviceBoundary::upload_full(dev.stream(), &bnd)?;
@@ -509,8 +508,8 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
             let gpu = dev.apply_q_bc(&d_full, params.s0, charge, &smooth)?;
             // The anchoring angle runs through acos and then cos and sin. The
             // device's transcendentals are not the host libm's, and the two
-            // round differently on a minority of inputs, which is why a few
-            // hundred of the boundary cells differ while the rest are exact.
+            // round differently on a minority of inputs. A few
+            // hundred of the boundary cells differ for that reason and the rest are exact.
             all_ok &= report(
                 &format!("apply_q_bc net_charge={charge}"),
                 &compare(&cpu, &gpu),
@@ -574,8 +573,8 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
 
             // Isolate the stencil from the stresses it differences. With no
             // stress and no flow the whole forcing term vanishes and the
-            // condition reduces to the Neumann stencil on p_aux alone, which
-            // carries no cancellation. If that is exact, the residual above is
+            // condition reduces to the Neumann stencil on p_aux alone. That stencil
+            // has no cancellation. If that is exact, the residual above is
             // in the stress differences, whose operands are of order 1e4 and
             // whose result is not.
             let zero_v = vec![0.0_f64; n * 2];
@@ -599,7 +598,7 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    // The Q update and the integrator, which close the stage list.
+    // The Q update and the integrator close the stage list.
     {
         let mut h = vec![0.0; n * 2];
         let mut s = vec![0.0; n * 2];
@@ -677,7 +676,7 @@ fn phase_step(steps: usize) -> Result<(), Box<dyn std::error::Error>> {
     let (q, u, p) = gpu.download(dev.stream())?;
     println!("sweep counts differed on {sweeps_differ} of {steps} steps");
     // A whole field is compared against its own largest value, not element by
-    // element: an element near zero carries no information about whether two
+    // element: an element near zero says nothing about whether two
     // trajectories have parted, and the fields here span many orders.
     let relative = |a: &[f64], b: &[f64]| -> (f64, f64) {
         let scale = a.iter().fold(0.0_f64, |m, v| m.max(v.abs())).max(1e-300);
@@ -738,8 +737,8 @@ fn random_theta_ic(
 
 /// Wall clock for the same run on each side.
 ///
-/// The CPU side is `volterra_fd` as the braid runs use it, which at 100x100
-/// is the serial path: `par_gate::PAR_THRESHOLD` is 250,000 cells and the grid
+/// The CPU side is `volterra_fd` as the braid runs use it. At 100x100
+/// that is the serial path: `par_gate::PAR_THRESHOLD` is 250,000 cells and the grid
 /// is 10,000, so rayon never engages.
 fn phase_time(steps: usize) -> Result<(), Box<dyn std::error::Error>> {
     let dev = Device::new(0)?;
@@ -793,7 +792,7 @@ fn phase_time(steps: usize) -> Result<(), Box<dyn std::error::Error>> {
             dev.step(&mut gpu, &d_bnd, &sp, target)?;
         }
         // Reading a field back forces the queue to drain, so the timing covers
-        // the work rather than the launches that queued it.
+        // all the queued work.
         let _ = gpu.download(dev.stream())?;
         gpu_times.push(t1.elapsed().as_secs_f64());
     }
@@ -826,7 +825,7 @@ fn phase_time(steps: usize) -> Result<(), Box<dyn std::error::Error>> {
 ///
 /// This is the shape the work actually has. One 100x100 grid is 10,000 cells
 /// and leaves most of the device idle, so a single run is bound by launch
-/// latency rather than by arithmetic. A sweep over `q` and seeds has as many
+/// latency. A sweep over `q` and seeds has as many
 /// independent runs as the sweep is wide, and they share nothing but the
 /// boundary, so they can be in flight together.
 fn phase_batch(runs: usize, steps: usize) -> Result<(), Box<dyn std::error::Error>> {
@@ -835,8 +834,8 @@ fn phase_batch(runs: usize, steps: usize) -> Result<(), Box<dyn std::error::Erro
     let d_bnd = DeviceBoundary::upload_full(dev.stream(), &bnd)?;
     let target = 1e-3;
 
-    // A sweep over the winding, which is what the paper's own regime map is
-    // drawn against, cycled so the batch is as wide as asked for.
+    // A sweep over the winding, the axis of the paper's own regime map,
+    // cycled so the batch is as wide as asked for.
     let charges = [1.0_f64, 1.5, 2.0, 2.5];
 
     let mut states = Vec::with_capacity(runs);
@@ -889,7 +888,7 @@ fn phase_batch(runs: usize, steps: usize) -> Result<(), Box<dyn std::error::Erro
 
     // The comparison a sweep deserves. `volterra_fd` is single threaded at
     // this grid size, so a sweep on the CPU runs its configurations in parallel
-    // processes across the cores rather than one after another. Comparing a
+    // processes across the cores. Comparing a
     // batched device against one core would flatter the device by the core
     // count.
     let t1 = std::time::Instant::now();

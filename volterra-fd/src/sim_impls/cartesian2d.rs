@@ -7,7 +7,7 @@ use volterra_core::sim::stats::StepStats;
 use volterra_core::{ActiveNematicParams, Integrator};
 use volterra_core::{QField2D, ScalarField2D};
 
-/// Dry (no-flow) active nematic on a flat 2D grid: RK4 Beris-Edwards + Langevin.
+/// Dry (no-flow) active nematic on a flat 2D grid: RK4 Beris–Edwards + Langevin.
 ///
 /// Reproduces the legacy `run_dry_active_nematic` loop bit-for-bit:
 /// - RK4 step via `RK4Integrator` with a per-step cloned params (matching the
@@ -50,7 +50,7 @@ impl PhysicsStep for Cartesian2DDry {
     }
 }
 
-/// Wet active nematic on a flat 2D grid: Stokes solve + Euler Beris-Edwards + Langevin.
+/// Wet active nematic on a flat 2D grid: Stokes solve + Euler Beris–Edwards + Langevin.
 ///
 /// Reproduces the legacy `run_active_nematic_hydro` loop bit-for-bit:
 /// - Stokes solve each step, then Euler advance `q = q.add(&dq.scale(dt))`.
@@ -101,7 +101,7 @@ pub struct BechState {
     pub phi: ScalarField2D,
 }
 
-/// BECH runner: Stokes + Euler Beris-Edwards + Langevin + K0 convolution + CH-ETD.
+/// BECH runner: Stokes + Euler Beris–Edwards + Langevin + K0 convolution + CH-ETD.
 ///
 /// Reproduces the legacy `run_bech` loop bit-for-bit:
 /// - Stokes solve, then Euler step with `beris_edwards_rhs(&q, Some(&v), params)`
@@ -122,7 +122,7 @@ impl PhysicsStep for Cartesian2DBech {
         // 1. Stokes: velocity from active stress.
         let v = stokes_solve(&st.q, &self.params);
 
-        // 2. Beris-Edwards Euler step (rotor field).
+        // 2. Beris–Edwards Euler step (rotor field).
         // Legacy passes `params` directly: `beris_edwards_rhs(&q, Some(&v), params)`.
         let dq = beris_edwards_rhs(&st.q, Some(&v), &self.params);
         st.q = st.q.add(&dq.scale(self.params.dt));

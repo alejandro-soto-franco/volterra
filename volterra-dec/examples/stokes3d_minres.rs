@@ -1,8 +1,7 @@
 //! Iteration counts for MINRES against the Riesz-map preconditioner.
 //!
-//! The direct sparse LU is exact and its memory grows fastest, so the question a
-//! preconditioner has to answer is whether its iteration count stays put as the
-//! mesh refines. Both variants are measured against the direct answer on the
+//! The direct sparse LU is exact and its memory grows fastest, so a
+//! preconditioner has to keep its iteration count level as the mesh refines. Both variants are measured against the direct answer on the
 //! same problem, so the table reports accuracy as well as effort.
 
 use std::time::Instant;

@@ -6,7 +6,7 @@ Part of the [volterra](https://github.com/alejandro-soto-franco/volterra) worksp
 
 ## Overview
 
-`volterra-core` defines the foundational types shared across all volterra crates. It contains the `ActiveNematicParams` parameter struct (grid dimensions, physics coefficients, Landau-de Gennes constants, magnetic coupling, lipid parameters, and curvature settings), the `VError` error enum, and the `Integrator<S>` trait that all time-stepping schemes implement.
+`volterra-core` defines the types shared across all volterra crates. It contains the `ActiveNematicParams` parameter struct (grid dimensions, physics coefficients, Landau–de Gennes constants, magnetic coupling, lipid parameters, and curvature settings), the `VError` error enum, and the `Integrator<S>` trait that all time-stepping schemes implement.
 
 Every other crate in the workspace depends on `volterra-core`.
 

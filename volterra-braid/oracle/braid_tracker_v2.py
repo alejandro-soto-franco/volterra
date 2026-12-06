@@ -250,8 +250,8 @@ def commutation_normal_form(codes):
 
     ``sigma_i`` and ``sigma_j`` commute when ``|i - j| >= 2``, so a swap of one
     pair of strands and a swap of a disjoint pair are the same braid in either
-    order. Extraction emits them in whichever order the sampling caught, which is
-    set by how close the two crossings fell in time and not by the braid.
+    order. Extraction emits them in whichever order the sampling caught, and
+    that order is set by how close the two crossings fell in time.
     Mirrors ``volterra_braid::BraidWord::commutation_normal_form``.
     """
     cs = list(codes)
@@ -274,7 +274,7 @@ def period_word(codes):
 def _fundamental_period(codes):
     """Shortest repeating block, allowing the last repeat to be cut short.
 
-    A sampling window closes where the run ended, so an extracted word holds a
+    A sampling window closes where the run ended, so an extracted word has a
     whole number of periods plus part of one more. Requiring ``n % period == 0``
     rejects the period there and returns the whole word. Two full repeats are
     required before a period is claimed. Mirrors
@@ -292,8 +292,8 @@ def entropy_per_period(n_strands, codes):
 
     The quantity to compare against a published dilatation.
     ``topological_entropy`` over a multi-period window returns the entropy of the
-    whole window, which depends on how long the run was, and which a window
-    ending mid-period can drive to zero outright.
+    whole window. That value depends on how long the run was, and a window
+    ending mid-period can drive it to zero outright.
     """
     return topological_entropy(n_strands, period_word(codes))
 

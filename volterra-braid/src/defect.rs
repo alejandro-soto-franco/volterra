@@ -210,10 +210,10 @@ mod defect_tests {
 /// another: a coherence length of 0.975 lattice spacings and one of 12.9 put
 /// `ss` about two hundred and eighty times apart at the core. Every epitrochoid
 /// point in arXiv:2503.10880 Fig. 7 sits at a coherence length an order of
-/// magnitude above the steady-winding-circle runs of Figs. 2-4, which is what
-/// makes a threshold-free detector necessary rather than merely tidier.
+/// magnitude above the steady-winding-circle runs of Figs. 2-4. A threshold-free
+/// detector is therefore necessary.
 ///
-/// Winding carries no such scale. The director angle is
+/// Winding has no such scale. The director angle is
 /// `phi = atan2(Qxy, Qxx) / 2`, defined modulo `pi`; summing the differences
 /// around the four corners of a plaquette, each wrapped into `(-pi/2, pi/2]`,
 /// gives `0` away from a core and `+/- pi` at one, whatever the core's size or
@@ -249,8 +249,8 @@ pub fn detect_defects_winding(
 ///
 /// `Primal` samples the grid cells themselves and encloses the points at
 /// `(x + 1/2, y + 1/2)`. `Dual` averages `Q` over each 2 by 2 block first and
-/// encloses the grid nodes `(x, y)`, which is the convention to use for a
-/// field whose cores sit on grid points, such as an analytic test field.
+/// encloses the grid nodes `(x, y)`. Use it for a field whose cores sit on grid
+/// points, such as an analytic test field.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lattice {
     /// Contours over the grid cells.
@@ -274,8 +274,8 @@ pub fn detect_defects_winding_on(
     // block, the mask is the conjunction over that block, and the grid loses
     // one cell in each direction. The offset puts a reported position back in
     // the caller's own index frame.
-    // The primal lattice is the caller's own grid, so it borrows rather than
-    // taking three full-grid copies on a path that never writes to them.
+    // The primal lattice is the caller's own grid, so it borrows the grid
+    // and avoids three full-grid copies on a path that never writes to them.
     type Grid<'a> = (
         std::borrow::Cow<'a, [f64]>,
         std::borrow::Cow<'a, [f64]>,
@@ -348,7 +348,7 @@ pub fn detect_defects_winding_on(
 
     // Merge 8-connected same-sign plaquettes into one defect each. The position
     // is the centroid of the plaquette centres, so it is offset by half a cell
-    // from the corner index, which is where the defect actually sits.
+    // from the corner index; the defect sits at the centroid.
     let mut visited = vec![false; nx * ny];
     let mut defects = Vec::new();
     for x in 0..nx {
@@ -436,9 +436,9 @@ mod winding_tests {
     }
 
     /// Winding is independent of the field's amplitude, where the Jacobian
-    /// threshold is not. Scaling Q by 1/20 scales `ss` by 1/400, which takes a
-    /// real defect below any fixed threshold; the winding detector still finds
-    /// it. This is the property the epitrochoid runs need.
+    /// threshold is not. Scaling Q by 1/20 scales `ss` by 1/400. That takes a
+    /// real defect below any fixed threshold, and the winding detector still
+    /// finds it. This is the property the epitrochoid runs need.
     #[test]
     fn winding_survives_a_scaling_that_defeats_a_fixed_threshold() {
         let (nx, ny) = (41, 41);
@@ -529,8 +529,8 @@ mod winding_tests {
             2,
             "an integer core is two half units, got {d:?}"
         );
-        // The core spreads over two plaquettes two cells apart, which the
-        // eight-connected merge leaves separate. The total is the physical
+        // The core spreads over two plaquettes two cells apart. The
+        // eight-connected merge leaves them separate. The total is the physical
         // quantity; a caller wanting one record per core merges by distance.
         assert_eq!(d.len(), 2, "{d:?}");
     }
@@ -543,7 +543,7 @@ mod winding_tests {
         let mask = interior_mask(nx, ny);
         let mut qxx = vec![0.0; nx * ny];
         let mut qxy = vec![0.0; nx * ny];
-        // Superpose the two director angles, which is how a real pair looks far
+        // Superpose the two director angles, as a real pair looks far
         // from either core: phi = phi_+ + phi_-.
         for x in 0..nx {
             for y in 0..ny {

@@ -273,7 +273,7 @@ impl PyActiveNematicParams3D {
         self.inner.a_eff()
     }
 
-    /// Cahn-Hilliard coherence length xi_CH = sqrt(kappa_ch / a_ch).
+    /// Cahn–Hilliard coherence length xi_CH = sqrt(kappa_ch / a_ch).
     fn ch_coherence_length(&self) -> f64 {
         self.inner.ch_coherence_length()
     }
@@ -452,7 +452,7 @@ impl PyQField3D {
     /// `+1` on a `+1/2` wedge, `-1` on a `-1/2` wedge and `0` on a twist, so
     /// colouring the `s` isosurface by it shows the character along a line.
     /// Meaningless away from a core, where `s` is small and the factorisation
-    /// has nothing to resolve, so read it on the surface rather than in the bulk.
+    /// has nothing to resolve, so read it on the surface and not in the bulk.
     fn cos_beta_field<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray1<f64>> {
         let b = cos_beta_field(
             &self.inner.q,
@@ -467,8 +467,7 @@ impl PyQField3D {
     /// The disclination curves, at a threshold taken from the field's own
     /// interior peak.
     ///
-    /// Returns the curves and the threshold they were read at, which is the
-    /// value to contour `disclination_magnitude` on to draw the same surface.
+    /// Returns the curves and the threshold they were read at. Contour `disclination_magnitude` on to draw the same surface.
     #[pyo3(signature = (fraction = 0.25, floor = 0.0))]
     fn disclination_curves(
         &self,
@@ -901,7 +900,7 @@ impl PyBechStats3D {
 // PyDisclinationLine
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// A reconstructed disclination line: ordered vertices with Frenet-Serret geometry.
+/// A reconstructed disclination line: ordered vertices with Frenet–Serret geometry.
 ///
 /// Wraps `cartan_geo::DisclinationLine`. Instances are produced by the runner
 /// (Task 17) and are read-only from Python.
@@ -945,7 +944,7 @@ impl PyDisclinationLine {
         Array1::from_vec(self.inner.curvatures.clone()).into_pyarray(py)
     }
 
-    /// Frenet-Serret torsion at each vertex, shape (n,).
+    /// Frenet–Serret torsion at each vertex, shape (n,).
     #[getter]
     fn torsions<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray1<f64>> {
         Array1::from_vec(self.inner.torsions.clone()).into_pyarray(py)
@@ -1090,7 +1089,7 @@ fn run_dry_active_nematic_3d_py(
     Ok((py_q, py_stats))
 }
 
-/// Run the full BECH 3D model (Beris-Edwards + Stokes + Cahn-Hilliard) for `n_steps` steps.
+/// Run the full BECH 3D model (Beris–Edwards + Stokes + Cahn–Hilliard) for `n_steps` steps.
 ///
 /// Snapshots are written to `out_dir` every `snap_every` steps. Returns
 /// `(q_final, phi_final, stats)` where `stats` contains one `BechStats3D` per snapshot.
@@ -1182,7 +1181,7 @@ impl PyDisclinationCurve {
     fn length(&self) -> f64 {
         self.inner.length
     }
-    /// Whether the two ends meet, which is what makes the line a loop.
+    /// Whether the two ends meet, which makes the line a loop.
     #[getter]
     fn is_loop(&self) -> bool {
         self.inner.is_loop

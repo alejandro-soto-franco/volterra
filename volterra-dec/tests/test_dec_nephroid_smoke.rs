@@ -4,7 +4,7 @@
 //!
 //! This test validates the key risk item for the confined-nephroid run:
 //! **no-slip at the domain boundary**. The Stokes stream-function formulation
-//! in `SurfaceStokes` solves −Δψ = ω via `PoissonSolver`, which only pins one
+//! in `SurfaceStokes` solves −Δψ = ω via `PoissonSolver`. That pins only one
 //! vertex (vertex 0) to remove the constant kernel. On a bounded domain the
 //! correct no-slip condition requires ψ = 0 on the **entire** boundary, not just
 //! a single pinned vertex.
@@ -86,7 +86,7 @@ fn dec_nephroid_confined_wet_smoke() {
     apply_strong_anchoring(&mut q0, &confined, s0);
 
     // ── 3b. Adaptive CFL dt ───────────────────────────────────────────────────
-    // The Laplace-Beltrami stencil amplifies gradients as 1/h^2; the explicit
+    // The Laplace–Beltrami stencil amplifies gradients as 1/h^2; the explicit
     // RK4 step is stable only when dt < h^2 / (2 k_r γ_r). Find min edge
     // length and set dt to 10% of the CFL limit.
     let mut min_edge = f64::INFINITY;

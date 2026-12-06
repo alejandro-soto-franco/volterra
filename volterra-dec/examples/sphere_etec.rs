@@ -3,7 +3,7 @@
 //! A band is wrapped around an ensemble of tracers and carried by the run's own
 //! velocity field. Its exponential growth rate bounds the flow's topological
 //! entropy below. Unlike a braid word read off the four defects, this uses
-//! every tracer, needs no projection chart, and returns a rate rather than the
+//! every tracer, needs no projection chart, and returns a rate. A braid word gives the
 //! entropy of a word over a window.
 //!
 //! The reading sits between two others that bracket it. The defect braid uses
@@ -134,8 +134,8 @@ fn main() {
         "the tracer triangulation did not close"
     );
     let mut band = Band::new(Sphere, seeds, tri0);
-    // A band separating the two hemispheres, which is an essential curve and so
-    // has somewhere to grow.
+    // A band separating the two hemispheres is an essential curve and so has
+    // somewhere to grow.
     let inside: Vec<bool> = band.points.iter().map(|p| p[2] > 0.0).collect();
     band.encircle(&inside);
     println!("  {} edges, {} triangles", band.n_edges(), band.n_tris());

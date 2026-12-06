@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-dump_step.py — Generate reference data for the Task E step integration test.
+dump_step.py: Generate reference data for the Task E step integration test.
 
 Uses a fixed small nephroid grid (lx=ly=30, k=2 epitrochoid, d=0.99),
 fixed physics constants matching the task spec, a seeded IC for Q (winding
@@ -11,13 +11,13 @@ Also stores the initial IC arrays (Q_ic, u_ic, p_ic) so the Rust test can
 load them without re-deriving.
 
 Output files (all in the same directory as this script):
-  step_Q_ic.txt      — initial Q  (lx*ly*2 values, flat (x*ly+y)*2+c order)
-  step_u_ic.txt      — initial u  (lx*ly*2)
-  step_p_ic.txt      — initial p  (lx*ly)
-  step_Q_ref.txt     — Q after 1 step
-  step_u_ref.txt     — u after 1 step
-  step_p_ref.txt     — p after 1 step
-  step_interior_count.txt  — number of interior cells (for sanity check)
+  step_Q_ic.txt : initial Q  (lx*ly*2 values, flat (x*ly+y)*2+c order)
+  step_u_ic.txt : initial u  (lx*ly*2)
+  step_p_ic.txt : initial p  (lx*ly)
+  step_Q_ref.txt : Q after 1 step
+  step_u_ref.txt : u after 1 step
+  step_p_ref.txt : p after 1 step
+  step_interior_count.txt : number of interior cells (for sanity check)
 
 Usage:
   uv run --with numpy --with scipy --with numba python dump_step.py

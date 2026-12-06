@@ -6,10 +6,8 @@
 //! `SimulationRunner`, with an `Observer` that streams `.npy` snapshots of
 //! the 2D Q-tensor field for the visualisation pipeline.
 //!
-//! This example previously hand-rolled its own time-stepping loop with a
-//! forked, per-step-seeded Box-Muller noise and a local `.npy` writer. Both
-//! are now gone: noise comes from `LangevinNoise` (canonical per-run seed,
-//! the same stream `Cartesian2DWet` uses) and snapshots from
+//! Noise comes from `LangevinNoise` (canonical per-run seed, the same stream
+//! `Cartesian2DWet` uses) and snapshots from
 //! `volterra_core::sim::snapshot::write_npy`.
 //!
 //! Usage:

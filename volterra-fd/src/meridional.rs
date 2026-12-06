@@ -17,7 +17,7 @@
 //!
 //! The grid is cell centred: `rho_i = (i + 1/2) h` and `z_l = (l - nz/2 + 1/2)
 //! h`. The Laplacian is the flux form, whose radial flux vanishes on the axis
-//! (`rho_{-1/2} = 0`), and every outer face carries zero flux. It is the exact
+//! (`rho_{-1/2} = 0`), and every outer face has zero flux. It is the exact
 //! variation of the discrete energy [`MeridionalQ::free_energy`], so an
 //! explicit step below the stability limit never raises the energy.
 

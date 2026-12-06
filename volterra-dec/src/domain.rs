@@ -17,7 +17,7 @@ pub struct DecDomain<M: Manifold> {
     pub mesh: Mesh<M, 3, 2>,
     /// The manifold on which the mesh lives.
     pub manifold: M,
-    /// Assembled DEC operators (Laplace-Beltrami, exterior derivative, Hodge star).
+    /// Assembled DEC operators (Laplace–Beltrami, exterior derivative, Hodge star).
     pub ops: Operators<M, 3, 2>,
     /// Dual cell areas (star0 diagonal), one per vertex.
     pub dual_areas: Vec<f64>,
@@ -38,7 +38,7 @@ impl<M: Manifold> DecDomain<M> {
     /// Build a `DecDomain` from a mesh and manifold.
     ///
     /// Assembles all DEC operators (exterior derivative, Hodge star,
-    /// Laplace-Beltrami) and extracts dual cell areas and edge lengths.
+    /// Laplace–Beltrami) and extracts dual cell areas and edge lengths.
     /// Curvature arrays are initialised to zero; the caller fills them
     /// via a separate curvature estimation pass.
     pub fn new(mesh: Mesh<M, 3, 2>, manifold: M) -> Result<Self, DecError> {

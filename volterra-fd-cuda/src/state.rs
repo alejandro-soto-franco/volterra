@@ -1,6 +1,6 @@
 //! A whole solver step, device resident.
 //!
-//! [`DeviceState`] holds every field `volterra_fd::step::State` holds, on the
+//! [`DeviceState`] has every field `volterra_fd::step::State` has, on the
 //! device, and [`DeviceState::step`] runs one advance of
 //! `volterra_fd::step::update_step_inner` across them. Nothing crosses the
 //! bus during a step except the pressure loop's convergence measure, which the
@@ -87,8 +87,8 @@ pub struct DeviceState {
     /// two sums in one 2-wide slot so the host reads them in one transfer.
     partials: DeviceBuffer<f64>,
     /// The stream this simulation's work is queued on. Separate states get
-    /// separate streams so their kernels may overlap, which is what fills a
-    /// device that one 10,000-cell grid cannot.
+    /// separate streams so their kernels may overlap and fill a device that
+    /// one 10,000-cell grid cannot.
     pub stream: Arc<CudaStream>,
     n: usize,
     /// How many spans the convergence measure is cut into, and how long each
@@ -128,7 +128,7 @@ impl DeviceState {
     }
 
     /// Copy a CPU state's `q`, `u` and `p` up, leaving the scratch fields as
-    /// they are. The CPU's scratch carries nothing across a step boundary.
+    /// they are. The CPU's scratch is not read across a step boundary.
     pub fn upload_from(
         &mut self,
         stream: &Arc<CudaStream>,
@@ -156,8 +156,8 @@ impl Device {
     /// One advance of the whole step, device resident.
     ///
     /// Follows `volterra_fd::step::update_step_inner` stage for stage, and
-    /// returns the number of Jacobi sweeps the pressure solve took, which is
-    /// what that function returns.
+    /// returns the number of Jacobi sweeps the pressure solve took, as that
+    /// function does.
     pub fn step(
         &self,
         st: &mut DeviceState,
@@ -182,8 +182,8 @@ impl Device {
             let mut s2 = std::mem::replace(&mut st.s, DeviceBuffer::zeroed(stream, 0)?)
                 .cast_chunks::<[f64; 2]>()
                 .unwrap_or_else(|_| panic!("s as [f64;2]"));
-            // SAFETY: every buffer is the grid's own extent, which the kernel
-            // bounds-checks against `lx * ly`; the two outputs hold `n` 2-wide
+            // SAFETY: every buffer is the grid's own extent and the kernel
+            // bounds-checks against `lx * ly`; the two outputs have `n` 2-wide
             // slots matching `cells`.
             let r = unsafe {
                 m.h_s_from_q(
@@ -396,7 +396,7 @@ impl Device {
         let m = &self.module_ref();
 
         // rhs = (rho/dt) div u, then the stress and convective terms.
-        // SAFETY: `u` holds `2n` and `rhs` `n`, both indexed under `lx * ly`.
+        // SAFETY: `u` has `2n` and `rhs` `n`, both indexed under `lx * ly`.
         unsafe {
             m.div_vector(stream, cells, &st.u, &bnd.inside, lx, ly, &mut st.rhs)?;
             m.scale_scalar(stream, cells, n as u32, p.rho / p.dt, &mut st.rhs)?;
@@ -499,8 +499,8 @@ impl Device {
                 let mut pr = std::mem::replace(&mut st.partials, DeviceBuffer::zeroed(stream, 0)?)
                     .cast_chunks::<[f64; 2]>()
                     .unwrap_or_else(|_| panic!("partials as [f64;2]"));
-                // SAFETY: `p` and `p_aux` hold `n`, bounds-checked against
-                // `len`, and `pr` holds `n_blocks` 2-wide slots matching
+                // SAFETY: `p` and `p_aux` have `n`, bounds-checked against
+                // `len`, and `pr` has `n_blocks` 2-wide slots matching
                 // `blocks`.
                 let r = unsafe {
                     m.pressure_partials(
@@ -520,9 +520,9 @@ impl Device {
                 r?;
             }
 
-            // The only host round trip in a step, and one transfer rather than
-            // two. Both sums are added in index order, so the measure is the
-            // same on every run.
+            // The only host round trip in a step, and a single transfer.
+            // Both sums are added in index order, so the measure is the same on
+            // every run.
             let flat = st.partials.to_host_vec(stream)?;
             let mut sum_diff = 0.0_f64;
             let mut sum_old = 0.0_f64;

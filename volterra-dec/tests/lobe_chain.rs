@@ -138,10 +138,10 @@ fn the_cusp_tips_face_each_other_across_the_neck() {
 
 #[test]
 fn a_wide_neck_needs_a_finer_cusp_treatment() {
-    // The charge survives to a neck of 0.80, and reading it there takes a
+    // The charge persists to a neck of 0.80, and reading it there takes a
     // cusp element five times smaller. The coarse treatment does not read a
     // wrong-but-close number, it books the tip's half turn on the wrong branch
-    // and loses a whole unit, so this is a cliff rather than a drift.
+    // and loses a whole unit, so this is a cliff and not a drift.
     let coarse = charge_with(3, 0.80, 0.02, 0.012).0;
     let fine = charge_with(3, 0.80, 0.001, 0.001).0;
     assert!(

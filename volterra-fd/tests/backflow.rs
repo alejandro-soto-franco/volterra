@@ -226,7 +226,7 @@ fn the_solve_is_exact_stokes_for_the_whole_passive_force() {
     // independently, so a force the solver omits or gets the sign of wrong
     // breaks the identity however small that force is. The tolerance allows
     // for the Nyquist mode, which the solver's real-part inversion drops and
-    // defect cores excite: that costs 6e-7 here, and the smallest force a
+    // defect cores excite; that costs 6e-7 here, and the smallest force a
     // wrong solve could omit is several per cent of the work.
     let p = params(true);
     let i1 = Complex::new(0.0, 1.0);

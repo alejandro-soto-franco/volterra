@@ -1,7 +1,7 @@
 """volterra: active nematics simulation, in Rust.
 
 The whole API lives in the compiled extension; this module re-exports it and
-carries the type stubs beside it (`__init__.pyi`, `py.typed`), so a type checker
+sits beside the type stubs (`__init__.pyi`, `py.typed`), so a type checker
 sees the same names the interpreter does.
 """
 

@@ -824,10 +824,10 @@ impl PyBechStats {
 // BECH Python bindings
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Run the full Beris-Edwards-Cahn-Hilliard (BECH) simulation.
+/// Run the full Beris–Edwards–Cahn–Hilliard (BECH) simulation.
 ///
 /// Couples the active rotor Q-field (BE + Stokes) to the lyotropic lipid
-/// volume fraction φ_l (CH-ETD1 + Maier-Saupe).  See `run_bech` in
+/// volume fraction φ_l (CH-ETD1 + Maier–Saupe).  See `run_bech` in
 /// volterra-solver for the full algorithm description.
 ///
 /// Returns `(QField2D, ScalarField2D, list[BechStats])`.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-dump_step_p2.py — Isolate pressure BC behavior.
+dump_step_p2.py: Isolate pressure BC behaviour.
 Dumps p after N Jacobi sweeps WITHOUT BC, then p after N sweeps WITH BC,
 so we can compare Rust vs Python BC application.
 """

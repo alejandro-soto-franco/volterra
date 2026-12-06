@@ -7,8 +7,8 @@
 //!
 //! The line curvature is a second derivative, so it is only as good as the
 //! positions it differentiates. Supra-threshold voxels form a tube several
-//! voxels across and a walk through them zigzags at the lattice scale, which is
-//! why the sites are thinned to the ridge and refined to sub-voxel accuracy
+//! voxels across and a walk through them zigzags at the lattice scale. The
+//! sites are therefore thinned to the ridge and refined to sub-voxel accuracy
 //! before any of this is applied.
 
 use std::f64::consts::PI;
@@ -79,7 +79,7 @@ fn helix(a: f64, b: f64, n: usize) -> Vec<[f64; 3]> {
 }
 
 /// Worst curvature and torsion error over the interior, where the window is
-/// centred rather than one-sided.
+/// centred and not one-sided.
 fn helix_error(a: f64, b: f64, n: usize) -> (f64, f64) {
     let f = frenet(&helix(a, b, n), false);
     let (kappa, tau) = (a / (a * a + b * b), b / (a * a + b * b));
@@ -108,7 +108,7 @@ fn the_helixs_error_is_truncation_of_the_fit_and_refines_at_second_order() {
     // window, which is second order in the spacing for both quantities: a
     // cubic reproduces three derivatives exactly and the quartic term it drops
     // enters the second derivative at h^2. A method error would sit at the same
-    // size on both grids instead, which is what this separates.
+    // size on both grids, and the comparison separates the two.
     let (a, b) = (3.0, 2.0);
     let coarse = helix_error(a, b, 400);
     let fine = helix_error(a, b, 800);
@@ -231,8 +231,8 @@ fn wedge_at(n: usize, cx: f64, cy: f64) -> Vec<[f64; 5]> {
 
 /// A `+1/2` disclination loop of radius `r` in the mid-plane, on the box axis.
 ///
-/// Around the core the director winds by `pi` in the meridional plane, which is
-/// the loop's defining texture: at meridional angle `psi` measured from the
+/// Around the core the director winds by `pi` in the meridional plane, the
+/// loop's defining texture: at meridional angle `psi` measured from the
 /// outward radial direction, the director is
 /// `cos(psi/2) e_rho + sin(psi/2) e_z`.
 fn loop_field(n: usize, r: f64) -> Vec<[f64; 5]> {
@@ -261,7 +261,7 @@ fn loop_field(n: usize, r: f64) -> Vec<[f64; 5]> {
 ///
 /// The derivative stencil wraps, so the box faces read a seam that has nothing
 /// to do with a disclination. Every threshold below is taken from the interior
-/// peak for that reason, which is also how a real run sets one.
+/// peak for that reason, as a real run sets one.
 fn interior_threshold(q: &[[f64; 5]], n: usize, frac: f64) -> f64 {
     let s = disclination_magnitude(q, n, n, n, 1.0);
     let mut peak = 0.0_f64;
@@ -366,7 +366,7 @@ fn a_disclination_loop_closes_and_reads_the_curvature_of_its_radius() {
 #[test]
 fn the_tube_around_a_loop_is_curved_across_it_and_along_it() {
     // The `s` isosurface around a loop is a torus. Across the tube it curves on
-    // the tube radius, which is far tighter than the loop radius, so the mean
+    // the tube radius, far tighter than the loop radius, so the mean
     // curvature of the surface is much the larger of the two numbers.
     let (n, r) = (48, 12.0);
     let q = loop_field(n, r);
@@ -397,7 +397,7 @@ fn the_tube_around_a_straight_line_reads_one_over_twice_its_radius() {
     let q = wedge_at(n, cx, cy);
     let cut = interior_threshold(&q, n, 0.25);
 
-    // The tube radius, measured rather than assumed: the mean distance from the
+    // The tube radius, measured and not assumed: the mean distance from the
     // core of the voxels making up the threshold's inner shell.
     let s = disclination_magnitude(&q, n, n, n, 1.0);
     let at = |i: usize, j: usize, l: usize| s[((i * n) + j) * n + l];
@@ -440,8 +440,8 @@ fn the_tube_around_a_straight_line_reads_one_over_twice_its_radius() {
 // A field with no disclination in it
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// A uniformly ordered field with a little numerical noise on it, which is what
-/// a run looks like once its defects have annihilated.
+/// A uniformly ordered field with a little numerical noise on it, as a run looks
+/// once its defects have annihilated.
 fn ordered_with_noise(n: usize, noise: f64) -> Vec<[f64; 5]> {
     let mut q = vec![[0.0; 5]; n * n * n];
     let mut state = 0x2545F491_4F6CDD1Du64;

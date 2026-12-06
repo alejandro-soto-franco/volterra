@@ -125,7 +125,7 @@ fn outer_cells_have_non_inside_neighbour() {
 // The epitrochoid family: cardioid (q=3/2), nephroid (q=2), trefoiloid (q=5/2)
 //
 // arXiv:2503.10880 Eq. SI.6. The nephroid cases above pin the ported behaviour
-// against the Python reference; these pin the generalisation that carries it to
+// against the Python reference; these pin the generalisation to
 // the other members of the family.
 // ---------------------------------------------------------------------------
 
@@ -178,7 +178,7 @@ fn regularised_normal_winds_once() {
 /// The counted interior agrees with the closed-form area of Eq. SI.6.
 ///
 /// A lattice count and a continuum area differ by a boundary term of order the
-/// perimeter, so the tolerance is a percent rather than a rounding error. What
+/// perimeter, so the tolerance is a percent. What
 /// this catches is a wrong `q`, a wrong `d`, or an interior test that traces
 /// some other curve, all of which move the area by tens of percent.
 #[test]

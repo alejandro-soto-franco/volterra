@@ -1,13 +1,13 @@
 //! MINRES against a Riesz-map block preconditioner, for the symmetric
 //! indefinite saddle point of the bounded three-dimensional Stokes solver.
 //!
-//! The direct sparse LU is exact and its memory grows fastest, which is what
+//! The direct sparse LU is exact and its memory grows fastest, and that
 //! sets the ceiling on chamber resolution. The pressure is the slowest quantity
-//! in the validation ladder and converges in the largest cell dimension, so a
+//! in the validation sequence and converges in the largest cell dimension, so a
 //! thin chamber needs the in-plane mesh refined with the depth, and that is the
 //! regime the factorisation cannot reach.
 //!
-//! # The preconditioner
+//! # Preconditioner
 //!
 //! The saddle point is well posed in the natural norms of the de Rham complex:
 //! `H(curl)` for the vorticity, `H(div)` for the velocity and `L2` for the
@@ -19,12 +19,11 @@
 //! ```
 //!
 //! Each block is symmetric positive definite, so each may be inverted by a
-//! sparse Cholesky, which is far cheaper than the coupled indefinite
+//! sparse Cholesky. That is far cheaper than the coupled indefinite
 //! factorisation because the blocks are smaller and definite. The diagonal of
 //! the same blocks is the cheap alternative, whose memory is linear and whose
 //! iteration count is not mesh independent. Both are offered and both are
-//! measured, since a preconditioner nobody has counted iterations for is a
-//! preference rather than a choice.
+//! measured, so the choice rests on iteration counts.
 //!
 //! Replacing the block solves with multigrid is what makes the iteration count
 //! mesh independent in memory as well as in count, and it sits behind this same
@@ -46,9 +45,9 @@ pub struct SymOperator {
 impl SymOperator {
     /// Build from triplets.
     ///
-    /// Duplicate entries are kept rather than merged, and add up when the
-    /// operator is applied. The assembly emits them by the thousand, so merging
-    /// would cost a sort for nothing: `apply` sums a row either way.
+    /// Duplicate entries are kept and add up when the operator is applied. The
+    /// assembly emits them by the thousand, so merging would cost a sort for
+    /// nothing: `apply` sums a row either way.
     pub fn from_triplets(n: usize, trip: &[(usize, usize, f64)]) -> Self {
         let mut counts = vec![0usize; n];
         for &(r, _, _) in trip {
@@ -104,10 +103,10 @@ pub enum RieszMode {
     /// edges.
     #[default]
     Exact,
-    /// The same, with `L2` on the edges rather than `H(curl)`.
+    /// The same, with `L2` on the edges in place of `H(curl)`.
     ///
     /// The `(1,1)` block of the saddle point is `-M1` exactly, so the `L2` norm
-    /// inverts it exactly rather than approximately. Whether that or the graph
+    /// inverts it exactly. Whether that or the graph
     /// norm gives the smaller iteration count is a measurement, and the answer
     /// is in `examples/stokes3d_minres.rs`.
     ExactMass,
@@ -125,7 +124,7 @@ pub enum Riesz {
     /// Reciprocal diagonal of the whole block-diagonal operator.
     Jacobi(Vec<f64>),
     /// Exact solves on the vorticity and velocity blocks, and the reciprocal of
-    /// the pressure block, which is diagonal already.
+    /// the pressure block, already diagonal.
     Exact {
         w: faer::sparse::linalg::solvers::Llt<usize, f64>,
         u: faer::sparse::linalg::solvers::Llt<usize, f64>,
@@ -139,8 +138,8 @@ impl Riesz {
     /// Assemble from the three blocks, each given as triplets over its own index
     /// range, together with the pressure block's diagonal.
     ///
-    /// Returns `None` when a block cannot be factorised, which for a symmetric
-    /// positive definite block means the mesh produced one that is not.
+    /// Returns `None` when a block cannot be factorised. For a symmetric
+    /// positive definite block that means the mesh produced one that is not.
     pub fn new(
         mode: RieszMode,
         n_w: usize,

@@ -13,12 +13,12 @@
 //! spin-2 field returns to itself up to `2 pi n`, and the director winds half
 //! as fast as the spin-2 field does, so the charge is `n/2`.
 //!
-//! # The check that matters
+//! # Total charge check
 //!
-//! Poincaré-Hopf fixes the total: on a closed surface the charges sum to the
-//! Euler characteristic, `+2` on a sphere, which is four `+1/2` defects' worth.
+//! Poincaré–Hopf fixes the total: on a closed surface the charges sum to the
+//! Euler characteristic, `+2` on a sphere, four `+1/2` defects' worth.
 //! It holds for ANY field on the mesh, ordered or not, so it tests the detector
-//! rather than the physics and it is what [`total_charge`] is for.
+//! and not the physics. [`total_charge`] exists for this check.
 
 use crate::QField;
 
@@ -157,7 +157,7 @@ mod tests {
 
     #[test]
     fn the_total_charge_is_the_euler_characteristic() {
-        // Poincaré-Hopf, on whatever field happens to be there. A random field
+        // Poincaré–Hopf, on whatever field happens to be there. A random field
         // is the strongest form of the test: it has no structure the detector
         // could be tuned to, and the answer is still forced.
         let (verts, tris, edges, ids, phases) = setup(3);

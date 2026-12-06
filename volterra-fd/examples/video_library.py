@@ -85,7 +85,7 @@ def probe(mp4: Path) -> tuple[str, str]:
 
 
 def from_run(run: Path | None) -> dict:
-    """What the run itself records, rather than what a caller remembers."""
+    """What the run itself records, not what a caller remembers."""
     if run is None or not run.exists():
         return {}
     out: dict[str, str] = {}
@@ -170,7 +170,7 @@ def cmd_path(argv: list[str]) -> None:
     if not m:
         sys.exit(f"nothing matches {argv[0]!r}")
     # Newest first is already the file order, so the first match is the most
-    # recent one, which is what "the latest video of X" asks for.
+    # recent one, as "the latest video of X" asks.
     print(str(REPO / m[0]["path"]))
 
 

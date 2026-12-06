@@ -1,6 +1,6 @@
-//! The validation ladder for the bounded three-dimensional Stokes solver.
+//! Validation suite for the bounded three-dimensional Stokes solver.
 //!
-//! Each rung is a separate test and each was shown to fail against a
+//! Each test is separate and each was shown to fail against a
 //! deliberately wrong implementation before it was kept. The measured failures
 //! are recorded in the doc comment of the test that catches them.
 
@@ -14,7 +14,7 @@ use volterra_dec::tet_mesh::{TetComplex, box_mesh};
 // phi(s) = s^2 (1 - s)^2 vanishes with its first derivative at both ends, so
 // with A = (phi(x) phi(y) phi(z), 0, 0) the field v = curl A is
 // divergence-free and vanishes identically on the boundary of the unit cube,
-// tangential part included. The pressure is linear, which exercises the
+// tangential part included. The pressure is linear, so it exercises the
 // pressure block without adding a compatibility condition.
 // ---------------------------------------------------------------------------
 
@@ -82,12 +82,12 @@ fn manufactured_error(n: usize, eta: f64) -> (f64, f64, f64) {
 /// Rung 3: the divergence residual sits at machine precision on every solve.
 ///
 /// This is the property the masked spectral solver never had. It is
-/// combinatorial rather than approximate, so the tolerance is absolute rather
-/// than a rate. Measured across `n = 3` to `n = 10` the residual stays between
+/// combinatorial and exact, so the tolerance is absolute and
+/// not a rate. Measured across `n = 3` to `n = 10` the residual stays between
 /// 1.3e-20 and 7.6e-20, so the bound below has four orders of room.
 ///
 /// The residual has no power over the operator, only over the constraint: with
-/// the viscous sign of the first draft it is unchanged to every printed digit,
+/// the opposite viscous sign it is unchanged to every printed digit,
 /// because incompressibility is enforced combinatorially whatever the momentum
 /// row says.
 #[test]
@@ -100,11 +100,11 @@ fn the_divergence_residual_is_at_machine_precision() {
 ///
 /// At steady state `(f, v) = eta ||grad v||^2`, since the pressure pairs with a
 /// divergence-free field of zero normal trace and drops out. That is a signed
-/// statement, and it is the one thing in this ladder with power over the sign of
+/// statement, and it is the one thing in this suite with power over the sign of
 /// the first row.
 ///
-/// The reason it is needed: with `+M1` in place of `-M1`, which is the viscous
-/// sign of the first draft of the spec, the solution map takes the source to its
+/// The reason it is needed: with `+M1` in place of `-M1`, the opposite viscous
+/// sign, the solution map takes the source to its
 /// negative, so every magnitude in this file is unchanged to every printed
 /// digit. The wall slip is a norm and the duct case has a vanishing momentum
 /// source, so neither notices. Here the work changes sign, and the ratio below
@@ -131,7 +131,7 @@ fn the_force_does_positive_work() {
     );
 }
 
-/// The `M2` pairing of two flux vectors, which is the discrete `(a, b)`.
+/// The `M2` pairing of two flux vectors: the discrete `(a, b)`.
 fn pairing(m2: &sprs::CsMat<f64>, a: &[f64], b: &[f64]) -> f64 {
     let mut s = 0.0;
     for (v, (r, c)) in m2.iter() {
@@ -147,10 +147,10 @@ fn pairing(m2: &sprs::CsMat<f64>, a: &[f64], b: &[f64]) -> f64 {
 /// 1.67, so the floor below sits well clear of the measurement and well clear of
 /// the first order the lowest-order pair guarantees.
 ///
-/// The falsification was run rather than assumed. With `+M1` in place of `-M1`,
-/// the viscous sign of the first draft of the spec, the same errors are 2.49,
+/// The falsification was run. With `+M1` in place of `-M1`,
+/// the opposite viscous sign, the same errors are 2.49,
 /// 2.27, 2.12, 2.07 and 2.04: the solution map takes the source to its negative,
-/// so the error settles on two rather than falling, and the rate collapses to
+/// so the error settles on two and does not fall, and the rate collapses to
 /// 0.05. Both assertions below catch it.
 #[test]
 fn the_manufactured_solution_converges() {
@@ -184,9 +184,8 @@ fn the_manufactured_solution_converges() {
 /// Rung 6: the tangential velocity on the wall falls with mesh size.
 ///
 /// No-slip is imposed weakly, so the reconstructed wall tangential velocity is a
-/// computed quantity rather than an assumption. Under the derivation it goes to
-/// zero; under free slip, which is what the first draft of the spec expected
-/// this formulation to give, it would settle on a constant.
+/// computed quantity. Under the derivation it goes to
+/// zero; under free slip it would settle on a constant.
 ///
 /// The measured root mean square runs 2.62e-4, 2.07e-4, 1.43e-4, 1.09e-4 and
 /// 8.70e-5 at `n = 3, 4, 6, 8, 10`, a rate of 0.92 in the mesh size, and its
@@ -252,7 +251,7 @@ fn duct_profile(x: f64, y: f64, a: f64, b: f64, g: f64, eta: f64) -> f64 {
 /// The case has a vanishing momentum source, so it is blind to the sign of the
 /// first row: the wrong sign leaves the solution map acting on a zero and
 /// reproduces every number here exactly. Its power is over the boundary
-/// condition, which is what it is for.
+/// condition.
 #[test]
 fn the_duct_reproduces_the_series_solution() {
     let (a, b, len) = (1.0, 0.6, 0.5);
@@ -290,7 +289,7 @@ fn the_duct_reproduces_the_series_solution() {
         errs.push(m2_norm(&m2, &err) / m2_norm(&m2, &exact));
 
         // The layer-mean pressure against the layer height. Regressing cell by
-        // cell mixes in the transverse variation, which the layer mean removes.
+        // cell mixes in the transverse variation, and the layer mean removes it.
         let mesh = solver.mesh();
         let dz = len / n as f64;
         let mut num = vec![0.0; n];
@@ -333,8 +332,8 @@ fn the_duct_reproduces_the_series_solution() {
 // Reconstruction.
 // ---------------------------------------------------------------------------
 
-/// A constant field survives the projection onto face fluxes and the
-/// Raviart-Thomas reconstruction exactly.
+/// A constant field passes through the projection onto face fluxes and the
+/// Raviart–Thomas reconstruction exactly.
 ///
 /// Both maps are lossy in the way any projection is, so the constant field is
 /// the one case where the round trip must be exact, and it is what pins the
@@ -375,7 +374,7 @@ fn a_constant_field_survives_the_round_trip() {
 
     // The L2 norm of a constant field is its magnitude times the root volume,
     // and the assembled star reproduces a constant exactly, so this is an
-    // equality rather than an estimate.
+    // equality.
     let m2 = assemble_star(&mesh, 2).unwrap();
     let speed = (v0[0] * v0[0] + v0[1] * v0[1] + v0[2] * v0[2]).sqrt();
     let want = speed * mesh.volume().sqrt();
@@ -387,7 +386,7 @@ fn a_constant_field_survives_the_round_trip() {
 }
 
 /// A boundary condition whose fluxes do not sum to zero has no incompressible
-/// solution, and the solver says so rather than returning a least-squares
+/// solution, and the solver reports that and does not return a least-squares
 /// answer.
 #[test]
 fn an_incompatible_boundary_flux_is_rejected() {
@@ -413,9 +412,8 @@ fn an_incompatible_boundary_flux_is_rejected() {
 /// what is left is `d2 u = 0` together with `d1^T M2 u = 0` tested over every
 /// edge, the boundary ones included. The second condition states both `div` of
 /// the dual and the vanishing of the tangential trace, so the space is the
-/// harmonic fields with full Dirichlet data, which is trivial on any domain
-/// whatever its Betti numbers are. The first draft of the spec listed a pillar
-/// as an open gap on the strength of the first Betti number alone.
+/// harmonic fields with full Dirichlet data, trivial on any domain
+/// whatever its Betti numbers are.
 ///
 /// Measured on a slab with a pillar through it, whose Euler characteristic is
 /// zero: the nullity is zero at every refinement, and the smallest retained
@@ -543,14 +541,14 @@ fn minres_reaches_the_direct_answer() {
 }
 
 /// The graph norm on the edges beats the mass norm, by a margin that is
-/// measured rather than assumed.
+/// measured.
 ///
 /// The `(1,1)` block of the saddle point is `-M1` exactly, so the `L2` norm
-/// inverts it exactly and the graph norm only approximately, which is an
+/// inverts it exactly and the graph norm only approximately, an
 /// argument for the mass norm. The measurement says otherwise: at `n = 4` the
 /// graph norm takes 102 iterations against 734, and at `n = 10` it takes 193
-/// against 2512. The coupling block, rather than the diagonal one, is what sets
-/// the conditioning.
+/// against 2512. The coupling block sets
+/// the conditioning, not the diagonal one.
 #[test]
 fn the_graph_norm_on_the_edges_beats_the_mass_norm() {
     use volterra_dec::saddle::RieszMode;
@@ -594,7 +592,7 @@ fn the_graph_norm_on_the_edges_beats_the_mass_norm() {
 /// An arbitrary chip footprint extrudes into a chamber and solves.
 ///
 /// Single-layer soft lithography moulds a planar footprint at one depth, so the
-/// prism restriction is the fabrication process rather than a limitation. The
+/// prism restriction is the fabrication process. The
 /// footprint here is a polygon with a re-entrant neck, the shape a mixing
 /// chamber takes, meshed by the same `confined_mesh` the two-dimensional lane
 /// uses.
@@ -628,7 +626,7 @@ fn an_arbitrary_chip_footprint_extrudes_and_solves() {
     assert!(mesh.n_tets() > 200, "only {} cells", mesh.n_tets());
 
     // The extrusion is conforming, so the chamber's surface is the footprint
-    // twice over plus its wall. A split chosen per prism rather than on the
+    // twice over plus its wall. A split chosen per prism and not on the
     // global vertex order leaves the two prisms sharing a quadrilateral
     // disagreeing on its diagonal, and the boundary area then overshoots by the
     // area of every such quadrilateral. An unstructured triangulation is where
@@ -646,7 +644,7 @@ fn an_arbitrary_chip_footprint_extrudes_and_solves() {
             0.5 * ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])).abs()
         })
         .sum();
-    // The wall perimeter from the mesh's own boundary rather than from the ideal
+    // The wall perimeter from the mesh's own boundary and not from the ideal
     // polygon: the mesher samples the curve, so the two differ by a per cent and
     // that slack would swallow the defect this test is for.
     use std::collections::HashMap;

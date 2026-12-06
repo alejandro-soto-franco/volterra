@@ -6,7 +6,7 @@
 //! perturbation around Q=0.
 //!
 //! This replaces the informal per-element `max|dQ/dt|` metric used in the
-//! earlier `bench_convergence.rs`, which is not the quantity open-Qmin
+//! earlier `bench_convergence.rs`. That metric differs from the quantity open-Qmin
 //! reports (see `volterra_fd::fire` for why that mismatch mattered: a
 //! small-amplitude IC scored by `sqrt(sum|f|^2)/N` trivially reads as
 //! "already converged" for large N, regardless of physical progress).

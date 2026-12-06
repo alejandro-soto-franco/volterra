@@ -1,7 +1,7 @@
 """A confined active nematic run, driven from Python.
 
 The same scheme the Rust driver runs: a Stokes solve for the velocity from the
-Beris-Edwards stress, then a semi-implicit Q update with the Frank term
+Beris–Edwards stress, then a semi-implicit Q update with the Frank term
 implicit, with the wall pinned to the anchored value after every step.
 
 This runs one geometry twice, once with each velocity wall condition, and draws
@@ -63,7 +63,7 @@ for wall in ("noslip", "freeslip"):
     print(f"  dt {r.dt:.1e}, explicit diffusive limit {r.diffusive_dt_limit:.2e}")
 
     # A short passive settle, so the active run starts from an ordered field
-    # rather than from noise. Both walls settle the same way, since the flow is
+    # and not from noise. Both walls settle the same way, since the flow is
     # off; it is the active phase that separates them.
     n, last = r.relax(SETTLE)
     print(f"  settled in {n} passive steps, last change {last:.2e}")

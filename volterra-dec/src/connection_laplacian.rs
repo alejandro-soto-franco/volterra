@@ -8,7 +8,7 @@
 //!
 //! The curvature enters automatically through the holonomy: the accumulated
 //! connection angles around a vertex sum to 2*pi - angle_deficit, where
-//! angle_deficit = K * A_dual (discrete Gauss-Bonnet). No manual Weitzenboeck
+//! angle_deficit = K * A_dual (discrete Gauss–Bonnet). No manual Weitzenboeck
 //! correction is needed.
 //!
 //! ## References
@@ -44,7 +44,7 @@ impl ConnectionLaplacian {
     ///
     /// `coords[i]` is the 3D position of vertex i.
     /// `star0` and `star1` are the Hodge star diagonals from cartan-dec's
-    /// Operators, ensuring consistency with the scalar Laplace-Beltrami.
+    /// Operators, ensuring consistency with the scalar Laplace–Beltrami.
     pub fn new<M: Manifold>(
         mesh: &Mesh<M, 3, 2>,
         coords: &[[f64; 3]],

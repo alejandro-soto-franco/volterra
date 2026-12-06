@@ -1,4 +1,4 @@
-//! `Device`: an open CUDA context holding Q, V (FIRE velocity), F (force)
+//! `Device`: an open CUDA context with Q, V (FIRE velocity), F (force)
 //! and the reduction accumulators, running the same FIRE algorithm as
 //! `volterra_fd::fire` (see that module's doc comment for the algorithm
 //! and the open-Qmin correspondence) with the elementwise and stencil work
@@ -17,9 +17,8 @@ use crate::kernels;
 
 /// FIRE tuning parameters. Field-for-field identical to
 /// `volterra_fd::fire::FireParams`, duplicated here so this crate does
-/// not need to compile `volterra-solver` through the CUDA host toolchain for
-/// its own sake beyond the CPU cross-check binary, which already depends on
-/// it directly.
+/// not compile `volterra-solver` through the CUDA host toolchain. Only the
+/// CPU cross-check binary depends on it directly.
 #[derive(Debug, Clone, Copy)]
 pub struct FireParams {
     pub delta_t: f64,
@@ -102,7 +101,7 @@ pub struct LdgParams {
 /// all read the same three fields, `q`, `v` and `f`, with nothing between them
 /// that changes any of the three. Run separately they move `688n` bytes an
 /// iteration against the fused force kernel's `320n`, so most of an iteration's
-/// traffic is bookkeeping rather than physics. Fused, they move `320n`.
+/// traffic is bookkeeping. Fused, they move `320n`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Bookkeeping {
     /// One `fire_advance` before the force and one `fire_kick_reduce` after it.
@@ -182,9 +181,9 @@ impl Device {
         let mut f_new = DeviceBuffer::<f64>::zeroed(stream, len5)?;
         // One 3-element accumulator (`[sum|f|^2, sum|v|^2, sum f.v]`), not
         // three separate one-element buffers: three independent
-        // `to_host_vec` calls per iteration each carry their own implicit
-        // stream sync, which measurably costs more in host round-trip
-        // latency than the reduction itself (see `BENCHMARKS.md`'s
+        // `to_host_vec` calls per iteration each have their own implicit
+        // stream sync, and the host round-trip latency of those syncs costs
+        // more than the reduction itself (see `BENCHMARKS.md`'s
         // "Optimisations tried"). Kept as a plain `f64` buffer between
         // iterations (`DeviceAtomicF64` is not `DeviceCopy`, so it cannot be
         // read back with `to_host_vec` directly); each reduction ping-pongs
@@ -206,7 +205,7 @@ impl Device {
         let mut force_max: f64;
 
         // The velocity mix belongs to the end of the previous iteration. The
-        // fused path defers it to the next `fire_advance`, so it is carried
+        // fused path defers it to the next `fire_advance`, so it is stored
         // here; the first iteration mixes nothing, and `v` is zero there anyway.
         let mut mix_v = 1.0_f64;
         let mut mix_f = 0.0_f64;
@@ -283,7 +282,7 @@ impl Device {
             let acc_atomic = acc.cast_elem::<DeviceAtomicF64>();
             // SAFETY: `f` and `v` both have length `len5 = n_sites * 5`, the
             // reduction reads exactly that extent under `n_sites`, and `acc`
-            // holds the three atomic accumulators the kernel writes.
+            // has the three atomic accumulators the kernel writes.
             match bookkeeping {
                 Bookkeeping::Fused => {
                     let mut v5 = v.cast_chunks::<[f64; 5]>().unwrap_or_else(|_| {
@@ -338,8 +337,8 @@ impl Device {
             };
 
             // The FIRE velocity mix, `v <- (1 - alpha) v + alpha * scaling * f`,
-            // with the alpha of this iteration rather than the updated one
-            // below. It is not applied here: the next `fire_advance` folds it
+            // with the alpha of this iteration. The updated alpha
+            // below does not apply to it. It is not applied here: the next `fire_advance` folds it
             // into the position update. Nothing between here and there reads
             // `v`, and on the final iteration the loop breaks and only `q` is
             // returned, so a mix that never runs changes no result.
@@ -358,7 +357,7 @@ impl Device {
                 delta_t = (delta_t * params.delta_t_dec).max(params.delta_t_min);
                 alpha = params.alpha_start;
                 // A reset zeroes `v` after the mix. Zero coefficients express
-                // that in the deferred mix, which is what `zero_field` did.
+                // that in the deferred mix, as `zero_field` did.
                 mix_v = 0.0;
                 mix_f = 0.0;
             }
@@ -379,8 +378,7 @@ impl Device {
 
     /// Achieved bandwidth (GB/s) of a pure copy kernel (one read, one write,
     /// nothing else), measured, not read off a spec sheet. `elements` should
-    /// be large enough that the kernel is bandwidth-bound rather than
-    /// latency-bound; `reps` timed copies, one untimed warm-up first.
+    /// be large enough that the kernel is bandwidth-bound; `reps` timed copies, one untimed warm-up first.
     pub fn measure_bandwidth(&self, elements: usize, reps: usize) -> Result<f64, CudaError> {
         let stream = &self.stream;
         let host = vec![1.0_f64; elements];
@@ -478,9 +476,9 @@ impl Device {
     /// The fused force kernel over 5 separate component planes
     /// (structure-of-arrays), `force_fused_soa`. Takes and returns AoS
     /// (`n_sites * 5`, `QField3D`'s own layout) and does the plane
-    /// conversion on the host, so callers do not need to carry two layouts
-    /// themselves; the point of this method is measuring whether the
-    /// device-side layout change helps, not exposing SoA as a new format.
+    /// conversion on the host, so callers need only one layout. The method
+    /// measures whether the device-side layout change helps. It does not
+    /// introduce SoA as a new format.
     pub fn force_soa(&self, q_aos: &[f64], ldg: &LdgParams) -> Result<Vec<f64>, CudaError> {
         let n_sites = (ldg.nx as usize) * (ldg.ny as usize) * (ldg.nz as usize);
         assert_eq!(q_aos.len(), n_sites * 5, "q_aos length must be n_sites * 5");
@@ -669,9 +667,8 @@ impl Device {
 
     /// Pure kernel timing for `force_fused_soa`, same protocol. The AoS->SoA
     /// plane conversion happens once, untimed, before the warm-up launch
-    /// (matching `force_soa`'s own boundary conversion, but paid once here
-    /// rather than once per call, since the point is timing the kernel, not
-    /// the conversion).
+    /// (matching `force_soa`'s own boundary conversion, but paid once here,
+    /// since the point is timing the kernel).
     pub fn time_fused_soa_force(
         &self,
         q0_aos: &[f64],

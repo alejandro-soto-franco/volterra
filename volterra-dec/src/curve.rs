@@ -9,7 +9,7 @@
 //! analytic, and the cusp parameters it reports are exact. [`PolyCurve`] takes a
 //! closed list of sampled points and interpolates them with a periodic cubic
 //! spline, so a wall supplied as a table of points is a domain. The spline is
-//! `C^2`, which is the regularity the curvature-graded boundary sampling reads,
+//! `C^2`, the regularity the curvature-graded boundary sampling reads,
 //! and it interpolates, so the mesh's boundary vertices sit on the points
 //! supplied.
 //!
@@ -21,7 +21,7 @@
 //! - `features`, the parameters of the corners and cusps that set the local
 //!   element size. An empty list means the wall is smooth everywhere and the
 //!   bulk size is used throughout.
-//! - `interior`, any point inside the domain, which orients the normal.
+//! - `interior`, any point inside the domain; it orients the normal.
 //!
 //! ## Anchoring
 //!
@@ -72,8 +72,8 @@ pub trait PlaneCurve: Send + Sync {
     /// between them congruent.
     ///
     /// True lets the mesher build one arc and generate the rest by reflection
-    /// and rotation, which makes the boundary sampling exactly symmetric. False
-    /// walks once round instead.
+    /// and rotation, so the boundary sampling is exactly symmetric. False
+    /// walks once round.
     fn feature_symmetric(&self) -> bool {
         false
     }
@@ -83,7 +83,7 @@ pub trait PlaneCurve: Send + Sync {
         [0.0, 0.0]
     }
 
-    /// `|r'(u)|`, which collapses at a cusp.
+    /// `|r'(u)|`; it collapses at a cusp.
     fn speed(&self, u: f64) -> f64 {
         let p = self.d1(u);
         (p[0] * p[0] + p[1] * p[1]).sqrt()
@@ -137,8 +137,7 @@ pub trait PlaneCurve: Send + Sync {
     /// Zero when the curve has no feature, and for `edge <= 0`.
     fn feature_edge_param(&self, edge: f64) -> f64 {
         let f = self.features();
-        // `!(edge > 0.0)` catches NaN as well as non-positive, which is the
-        // point: an unset or malformed edge length must fall through here.
+        // `!(edge > 0.0)` catches NaN as well as non-positive, so an unset or malformed edge length must fall through here.
         #[allow(clippy::neg_cmp_op_on_partial_ord)]
         if f.is_empty() || !(edge > 0.0) {
             return 0.0;
@@ -227,9 +226,9 @@ impl<T: PlaneCurve + ?Sized> PlaneCurve for Arc<T> {
 /// M_{i-1} + 4 M_i + M_{i+1} = 6 (y_{i-1} - 2 y_i + y_{i+1})
 /// ```
 ///
-/// taken round the loop, which is a cyclic tridiagonal system solved exactly by
-/// Sherman-Morrison. The spline interpolates, which puts the boundary vertices
-/// on the wall the caller supplied.
+/// taken round the loop, a cyclic tridiagonal system solved exactly by
+/// Sherman–Morrison. The spline interpolates, so the boundary vertices
+/// lie on the wall the caller supplied.
 #[derive(Debug, Clone)]
 pub struct PolyCurve {
     xs: Vec<f64>,
@@ -310,7 +309,7 @@ impl PolyCurve {
     /// samples are one feature, reported at the tightest of them.
     ///
     /// A wall whose tight samples exceed half the total is uniformly curved
-    /// rather than featured, and returns none: refining everywhere is what
+    /// and has no features, and returns none: refining everywhere is what
     /// `h_bulk` is for.
     pub fn detect_features(&self, frac: f64) -> Vec<f64> {
         let n = self.xs.len();
@@ -368,7 +367,7 @@ impl PolyCurve {
         out
     }
 
-    /// Number of samples, which is also the period of the parametrisation.
+    /// Number of samples, equal to the period of the parametrisation.
     pub fn len(&self) -> usize {
         self.xs.len()
     }
@@ -433,7 +432,7 @@ impl PlaneCurve for PolyCurve {
         self.interior
     }
 
-    /// The polygon's own orientation, which stays correct on a re-entrant
+    /// The polygon's own orientation. It stays correct on a re-entrant
     /// domain, where a step towards the centroid can pick the wrong side.
     fn inward_normal(&self, u: f64) -> [f64; 2] {
         let t = self.tangent(u);
@@ -448,7 +447,7 @@ impl PlaneCurve for PolyCurve {
 /// Second-derivative moments of the periodic cubic spline through `y`.
 ///
 /// The system is circulant with 4 on the diagonal and 1 either side, wrapping at
-/// both corners, so it is diagonally dominant and Sherman-Morrison on a
+/// both corners, so it is diagonally dominant and Sherman–Morrison on a
 /// tridiagonal solve returns it exactly.
 fn spline_moments(y: &[f64]) -> Vec<f64> {
     let n = y.len();
@@ -463,7 +462,7 @@ fn spline_moments(y: &[f64]) -> Vec<f64> {
         })
         .collect();
 
-    // Sherman-Morrison: A = T + u v^T with u = (gamma, 0, .., 0, alpha) and
+    // Sherman–Morrison: A = T + u v^T with u = (gamma, 0, .., 0, alpha) and
     // v = (1, 0, .., 0, beta / gamma), for alpha = beta = 1 the corner entries.
     let gamma = -4.0_f64;
     let mut diag = vec![4.0_f64; n];
@@ -523,7 +522,7 @@ mod tests {
     fn a_circle_has_no_features() {
         // Every sample sits at exactly the circle-equivalent radius, so no
         // fraction below one reports anything. This is the case that says the
-        // scale is right rather than merely consistent.
+        // scale is right and not only consistent.
         let c = PolyCurve::new_auto(&sampled(600, |u| [30.0 * u.cos(), 30.0 * u.sin()])).unwrap();
         assert!(c.features().is_empty(), "found {:?}", c.features());
     }
@@ -533,7 +532,7 @@ mod tests {
         let c = PolyCurve::new_auto(&nephroid_points(900, 0.85)).unwrap();
         let f = c.features();
         assert_eq!(f.len(), 2, "found {f:?}");
-        // The tips are at u = pi/2 and 3 pi/2, which are rows 225 and 675.
+        // The tips are at u = pi/2 and 3 pi/2, rows 225 and 675.
         assert!((f[0] - 225.0).abs() <= 1.0, "{f:?}");
         assert!((f[1] - 675.0).abs() <= 1.0, "{f:?}");
     }
@@ -583,7 +582,7 @@ mod tests {
     #[test]
     fn every_lobe_of_a_flower_is_a_feature() {
         // Twenty lobes turn sharply at both the crest and the trough, so forty
-        // features is the answer rather than a detector running away.
+        // features is the correct answer and not a detector running away.
         let pts = sampled(200, |u| {
             let r = 30.0 * (1.0 + 0.35 * (20.0 * u).cos());
             [r * u.cos(), r * u.sin()]
@@ -594,8 +593,8 @@ mod tests {
 
     #[test]
     fn a_uniformly_curved_wall_reports_none() {
-        // A fraction above one makes every sample of a circle tight, which is
-        // the wall that turns everywhere. Refining everywhere is what the bulk
+        // A fraction above one makes every sample of a circle tight: the
+        // wall turns everywhere. Refining everywhere is what the bulk
         // size is for, so the answer is none.
         let c = PolyCurve::new(&sampled(600, |u| [30.0 * u.cos(), 30.0 * u.sin()]), &[]).unwrap();
         assert!(c.detect_features(2.0).is_empty());
@@ -790,7 +789,7 @@ mod tests {
     }
 
     /// `PolyCurve` overrides `inward_normal`, so the forwarding impl is what
-    /// decides whether the override survives being put behind a pointer.
+    /// decides whether the override remains after being put behind a pointer.
     #[test]
     fn arc_forwards_an_override() {
         let c = circle(24, 1.5);
@@ -813,7 +812,7 @@ mod tests {
     }
 
     /// A parametrisation that runs at wildly different speeds is still
-    /// interpolated at its own samples, which is what lets a caller refine the
+    /// interpolated at its own samples, so a caller can refine the
     /// sampling where the wall turns.
     #[test]
     fn nonuniform_sampling_is_interpolated() {

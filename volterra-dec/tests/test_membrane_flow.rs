@@ -83,7 +83,7 @@ fn survives(level: usize, dt: f64, steps: usize, semi_implicit: bool) -> bool {
     true
 }
 
-/// Largest `dt` on a geometric ladder for which the flow stays a descent.
+/// Largest `dt` on a geometric sequence for which the flow stays a descent.
 fn max_stable_dt(level: usize, steps: usize, semi_implicit: bool) -> f64 {
     let mut best = 0.0;
     let mut dt = 1e-9;
@@ -178,7 +178,7 @@ fn semi_implicit_descent_stays_near_the_discrete_sphere_energy() {
     // The regime where the scheme is trustworthy: a mild perturbation relaxed
     // over a short horizon, before the lack of tangential control has degraded
     // the triangulation. The 2 percent margin allows the flow to find a
-    // configuration slightly better than the icosphere, which is not itself the
+    // configuration slightly better than the icosphere, itself not the
     // discrete minimiser, while still catching a collapse.
     let level = 3;
     let floor = discrete_sphere_energy(level) * 0.98;
@@ -229,8 +229,8 @@ fn semi_implicit_relaxes_a_perturbed_sphere() {
     //   energy          108.79 -> 1.996, against a 6.255 discrete sphere floor
     //   radial spread  4.23e-2 -> 1.24e-1, away from round
     //
-    // Passes once the step carries tangential redistribution, either the
-    // coupled (x, H n) formulation of Barrett-Garcke-Nurnberg or an explicit
+    // Passes once the step includes tangential redistribution, either the
+    // coupled (x, H n) formulation of Barrett–Garcke-Nurnberg or an explicit
     // redistribution pass.
     let level = 3;
     let floor = discrete_sphere_energy(level) * 0.98;

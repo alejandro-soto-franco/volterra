@@ -10,7 +10,7 @@
 //! not `Clone`, so each iteration rebuilds its tiny (32x32) state from the same
 //! seeded initial condition; that allocation is negligible against the step work
 //! and keeps every measured run starting from an identical point. `black_box`
-//! holds the state handed to the runner opaque.
+//! hides the state from the optimiser when it is handed to the runner.
 //!
 //! Run: `cargo bench -p volterra-fd --bench fd_bench`
 

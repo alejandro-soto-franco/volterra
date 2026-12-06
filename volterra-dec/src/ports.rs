@@ -1,6 +1,6 @@
 //! Inlet and outlet cut into the wall of a confined domain.
 //!
-//! # What a port is
+//! # Ports
 //!
 //! In the stream-function formulation a boundary curve is a streamline exactly
 //! when `psi` is constant along it, so a closed wall with no through-flow takes
@@ -9,14 +9,13 @@
 //! either side of it sit at values differing by the flux the port passes. The
 //! normal velocity at the wall is the tangential derivative of `psi`, so the
 //! ramp IS the inlet profile, and the profile integrates to the flux by
-//! construction rather than by a quadrature that leaves a residue.
+//! construction, with no quadrature residue.
 //!
-//! Round the whole circuit `psi` must return to where it started, which is the
-//! statement that what enters leaves. [`Ports::new`] refuses a set of ports
-//! that does not balance, because the alternative is a multivalued `psi` and a
-//! solve that reports success.
+//! Round the whole circuit `psi` must return to where it started: what enters
+//! leaves. [`Ports::new`] refuses a set of ports that does not balance. An
+//! unbalanced set gives a multivalued `psi` and a solve that reports success.
 //!
-//! # The profile
+//! # Profile
 //!
 //! Across a port spanning `[u0, u1]` of the curve parameter, with
 //! `x = (u - u0) / (u1 - u0)`,
@@ -28,13 +27,13 @@
 //! The profile vanishes at both corners, where the port meets a no-slip wall,
 //! so the prescribed data is compatible with the wall it is cut into. A plug
 //! profile would drive a finite velocity into the corner and the solve would
-//! spend its resolution on that singularity instead of on the mixer.
+//! spend its resolution on that singularity and not on the mixer.
 //!
-//! `x` runs in the curve parameter rather than in arclength. The two agree on a
-//! straight port, which is the case here, since [`LobeChain`]'s end walls are
-//! parametrised affinely in `y`. On a curved port they differ, and the profile
-//! is then a shape chosen in the parametrisation; the flux it passes is exactly
-//! `sigma` either way, which is the property the solve depends on.
+//! `x` runs in the curve parameter and not in arclength. The two agree on a
+//! straight port, as on [`LobeChain`]'s end walls, which are parametrised
+//! affinely in `y`. On a curved port they differ, and the profile is then a
+//! shape chosen in the parametrisation. The flux it passes is exactly `sigma`
+//! either way, and the solve depends on that.
 //!
 //! [`LobeChain`]: crate::lobe_chain::LobeChain
 
@@ -55,7 +54,7 @@ impl PortRole {
     /// wall and an outward normal `N = (T_y, -T_x)` the outward flux density is
     /// `v . N = -dpsi/ds`. An outlet therefore lowers `psi` along the circuit
     /// and an inlet raises it. `tests/ported_stokes.rs` measures the direction
-    /// against the mesher's own inward normals rather than trusting this note.
+    /// against the mesher's own inward normals.
     fn sigma(self) -> f64 {
         match self {
             PortRole::Inlet => 1.0,
@@ -78,7 +77,7 @@ pub struct PortSpan {
 ///
 /// Built once per geometry from the mesher's ordered boundary. Everything it
 /// reports is in units of one unit of volumetric flux, so a run scales it by
-/// the flux it wants and a sweep over flux costs one solve, not one per value.
+/// the flux it wants and a sweep over flux costs one solve.
 #[derive(Debug)]
 pub struct Ports {
     boundary: Vec<usize>,

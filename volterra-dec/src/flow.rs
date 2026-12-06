@@ -1,6 +1,6 @@
 //! Time stepping for overdamped Helfrich flow.
 //!
-//! ## The flow
+//! ## Flow
 //!
 //! With `E` the discrete Helfrich energy of [`crate::bending`], `A_v` the
 //! barycentric dual area and `eta` a surface drag,
@@ -9,14 +9,14 @@
 //! eta A_v dx_v/dt = -(grad E)_v
 //! ```
 //!
-//! ## Why explicit stepping is hopeless
+//! ## Explicit stepping
 //!
 //! `grad E` is fourth order in position, so an explicit step is limited to
 //! `dt ~ eta h^4 / kappa`, and the division by `A_v ~ h^2` costs another two
 //! orders. Halving the edge length then costs a factor of 64 in step count on
 //! top of the factor of 4 in vertex count.
 //!
-//! ## The scheme
+//! ## Scheme
 //!
 //! Treat the leading operator implicitly. Linearise the fully implicit step
 //! and replace the Hessian of `E` by its dominant part, the discrete
@@ -35,8 +35,8 @@
 //! preserved exactly: `grad E = 0` gives `dx = 0` whatever `dt` is, so the
 //! stabilising operator adds no bias to the steady state.
 //!
-//! The tension term contributes `sigma L`, which is second order, and folding
-//! it in removes the `h^2` limit it would otherwise impose.
+//! The tension term contributes `sigma L`, of second order. Folding it in
+//! removes the `h^2` limit it would otherwise impose.
 //!
 //! The operator is applied matrix-free from the edge list, and the cotangent
 //! weights are built by the same formula the energy uses, so the implicit
@@ -223,7 +223,7 @@ fn pcg(op: &StepOperator, b: &[f64], x: &mut [f64], tol: f64, max_iter: usize) -
         let pap: f64 = p.iter().zip(&ap).map(|(a, b)| a * b).sum();
         if pap <= 0.0 {
             // The operator is SPD by construction, so this only fires on a
-            // degenerate mesh. Stop rather than divide by a non-positive pivot.
+            // degenerate mesh. Stop before dividing by a non-positive pivot.
             let rn = r.iter().map(|v| v * v).sum::<f64>().sqrt();
             return (it, rn / bnorm);
         }

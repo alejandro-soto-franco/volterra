@@ -44,8 +44,8 @@ fn interior_mask() -> Vec<bool> {
 }
 
 /// `n_defects` sliding along grid-y (spaced), each with a small grid-x wobble.
-/// Exact braid is irrelevant for timing; this just exercises detection +
-/// tracking + extraction with the right number of defects.
+/// The exact braid is irrelevant for timing. The grids exercise detection,
+/// tracking and extraction with the right number of defects.
 fn make_grids(n_defects: usize, n_frames: usize) -> Vec<(Vec<f64>, Vec<f64>)> {
     let cx = (LX / 2 - 1) as f64;
     let span = (LX as f64) * 0.44;

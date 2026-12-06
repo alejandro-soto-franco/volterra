@@ -8,7 +8,7 @@ use std::path::PathBuf;
 /// `?` so a failure mid-run cannot silently lose output.
 #[derive(Debug, thiserror::Error)]
 pub enum FdError {
-    /// An I/O operation failed; the offending path is carried for context.
+    /// An I/O operation failed; the offending path is included for context.
     #[error("fd I/O error at {path}: {source}")]
     Io {
         /// Path that failed to read or write.

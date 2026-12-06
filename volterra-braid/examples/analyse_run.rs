@@ -6,13 +6,13 @@
 //!
 //! `<run_dir>` is what the `fd` driver writes: `Q/Q_*.txt` frames and a
 //! `mask.txt` giving the confined interior. Detection is by director winding
-//! ([`volterra_braid::detect_defects_winding`]), which carries no threshold, so
-//! the same command works for a steady-winding circle whose defect cores are
+//! ([`volterra_braid::detect_defects_winding`]). That detector has no threshold,
+//! so the same command works for a steady-winding circle whose defect cores are
 //! under a lattice spacing across and for an epitrochoid whose cores are ten.
 //!
 //! Negative defects are reported but excluded from the braid. On an epitrochoid
-//! each regularised cusp pins a `-1/2` defect, which is part of the effective
-//! boundary rather than a braid strand.
+//! each regularised cusp pins a `-1/2` defect. That defect is part of the
+//! effective boundary and is no braid strand.
 
 use std::collections::BTreeMap;
 use std::error::Error;
@@ -44,8 +44,8 @@ fn read_frame(path: &Path) -> Result<(Vec<f64>, Vec<f64>), Box<dyn Error>> {
             continue;
         };
         // Naming the file matters: pointed at a run still in flight, this hits
-        // the frame currently being written, and the failure should say so
-        // rather than read as a diverged field.
+        // the frame currently being written, and the failure should say so and
+        // not read as a diverged field.
         let parse = |t: &str| -> Result<f64, Box<dyn Error>> {
             t.parse::<f64>()
                 .map_err(|e| format!("{}: {e} on {t:?}", path.display()).into())
@@ -148,8 +148,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         (mask.iter().filter(|&&b| b).count() as f64).sqrt()
     );
 
-    // Counts as a histogram rather than a per-frame list: at several hundred
-    // frames the list is unreadable and what matters is which count dominates.
+    // Counts form a histogram: at several hundred frames a per-frame list is
+    // unreadable and what matters is which count dominates.
     let histogram = |counts: &[usize]| {
         let mut h: BTreeMap<usize, usize> = BTreeMap::new();
         for &c in counts {
@@ -209,8 +209,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     // Two ways to choose the frames the braid is read from.
     //
     // The default is the longest stable-count stretch past the initial
-    // transient, rather than the latest one: the last stable stretch can be a
-    // short tail that happens to end the run. Ties go to the later stretch.
+    // transient. The latest stretch can be a short tail that happens to end
+    // the run, so it is not used. Ties go to the later stretch.
     //
     // --bridge-interruptions instead keeps every post-transient frame whose
     // count equals the modal count and drops the rest. arXiv:2503.10880 reports
@@ -273,7 +273,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     // entropy of a genuinely pseudo-Anosov stirring does not, as long as the
     // projection is generic. A degenerate direction, one along which two
     // strands stay nearly collinear, drops crossings and reads low. Scanning
-    // the angle separates the two: a real braid holds its entropy over a range
+    // the angle separates the two: a real braid keeps its entropy over a range
     // of angles, and an artefact of one projection does not.
     if args.iter().any(|a| a == "--axis-scan") {
         println!("  projection scan (angle, period length, entropy per period):");
@@ -368,12 +368,12 @@ fn rotate(frame: &[Defect], theta: f64) -> Vec<Defect> {
 ///
 /// Braid extraction is only as good as the sampling: a braid word is read from
 /// the order of the strands changing, so a run sampled at four frames per
-/// period cannot resolve a period carrying four generators, however long the
+/// period cannot resolve a period with four generators, however long the
 /// run is. This measures the period without tracking anything, so it is
 /// independent of the extraction it is there to qualify.
 ///
-/// The observable is the mean pairwise distance among the `+1/2` defects, which
-/// is invariant under relabelling them and so needs no worldlines. Its
+/// The observable is the mean pairwise distance among the `+1/2` defects. It is
+/// invariant under relabelling them and so needs no worldlines. Its
 /// autocorrelation peaks at the period.
 fn report_period(window: &[Vec<Defect>]) {
     let spread: Vec<f64> = window
@@ -417,7 +417,7 @@ fn report_period(window: &[Vec<Defect>]) {
     // Local maxima, not the single largest. A periodic signal autocorrelates at
     // its period and at every multiple, and a fast component riding on a slow
     // orbit can outrank the orbit itself; reporting the strongest few peaks
-    // lets the fundamental be recognised rather than guessed at.
+    // lets the fundamental be recognised and not guessed.
     let mut peaks: Vec<(usize, f64)> = (3..max_lag.saturating_sub(1))
         .filter(|&lag| r_at(lag) > r_at(lag - 1) && r_at(lag) >= r_at(lag + 1))
         .map(|lag| (lag, r_at(lag)))

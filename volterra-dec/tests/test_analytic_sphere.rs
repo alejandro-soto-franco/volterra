@@ -40,7 +40,7 @@ fn connection_laplacian(
     ConnectionLaplacian::new(&domain.mesh, &coords, &star0, &star1)
 }
 
-// ── Scalar Laplace-Beltrami ────────────────────────────────────────────────
+// ── Scalar Laplace–Beltrami ────────────────────────────────────────────────
 
 #[test]
 fn laplace_beltrami_annihilates_constants() {
@@ -312,10 +312,10 @@ fn the_active_flow_has_no_rigid_spin() {
     );
 }
 
-/// Discrete Gauss-Bonnet, on the curvature the Stokes solver builds for itself.
+/// Discrete Gauss–Bonnet, on the curvature the Stokes solver builds for itself.
 ///
 /// `sum_i K_i A_i = 2 pi chi` is `4 pi` on a sphere whatever the triangulation,
-/// so it tests the curvature rather than the mesh.
+/// so it tests the curvature and not the mesh.
 #[test]
 fn the_curvature_integrates_to_the_euler_characteristic() {
     use volterra_dec::stokes::{compute_dual_areas, extract_coords, gaussian_curvature};
@@ -372,11 +372,11 @@ fn the_outer_factor_has_the_rotations_in_its_kernel() {
 /// The Killing count is a property of the surface, not of the mesh.
 ///
 /// A sphere has three rotations at every refinement, so the number the solve
-/// projects out must not move with the mesh. The count was once normalised by
-/// the response of a pseudo-random probe, and a random vector is all high
-/// frequency, so its response is set by the smallest triangle rather than by
-/// anything geometric. That read 0 here at level 1 while reading 3 at levels 2
-/// and 3, and read 3 on a genus-2 surface, which has no Killing field at all.
+/// projects out must not move with the mesh. Normalising the count by
+/// the response of a pseudo-random probe fails: a random vector is all high
+/// frequency, so its response is set by the smallest triangle and by nothing
+/// geometric. That gave 0 at level 1 and 3 at levels 2 and 3, and gave 3 on a
+/// genus-2 surface, which has no Killing field at all.
 #[test]
 fn the_killing_count_does_not_move_with_the_mesh() {
     use volterra_dec::poisson::PoissonSolver;
@@ -402,11 +402,11 @@ fn the_killing_count_does_not_move_with_the_mesh() {
 ///
 /// In steady Stokes flow the power the nematic delivers is spent entirely on
 /// viscous dissipation, so `integral u . f` is positive for any flow that is
-/// not at rest. It is an energy balance rather than a convention, so a sign
+/// not at rest. It is an energy balance and not a convention, so a sign
 /// error anywhere between the stress and the velocity fails it.
 ///
-/// The reference reports positive power around each `+1/2` defect, which is
-/// the same statement made locally.
+/// The reference reports positive power around each `+1/2` defect, the
+/// same statement made locally.
 #[test]
 fn the_active_stress_does_positive_work() {
     use volterra_core::ActiveNematicParams;

@@ -11,16 +11,15 @@
 //! [`Domain3`] names exactly those four, so the same detector reads a lattice, a
 //! tetrahedral mesh of a confined region, or a curved 3-manifold whose
 //! derivatives are covariant. [`CartesianDomain`] is the first implementation
-//! and reproduces the existing stencils exactly, which is what
-//! `tests/domain.rs` asserts.
+//! and reproduces the existing stencils exactly, as `tests/domain.rs` asserts.
 //!
 //! # The metric
 //!
 //! [`Domain3::q_gradients`] returns derivatives along three orthonormal
 //! directions, so a curved implementation resolves its own frame and connection
 //! and hands back components a flat consumer can use. That is what keeps the
-//! disclination density tensor, which contracts two Levi-Civita symbols against
-//! a pair of Q gradients, correct on a curved domain without the caller
+//! disclination density tensor (a contraction of two Levi-Civita symbols against
+//! a pair of Q gradients) correct on a curved domain without the caller
 //! knowing.
 
 use nalgebra::{Matrix3, Vector3};
@@ -40,7 +39,7 @@ pub trait Domain3 {
 
     /// The derivative of the Q field along each of three orthonormal directions.
     ///
-    /// Returned as full symmetric traceless tensors rather than the five stored
+    /// Returned as full symmetric traceless tensors in place of the five stored
     /// components, since every consumer embeds them anyway.
     fn q_gradients(&self, q: &[[f64; 5]], site: usize) -> [Matrix3<f64>; 3];
 
@@ -53,10 +52,10 @@ pub trait Domain3 {
     /// A scalar field sampled at an arbitrary position.
     ///
     /// Used to find a ridge between sites and to fit a core to sub-site
-    /// accuracy, so it has to interpolate rather than round to the nearest site.
+    /// accuracy, so it has to interpolate and not round to the nearest site.
     fn sample(&self, f: &[f64], at: [f64; 3]) -> f64;
 
-    /// The sites adjoining this one, appended to `out`, which is cleared first.
+    /// The sites adjoining this one, appended to `out` after clearing it.
     ///
     /// Adjacency defines what "connected" means when sites are assembled into a
     /// line, so a lattice offers its 26 neighbours and a mesh its edge
@@ -64,7 +63,7 @@ pub trait Domain3 {
     fn neighbours(&self, site: usize, out: &mut Vec<usize>);
 }
 
-/// A uniform Cartesian lattice, which is what the detector assumed all along.
+/// A uniform Cartesian lattice, the layout the detector assumed from the start.
 ///
 /// Derivatives are central differences and the stencil wraps, matching
 /// `QField3D::laplacian` and the existing

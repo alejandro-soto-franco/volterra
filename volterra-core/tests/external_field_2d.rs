@@ -6,7 +6,7 @@
 //! does not change, and signed so the director goes where the anisotropy says.
 //!
 //! The planar packing stores `(Q_xx, Q_xy)` with `Q_yy = -Q_xx`, so
-//! tracelessness is structural here rather than something to assert.
+//! tracelessness is structural here and needs no assertion.
 
 use volterra_core::ActiveNematicParams;
 
@@ -92,8 +92,8 @@ fn a_static_drive_points_the_term_along_x() {
 
 #[test]
 fn the_phase_advances_at_twice_the_drive_rate() {
-    // Q carries the spin-2 representation, so a field turned by a right angle
-    // returns a term of the opposite sign rather than an orthogonal one.
+    // Q transforms in the spin-2 representation, so a field turned by a right angle
+    // returns a term of the opposite sign, not an orthogonal one.
     let mut p = params();
     p.chi_a = 0.9;
     p.b0 = 1.0;

@@ -18,8 +18,8 @@
 //!
 //! **Index wrapping**: following the Python exactly, all neighbour indices are
 //! computed modulo the grid dimensions: `xdn = (x + lx - 1) % lx`, etc.
-//! Python's bare `x - 1` at `x = 0` yields `-1`, which NumPy/Python wraps to
-//! index `lx - 1`; our modular arithmetic replicates that exactly.
+//! Python's bare `x - 1` at `x = 0` yields `-1`, and NumPy/Python wraps that to
+//! index `lx - 1`. The modular arithmetic here replicates that exactly.
 //!
 //! **Operators only write to cells where `bounds.inside[idx]` is true**: the
 //! same set the Python calls `sim_points` / `bounds`.

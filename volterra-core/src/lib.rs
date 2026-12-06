@@ -20,9 +20,7 @@
 /// Field types on Cartesian grids: the Q-tensor, velocity, pressure and scalar
 /// fields, in two and three dimensions.
 ///
-/// These were `volterra-fields` until they were folded in here. They are types
-/// with no physics attached, which is what `volterra-core` is for, and keeping
-/// them one crate away bought a dependency edge and nothing else.
+/// Types with no physics attached.
 pub mod fields;
 pub use fields::*;
 
@@ -102,10 +100,10 @@ impl Screening {
         Self::Length(h / 12.0_f64.sqrt())
     }
 
-    /// `1 / l_s^2`, which is the magnitude of the shift the Poisson solver
+    /// `1 / l_s^2`, the magnitude of the shift the Poisson solver
     /// takes, and zero where there is no screening.
     ///
-    /// A non-positive length answers infinity rather than a number. Squaring
+    /// A non-positive length gives infinity. Squaring
     /// alone would turn `Length(-0.5)` into the shift of `Length(0.5)` and
     /// accept it silently; a screening length is a length.
     pub fn inverse_square(&self) -> f64 {
@@ -151,8 +149,8 @@ pub struct ActiveNematicParams {
     /// takes an activity ζ uses this convention: the 2D and 3D
     /// finite-difference solvers, the CUDA kernels and the DEC solvers. The DEC
     /// `ActiveNematicEngine` takes a Péclet number with an explicit
-    /// `activity_sign`, +1 contractile, which agrees. Before 0.10.0 the 2D
-    /// finite-difference Stokes solve used `σ = +ζ_eff Q`, so a 2D value from
+    /// `activity_sign`, +1 contractile, and agrees. The 2D
+    /// finite-difference Stokes solve used `σ = +ζ_eff Q` before 0.10.0, so a 2D value from
     /// an earlier version changes sign.
     pub zeta_eff: f64,
     /// Fluid viscosity η.
@@ -173,14 +171,14 @@ pub struct ActiveNematicParams {
     /// flow, since `D·Q + Q·D = tr(D·Q) I` for traceless symmetric 2 x 2
     /// tensors, so λ has no effect on a 2D run.
     pub lambda: f64,
-    /// Passive hydrodynamic coupling, the Beris-Edwards terms the default wet
+    /// Passive hydrodynamic coupling, the Beris–Edwards terms the default wet
     /// run leaves out. When set, the Q equation gains the flow-aligning source
     /// `λ S D` with `S = 2|q|`, and the Stokes forcing gains the stresses
     /// conjugate to the flow terms of the Q equation: `-λ S H / 2` from the
     /// aligning source, `Q·H - H·Q` from co-rotation, and the Ericksen body
     /// force `-Σ_α h_α ∇q_α` from advection. With these, a passive run obeys
     /// `dF/dt = -Γ_r ∫|H|² - η ∫|∇v|²`, and the flow the elastic stress drives
-    /// (backflow) exists at `zeta_eff = 0`. Off by default, which reproduces
+    /// (backflow) exists at `zeta_eff = 0`. Off by default, so a default run reproduces
     /// every earlier result.
     #[serde(default)]
     pub backflow: bool,
@@ -202,7 +200,7 @@ pub struct ActiveNematicParams {
     /// Magnetic field amplitude. Zero removes the term identically.
     #[serde(default)]
     pub b0: f64,
-    /// Rotation rate of the field in the plane; zero holds it along x.
+    /// Rotation rate of the field in the plane; zero keeps it along x.
     ///
     /// The rotating case is the MARS actuation, a suspension of magnetic rods
     /// driven past its rotational relaxation rate.
@@ -218,14 +216,14 @@ pub struct ActiveNematicParams {
     /// Determines the concentration-field response radius.
     pub xi_l: f64,
 
-    // ── Cahn-Hilliard / Maier-Saupe (BECH: full two-field coupling) ───────
-    /// Maier-Saupe coupling constant χ_MS (dimensionless in simulation units).
+    // ── Cahn–Hilliard / Maier–Saupe (BECH: full two-field coupling) ───────
+    /// Maier–Saupe coupling constant χ_MS (dimensionless in simulation units).
     ///
     /// Drives lipid accumulation in regions of high orientational order:
     /// f_MS = -χ_MS φ_l Tr(Q_lip²).  A positive χ_MS > 0 is required for
     /// the orientational-concentration coupling to template phase separation.
     pub chi_ms: f64,
-    /// Cahn-Hilliard gradient energy coefficient κ_l (simulation units of K_r dx²).
+    /// Cahn–Hilliard gradient energy coefficient κ_l (simulation units of K_r dx²).
     ///
     /// Controls the CH coherence length ξ_CH = sqrt(κ_l / a_ch) at which
     /// the gradient penalty balances the bulk driving.  At physical scale
@@ -243,7 +241,7 @@ pub struct ActiveNematicParams {
     /// Stabilises large |φ_l| against unbounded growth.  With a_ch, gives
     /// φ_eq = sqrt(a_ch / b_ch) and interfacial width ~ ξ_CH = sqrt(κ_ch / a_ch).
     pub b_ch: f64,
-    /// Cahn-Hilliard mobility M_l > 0.
+    /// Cahn–Hilliard mobility M_l > 0.
     ///
     /// Sets the timescale τ_CH = ξ_CH² / (M_l a_ch) for concentration
     /// relaxation.  The stability criterion for the ETD integrator requires
@@ -258,7 +256,7 @@ pub struct ActiveNematicParams {
     /// active stress `σ = -ζ(x) Q(x)`; when `None` the scalar `zeta_eff` is used
     /// uniformly. A spatial field lets a contact-driven conversion front cross
     /// the activity threshold in space (the saddle-node of the intermittency
-    /// prediction), which a single scalar cannot represent.
+    /// prediction). A single scalar cannot represent this.
     ///
     /// [`zeta_eff`]: Self::zeta_eff
     #[serde(default)]
@@ -298,10 +296,10 @@ impl ActiveNematicParams {
         self.a_landau - self.zeta_eff / 2.0
     }
 
-    /// Cahn-Hilliard coherence length ξ_CH = sqrt(κ_ch / a_ch).
+    /// Cahn–Hilliard coherence length ξ_CH = sqrt(κ_ch / a_ch).
     ///
     /// At physical scale ξ_CH ~ 1--5 nm, far below the defect length
-    /// ℓ_d ~ 50--200 nm, which justifies the Uniform Concentration
+    /// ℓ_d ~ 50--200 nm. This justifies the Uniform Concentration
     /// Approximation (UCA) as a leading-order limit of the full BECH.
     pub fn ch_coherence_length(&self) -> f64 {
         (self.kappa_ch / self.a_ch).sqrt()
@@ -311,7 +309,7 @@ impl ActiveNematicParams {
     ///
     /// The double-well free energy F^CH = a_ch φ²/2 + b_ch φ⁴/4 has minima
     /// at φ = 0 and φ = φ_eq; the system phase-separates toward φ_eq in
-    /// regions of strong Maier-Saupe coupling.
+    /// regions of strong Maier–Saupe coupling.
     pub fn phi_eq(&self) -> f64 {
         (self.a_ch / self.b_ch).sqrt()
     }
@@ -406,18 +404,18 @@ impl ActiveNematicParams {
     /// [Q_xx, Q_xy] = (chi_a b0^2 / 2) [cos(2 omega_b t), sin(2 omega_b t)]
     /// ```
     ///
-    /// The drive appears at twice its own phase because `Q` carries the spin-2
+    /// The drive appears at twice its own phase because `Q` transforms in the spin-2
     /// representation of a frame rotation: a field turned by a right angle
     /// describes the same director and returns the term negated. The
     /// three-dimensional counterpart projects with `I/3` and packs five
     /// components; here `Q_yy = -Q_xx`, so tracelessness needs no projection
-    /// and no component to hold it.
+    /// and no component to store it.
     ///
     /// A zero coefficient or a zero amplitude returns zeros exactly, so a run
     /// that sets neither is unchanged to the last bit by this term existing.
     /// `Gamma_r` is not applied here, matching the three-dimensional lane,
     /// where the single rotational-viscosity multiplication belongs to the
-    /// Beris-Edwards right-hand side.
+    /// Beris–Edwards right-hand side.
     pub fn field_term(&self, t: f64) -> [f64; 2] {
         let a2 = self.chi_a * self.b0 * self.b0;
         if a2 == 0.0 {
@@ -509,7 +507,7 @@ pub struct ActiveNematicParams3D {
     pub epsilon_a: f64,
     /// Electric field amplitude. Zero removes the electric term identically.
     pub e0: f64,
-    /// Electric field rotation rate in the xy plane; zero holds it along x.
+    /// Electric field rotation rate in the xy plane; zero keeps it along x.
     pub omega_e: f64,
     pub k_l: f64,
     pub gamma_l: f64,
@@ -558,7 +556,7 @@ pub struct ActiveNematicParams3D {
     ///
     /// The reading is relative, so a field with no disclination in it still
     /// returns whatever its largest gradient is. Read the count alongside the
-    /// threshold, which falls by orders of magnitude when the defects go.
+    /// threshold: the count falls by orders of magnitude when the defects go.
     #[serde(default = "default_disclination_threshold_fraction")]
     pub disclination_threshold_fraction: f64,
 
@@ -622,8 +620,8 @@ impl ActiveNematicParams3D {
     /// + 3bq + 4cq^2)`. Open-Qmin's `6a + 3bq + 8cq^2` belongs to its own
     /// `a Tr Q^2 + c (Tr Q^2)^2` and agrees with this one only at `b = 0`.
     ///
-    /// Zero where the quartic has no ordered minimum, which is the isotropic
-    /// state and has no disclination in it to find.
+    /// Zero where the quartic has no ordered minimum. That is the isotropic
+    /// state, with no disclination to find.
     pub fn equilibrium_q(&self) -> f64 {
         let disc = 9.0 * self.b_landau * self.b_landau - 48.0 * self.a_landau * self.c_landau;
         if disc < 0.0 || self.c_landau == 0.0 {
@@ -647,7 +645,7 @@ impl ActiveNematicParams3D {
         })
     }
 
-    /// Cahn-Hilliard coherence length ξ_CH = sqrt(κ_ch / a_ch).
+    /// Cahn–Hilliard coherence length ξ_CH = sqrt(κ_ch / a_ch).
     pub fn ch_coherence_length(&self) -> f64 {
         (self.kappa_ch / self.a_ch).sqrt()
     }
@@ -812,7 +810,7 @@ impl ActiveNematicParams3D {
 // Integrator trait
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// A time integration scheme for the Beris-Edwards equation.
+/// A time integration scheme for the Beris–Edwards equation.
 ///
 /// The generic parameter `S` is the full simulation state (e.g., a struct
 /// containing the Q-tensor field and any other evolving quantities).
@@ -931,7 +929,7 @@ mod tests {
         assert!((got - want).abs() / want < 1e-12, "got {got}, want {want}");
 
         // A negative length squares to look like a positive one, so it has to
-        // be rejected by value rather than by its square.
+        // be rejected by its value.
         assert!(!Screening::Length(-0.5).is_valid());
         assert!(!Screening::Length(0.0).is_valid());
         assert!(!Screening::Length(f64::INFINITY).is_valid());

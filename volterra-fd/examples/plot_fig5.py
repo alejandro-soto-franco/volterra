@@ -23,7 +23,7 @@ from pathlib import Path
 import matplotlib
 # The PDF backend loses the minus sign from every negative number while
 # `text.usetex` is on. It subsets the Type 1 Computer Modern fonts itself and
-# the CMSY minus does not survive the subset, so a tick at -100 sets as 100 and
+# the subset drops the CMSY minus, so a tick at -100 sets as 100 and
 # a label of $-1/2$ as a gap. The PGF backend runs LaTeX over the figure
 # instead and keeps it. The Agg path was never affected, so a PNG of the same
 # figure looks right and hides the fault.
@@ -102,7 +102,7 @@ def main():
 
     fig, ax = plt.subplots(figsize=(7.2, 5.0))
 
-    # Bands from the standard model's defect census, which is what the paper
+    # Bands from the standard model's defect census, the quantity the paper
     # shades by.
     xs = [r[0] for r in be]
     for k, r in enumerate(be):
@@ -131,7 +131,7 @@ def main():
     for txt in leg.get_texts():
         txt.set_color("#000000")
 
-    # The bands, named once in the corner rather than in a second legend.
+    # The bands, named once in the corner, with no second legend.
     ax.text(0.02, 0.98,
             "shading: red 0 or 1 defect, blue 2, green 3 or more",
             transform=ax.transAxes, va="top", ha="left", fontsize=9)

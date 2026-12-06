@@ -28,7 +28,7 @@
 //! The braid is read off the defect worldlines, never assumed:
 //!
 //! - [`track_on_torus`] follows each defect between frames by minimum image and
-//!   accumulates the lift, so a worldline is a path in the plane rather than a
+//!   accumulates the lift, so a worldline is a path in the plane and not a
 //!   sequence that jumps by `L` whenever a defect crosses the seam. A bounded
 //!   orbit is then a closed loop and a defect that winds is not.
 //! - [`TorusWorldlines::encounters`] finds the swaps. Two `+1/2` defects on a
@@ -56,8 +56,8 @@ pub fn h_tepo_maximal_mixing() -> f64 {
 
 /// Topological entropy per operation of the Ceilidh dance, `log(1 + sqrt 2)`.
 ///
-/// The optimum for defects restricted to a linear arrangement, which the
-/// maximal mixing braid beats.
+/// The optimum for defects restricted to a linear arrangement. The
+/// maximal mixing braid beats it.
 pub fn h_tepo_ceilidh() -> f64 {
     (1.0 + std::f64::consts::SQRT_2).ln()
 }
@@ -120,8 +120,8 @@ pub fn min_image(a: [f64; 2], b: [f64; 2], lx: f64, ly: f64) -> ([f64; 2], [i32;
 /// returns what was followed up to there. `None` means the first frame was
 /// empty.
 ///
-/// The assignment is greedy over minimum image distance, which is what a
-/// four-defect orbit needs and is the same rule `track` uses in the plane.
+/// The assignment is greedy over minimum image distance. A
+/// four-defect orbit needs this, and it is the same rule `track` uses in the plane.
 pub fn track_on_torus(
     frames: &[DefectFrame],
     lx: f64,
@@ -140,9 +140,9 @@ pub fn track_on_torus(
     for (t, frame) in frames.iter().skip(1) {
         // A frame with more defects than the cast is kept: the extras are
         // short-lived pairs that nucleate and annihilate beside a persistent
-        // orbit, and the greedy matching below simply leaves them unassigned.
+        // orbit, and the greedy matching below leaves them unassigned.
         // Requiring an exactly constant census instead cuts a real orbit into
-        // fragments a few frames long, which is long enough to mismeasure a
+        // fragments a few frames long: long enough to mismeasure a
         // radius of gyration and too short to see a period. A frame that leaves
         // any strand unmatched still ends the track.
         let prev = pts.last().unwrap().clone();
@@ -164,7 +164,7 @@ pub fn track_on_torus(
             }
         }
         cand.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
-        // Sized by the frame rather than by the cast: a frame may have more defects
+        // Sized by the frame, not by the cast: a frame may have more defects
         // than there are strands.
         let mut used = vec![false; frame.len()];
         let mut count = 0;
@@ -206,7 +206,7 @@ impl TorusWorldlines {
         self.pts.len()
     }
 
-    /// Indices of the `+1/2` strands, which are the ones that braid.
+    /// Indices of the `+1/2` strands, the ones that braid.
     ///
     /// The paper measures the entropy from the positive defects alone and finds
     /// the negative ones "introduce no additional stretching".
@@ -219,7 +219,7 @@ impl TorusWorldlines {
     /// Net lattice displacement of each strand over the run.
     ///
     /// A bounded orbit returns `[0, 0]`. Anything else is a defect that winds
-    /// around the torus, which is not the motion of Fig. 2.
+    /// around the torus, unlike the motion of Fig. 2.
     pub fn winding(&self) -> Vec<[f64; 2]> {
         let (a, b) = (self.pts.first(), self.pts.last());
         match (a, b) {
@@ -258,7 +258,7 @@ impl TorusWorldlines {
     /// An encounter is a local minimum of the separation, over every periodic
     /// image of the second strand, that falls below `close`. Its sense is the
     /// sign of the turning of the separation vector between the surrounding
-    /// frames, which is `+1` for a counterclockwise pass.
+    /// frames: `+1` for a counterclockwise pass.
     ///
     /// `close` is in lattice units; `0.5 * lx` admits every pass that matters on
     /// a square torus, since two defects further apart than that are closer to
@@ -311,7 +311,7 @@ impl TorusWorldlines {
                 let mut here: Vec<Encounter> = Vec::new();
                 for k in 1..d.len().saturating_sub(1) {
                     // Strict on one side so a plateau contributes its leading
-                    // frame once rather than every frame.
+                    // frame once and not every frame.
                     if d[k] < d[k - 1] && d[k] <= d[k + 1] && d[k] < close {
                         // Turning of the separation vector across the minimum,
                         // read a few frames either side so the sense survives
@@ -353,7 +353,7 @@ impl TorusWorldlines {
     /// Recurrence period of a strand: the lag at which it returns to where it
     /// was.
     ///
-    /// Measured from the worldline rather than from the RMS velocity, because
+    /// Measured from the worldline and not from the RMS velocity, because
     /// the two differ by the number of passes. The braid of Fig. 2(a) makes
     /// four passes an orbit and the velocity peaks at each of them, so the
     /// dominant period of `u_rms` is `T/4`; reading it as `T` divides
@@ -387,12 +387,12 @@ impl TorusWorldlines {
             *out = acc / (n - lag) as f64;
         }
         let mean: f64 = sep[1..].iter().sum::<f64>() / (max_lag - 1) as f64;
-        // Past the initial rise away from lag zero, take the DEEPEST return
-        // rather than the first one. A ring traversed at constant rate has a
+        // Past the initial rise away from lag zero, take the DEEPEST return,
+        // not the first one. A ring traversed at constant rate has a
         // shallow dip at half a revolution, where the strand sits antipodally
         // and the minimum image is short without being zero; only the full
         // revolution brings the separation to nothing. The earliest lag within
-        // a fifth of the deepest is then the fundamental rather than one of its
+        // a fifth of the deepest is then the fundamental and not one of its
         // multiples.
         let mut i = 1;
         while i + 1 < max_lag && sep[i + 1] > sep[i] {
@@ -435,7 +435,7 @@ impl TorusWorldlines {
         let enc = self.encounters_apart(close, period / 8.0);
         // The rate comes from the spacing of the encounters, never from the
         // count over the window. A window that opens or closes on an encounter
-        // loses it, and over four periods that reads 3.75 an orbit rather than
+        // loses it, and over four periods that reads 3.75 an orbit, not
         // four; the interval between the first and the last is not exposed to
         // that.
         let per_period = if period > 0.0 && enc.len() >= 2 {
@@ -466,8 +466,8 @@ impl TorusWorldlines {
         let gyr = self.gyration();
         // Mitchell et al.'s own orbit is a circle of radius `L/2` about a `-1/2`
         // defect, and a circle of radius `R` traversed uniformly has radius of
-        // gyration exactly `R`. A bound at `0.5 L` therefore sits on the target
-        // rather than around it, and rounding decides the verdict. The bound
+        // gyration exactly `R`. A bound at `0.5 L` therefore sits on the target,
+        // not around it, and rounding decides the verdict. The bound
         // here only has to separate an orbit that stays put from one that
         // drifts across the plane, which `no_winding` already does most of.
         let bounded = self
@@ -475,7 +475,7 @@ impl TorusWorldlines {
             .iter()
             .all(|&s| gyr[s] < 0.75 * self.lx.max(self.ly));
         // Winding per orbit, not per window. The question is whether a strand
-        // goes round the torus instead of round its own ring, and that is a
+        // goes round the torus or round its own ring, and that is a
         // property of one revolution. Counting over the whole window instead
         // makes the test tighten as the run lengthens: a state periodic up to a
         // slow translation of the whole pattern accumulates winding without
@@ -545,10 +545,10 @@ pub struct MaximalMixing {
 /// The construction the figure draws. The two `-1/2` defects sit at `(0, 0)` and
 /// at the cell centre `(L/2, L/2)`, and each `+1/2` rod runs counterclockwise
 /// around one of them on the ellipse of semi-axes `(lx/2, ly/2)`. Those two
-/// ellipses meet exactly at `(0, L/2)` and `(L/2, 0)`, which are the rods' own
+/// ellipses meet exactly at `(0, L/2)` and `(L/2, 0)`, the rods' own
 /// sites, so each rod passes through both sites once a revolution; counting the
 /// periodic images of the other ellipse as well, a rod meets the other rod's
-/// track at four points a revolution, which is the "four such encounters during
+/// track at four points a revolution. These are the "four such encounters during
 /// each orbit" of the paper, every one of them an exchange of the two rods on
 /// the torus, since every image of a site is the same point there.
 ///
@@ -593,7 +593,7 @@ mod tests {
     fn the_two_quoted_constants() {
         assert!((h_tepo_maximal_mixing() - 1.0613).abs() < 5e-5);
         assert!((h_tepo_ceilidh() - 0.8814).abs() < 5e-5);
-        // The maximal mixing braid beats the Ceilidh dance, which is the point
+        // The maximal mixing braid beats the Ceilidh dance, the point
         // the paper makes about it.
         assert!(h_tepo_maximal_mixing() > h_tepo_ceilidh());
     }
@@ -616,7 +616,7 @@ mod tests {
         for k in 1..40 {
             assert!((w.pts[k][0][0] - w.pts[k - 1][0][0]).abs() < 1.0);
         }
-        // And it has wound once around the torus, which `winding` reports.
+        // And it has wound once around the torus, as `winding` reports.
         assert!((w.winding()[0][0] - 0.195).abs() < 1e-9);
     }
 
@@ -632,7 +632,7 @@ mod tests {
         // The ideal rods swap at a closest approach of `0.293 L`: rod B is
         // `(L/2, L/2) - A`, so the separation is `(L/2, L/2) - 2A` and its
         // minimum over the ring is `L - |(L/2, L/2)|`. A pass threshold has to
-        // sit above that and below the box half-width, which is what
+        // sit above that and below the box half-width, as
         // `braid_report` defaults to, and both values here are in that range.
         for close in [0.5 * lx, 0.4 * lx] {
             let m = w.is_maximal_mixing(1.0, close);
@@ -650,7 +650,7 @@ mod tests {
         // The orbit period read off the worldline is the full revolution, and
         // `ideal_figure_2a` was asked for four of them over 4001 frames of unit
         // spacing, so one revolution is a quarter of the span. The RMS velocity
-        // of a real run peaks at each of the four passes instead, which is the
+        // of a real run peaks at each of the four passes instead: the
         // factor this measurement exists to avoid.
         let (period, quality) = w.orbit_period();
         assert!(
@@ -660,7 +660,7 @@ mod tests {
         assert!(quality > 0.8, "recurrence quality {quality} is too weak");
 
         // The radius of gyration of this orbit is the ring radius itself,
-        // `L/2`, which is why `is_maximal_mixing` bounds gyration above that
+        // `L/2`, so `is_maximal_mixing` bounds gyration above that
         // and not at it.
         let gyr = w.gyration();
         for &sp in w.positive().iter() {

@@ -118,11 +118,11 @@ impl BraidWord {
     /// short.
     ///
     /// A sampling window closes wherever the run ended, so an extracted word
-    /// generally holds a whole number of periods plus part of one more. Requiring
-    /// the length to divide by the period, as an earlier version did, rejects the
-    /// period in that case and returns the whole word, whose entropy is then the
-    /// accumulated entropy of every period in the window rather than the entropy
-    /// of the braid. Two full repeats are required before a period is claimed.
+    /// generally contains a whole number of periods plus part of one more. A
+    /// requirement that the length divide by the period rejects the period in
+    /// that case and returns the whole word, whose entropy is then the
+    /// accumulated entropy of every period in the window and differs from the
+    /// entropy of the braid. Two full repeats are required before a period is claimed.
     pub fn fundamental_period(&self) -> &[Generator] {
         let len = self.gens.len();
         for period in 1..=len / 2 {
@@ -138,8 +138,8 @@ impl BraidWord {
     /// `sigma_i` and `sigma_j` commute whenever `|i - j| >= 2`, so a swap of one
     /// pair of strands and a swap of a disjoint pair are the same braid in
     /// either order. Extraction emits them in whichever order the sampling
-    /// caught, which is set by how close the two crossings fell in time and not
-    /// by the braid, so two samplings of one orbit can differ as strings while
+    /// caught. That order is set by how close the two crossings fell in time and
+    /// is independent of the braid, so two samplings of one orbit can differ as strings while
     /// being the same element. Sorting each commuting adjacent pair by index is
     /// a normal form for those relations, and comparing normal forms compares
     /// braids.
@@ -168,7 +168,7 @@ impl BraidWord {
 
     /// The word with every adjacent `sigma_i sigma_i^-1` cancelled, repeatedly.
     ///
-    /// `sigma_i sigma_i^-1 = 1` holds in the braid group, so this is the same
+    /// `sigma_i sigma_i^-1 = 1` in the braid group, so this is the same
     /// braid: the Burau matrix, and with it the topological entropy, is
     /// unchanged. What changes is whether the word repeats visibly.
     ///
@@ -176,7 +176,7 @@ impl BraidWord {
     /// projected coordinate and their order flickers. On the steady-winding
     /// circle there are almost none. In an epitrochoid the defects spend part
     /// of each cycle nearly collinear along the projection, and an unreduced
-    /// window can be four fifths cancelling pairs, which buries the period.
+    /// window can be four fifths cancelling pairs that bury the period.
     pub fn freely_reduced(&self) -> BraidWord {
         let mut gens: Vec<Generator> = Vec::with_capacity(self.gens.len());
         for &g in &self.gens {
@@ -319,14 +319,14 @@ mod braidword_tests {
     #[test]
     fn fundamental_period_survives_a_truncated_last_repeat() {
         // Six full silver periods and half of a seventh: the length is not a
-        // multiple of six, which is the shape a window that closes mid-period has.
+        // multiple of six, as happens when a window closes mid-period.
         let block = [3, 1, 2, -3, -1, -2];
         let mut codes: Vec<i32> = block.iter().cycle().take(39).copied().collect();
         let w = BraidWord::from_codes(4, &codes);
         assert_eq!(w.fundamental_period().len(), 6);
         assert!((w.entropy_per_period() - crate::SILVER_H).abs() < 1e-9);
 
-        // Six whole periods carry six times the entropy, so the window measure
+        // Six whole periods have six times the entropy, so the window measure
         // depends on how long the run was.
         let six = BraidWord::from_codes(4, &block.repeat(6));
         assert!((six.topological_entropy() - 6.0 * crate::SILVER_H).abs() < 1e-9);
@@ -345,7 +345,7 @@ mod braidword_tests {
     #[test]
     fn commutation_normal_form_preserves_the_braid() {
         // sigma_1 and sigma_3 commute in B_4, so ordering them either way is the
-        // same element and must carry the same entropy.
+        // same element and must have the same entropy.
         let a = BraidWord::from_codes(4, &[3, 1, 2, -3, -1, -2]);
         let b = BraidWord::from_codes(4, &[1, 3, 2, -1, -3, -2]);
         assert_eq!(a.commutation_normal_form(), b.commutation_normal_form());
@@ -506,7 +506,7 @@ mod extract_tests {
             wl(&[[1.0, 0.0], [2.0, 0.0]]), // strand 1: x 1 -> 2, lower y after
             wl(&[[2.0, 0.6], [1.0, 1.0]]), // strand 2: x 2 -> 1, higher y after
         ];
-        // after the cross, position 1 holds strand 2 (y=1.0) > position 2 strand 1 (y=0.0): sigma_2.
+        // after the cross, position 1 is strand 2 (y=1.0) > position 2 strand 1 (y=0.0): sigma_2.
         assert_eq!(extract_braidword(&wls), BraidWord::from_codes(3, &[2]));
     }
 }

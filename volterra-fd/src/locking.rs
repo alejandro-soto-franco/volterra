@@ -9,8 +9,8 @@
 //! director field with that property is *locked* to the flow: an integral curve
 //! of the director, advected as a passive material line, stays an integral
 //! curve of the director. The reference verifies this in experimental data and
-//! shows it fails in the standard Beris-Edwards model throughout the bulk
-//! rather than only at defect cores.
+//! shows it fails in the standard Beris–Edwards model throughout the bulk,
+//! including away from defect cores.
 //!
 //! # Where the standard model breaks it
 //!
@@ -30,8 +30,8 @@
 //! `n` at the *fracturing* rate `omega_F = Tr(H U) / (gamma S^2)` and is the
 //! only term that breaks it. Fracturing is what creates and annihilates defect
 //! pairs, so it cannot be removed; the reference's measurement is that standard
-//! Beris-Edwards applies it everywhere, at an RMS about 60 per cent of the
-//! advective rotation rate, rather than only where the bundles are dilute.
+//! Beris–Edwards applies it everywhere, at an RMS about 60 per cent of the
+//! advective rotation rate, including where the bundles are dense.
 //!
 //! # The modification
 //!
@@ -43,22 +43,21 @@
 //! f(S) = exp(-S^2 / (2 sigma^2)),   sigma = 0.2 S_eq,
 //! ```
 //!
-//! implemented as the difference from the unmodified equation, which is what
-//! [`add_fracture_switch`] accumulates:
+//! implemented as the difference from the unmodified equation, as
+//! [`add_fracture_switch`] accumulates it:
 //!
 //! ```text
 //! dQ/dt  +=  (1/gamma) (2 (f(S) - 1) / S^2) Tr(H U) U.
 //! ```
 //!
-//! `H` itself is unchanged, so the Navier-Stokes side of the solver sees the
+//! `H` itself is unchanged, so the Navier–Stokes side of the solver sees the
 //! same molecular field and the same stress; the reference states this
 //! explicitly, and it is why the modification is one term added after
-//! [`crate::step::get_q_update`] rather than a change to
-//! [`crate::nematic::h_s_from_q`].
+//! [`crate::step::get_q_update`], with [`crate::nematic::h_s_from_q`] unchanged.
 //!
 //! The reference requires `lambda = 1` for the rest of the transport equation
-//! to preserve locking, which is the value `flow-solver.py` and every
-//! reproduction in this crate already use.
+//! to preserve locking. `flow-solver.py` and every reproduction in this crate
+//! already use that value.
 //!
 //! # Component conventions
 //!
@@ -75,7 +74,7 @@
 //!
 //! The reference sets `C = -2A`, which puts equilibrium at `S = 1`, and quotes
 //! `sigma = 0.2`. Mitchell et al. (2024) and `flow-solver.py` set `C = -A`,
-//! which puts it at `S = sqrt(2)`. [`Locking::sigma`] is therefore carried in
+//! which puts it at `S = sqrt(2)`. [`Locking::sigma`] is therefore in
 //! units of the equilibrium `S`, and every function here takes `s_eq` and forms
 //! `sigma_eff = sigma * s_eq`. At `sigma = 0.2` the switch is `3.7e-6` at
 //! equilibrium and `1` at a defect core, in either convention.
@@ -126,7 +125,7 @@ fn expm1_neg_over(u: f64) -> f64 {
 /// `Tr(H U) U / gamma` in the added term.
 ///
 /// Finite everywhere: it tends to `-2 / sigma_eff^2` as `Q` tends to zero, and
-/// the two factors of `S` carried by `Tr(H U)` and `U` send the added term
+/// the two factors of `S` in `Tr(H U)` and `U` send the added term
 /// itself to zero there.
 #[inline]
 pub fn switch_prefactor(r2: f64, sigma_eff: f64) -> f64 {
@@ -139,7 +138,7 @@ pub fn switch_prefactor(r2: f64, sigma_eff: f64) -> f64 {
 /// The Gaussian switch itself, `f(S) = exp(-S^2 / (2 sigma_eff^2))`.
 ///
 /// Only the diagnostics need this; [`add_fracture_switch`] uses
-/// [`switch_prefactor`], which never forms `f` and `S^2` separately.
+/// [`switch_prefactor`], which forms `f` and `S^2` only as a combined factor.
 #[inline]
 pub fn switch(r2: f64, sigma_eff: f64) -> f64 {
     (-2.0 * r2 / (sigma_eff * sigma_eff)).exp()
@@ -180,7 +179,7 @@ pub fn add_fracture_switch(
         let r2 = q0 * q0 + q1 * q1;
         let pref = switch_prefactor(r2, sigma_eff);
         // `Tr(H U) / 2`: the other factor of 2 cancels the one in
-        // `2 (f - 1) / S^2`, which `switch_prefactor` has already absorbed.
+        // `2 (f - 1) / S^2`, already absorbed by `switch_prefactor`.
         let cross = h1 * q0 - h0 * q1;
         let amp = inv_gamma * pref * cross;
 
@@ -241,7 +240,7 @@ pub struct RotationRates {
 
 /// Compute `omega_A` and `omega_F` from the current fields.
 ///
-/// Pass `locking = None` for the standard Beris-Edwards model, in which the
+/// Pass `locking = None` for the standard Beris–Edwards model, in which the
 /// switch is identically one. `h` must be the molecular field
 /// [`crate::nematic::h_s_from_q`] wrote for this `q`.
 ///
@@ -314,8 +313,8 @@ pub fn rotation_rates(
 ///
 /// The reference reports both for `omega_A` and `omega_F`, and the pair is what
 /// separates the two models: the RMS of `omega_F` rises under enhanced locking
-/// while its median falls by five orders of magnitude, which is the statement
-/// that fracturing has become localised rather than absent.
+/// while its median falls by five orders of magnitude. That shows fracturing has
+/// become localised and is not absent.
 pub fn rms_and_median(field: &[f64], bounds: &Boundary) -> (f64, f64) {
     let mut abs: Vec<f64> = Vec::with_capacity(field.len());
     let mut sq = 0.0;
@@ -411,7 +410,7 @@ mod tests {
         assert_eq!(dq, vec![0.0, 0.0]);
     }
 
-    /// The prefactor is smooth through the core rather than a `0/0`.
+    /// The prefactor is smooth through the core.
     #[test]
     fn switch_prefactor_is_finite_and_continuous_at_zero() {
         let sigma_eff = 0.2;

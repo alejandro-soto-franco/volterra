@@ -13,14 +13,14 @@
 //! sphere, and that loop is an element of the sphere braid group `B_n(S^2)`.
 //! The group is a
 //! quotient of the disc braid group `B_n(D^2)`: it adds the relation that
-//! sweeping one strand all the way round the others is trivial, which is
+//! sweeping one strand all the way round the others is trivial. That is
 //! possible on a sphere and not in a disc.
 //!
 //! A word is read here by deleting one point of the sphere and flattening what
 //! remains. [`SphereWorldlines::project`] does that by stereographic
 //! projection from a pole, after which [`crate::extract_braidword`] and
-//! [`crate::topological_entropy`] apply unchanged. The consequence has to be
-//! stated rather than buried: the projected word is a word in `B_n(D^2)`, on
+//! [`crate::topological_entropy`] apply unchanged. The consequence is stated
+//! here: the projected word is a word in `B_n(D^2)`, on
 //! the sphere punctured at the pole, and the puncture is a strand the flow does
 //! not have. Its entropy therefore **bounds the closed-sphere value from
 //! above**, since removing a puncture cannot make a mapping class more complex.
@@ -35,8 +35,8 @@
 //! # Where the entropy is exact
 //!
 //! [`crate::topological_entropy`] is the spectral radius of the unreduced Burau
-//! representation at `t = -1`, which equals the dilatation while Burau is
-//! faithful, that is through four strands. Poincaré-Hopf puts four `+1/2`
+//! representation at `t = -1`. It equals the dilatation while Burau is
+//! faithful, that is through four strands. Poincaré–Hopf puts four `+1/2`
 //! defects on a sphere when every defect is a half charge, so the standard
 //! configuration sits inside the exact regime while a five-defect one sits
 //! outside it.
@@ -55,7 +55,7 @@ pub enum Separation {
     /// The angle subtended at the origin, the great-circle distance on a unit
     /// sphere.
     Geodesic,
-    /// The straight-line distance in the ambient space, which is invariant
+    /// The straight-line distance in the ambient space. It is invariant
     /// under any rigid motion and faithful on any surface.
     Chord,
 }
@@ -167,9 +167,8 @@ fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
 
 /// Geodesic distance between two unit vectors, in radians.
 ///
-/// From the cross and dot products rather than from `acos` of the dot alone:
-/// `acos` loses all its precision for nearby points, which is exactly where a
-/// pass is decided.
+/// From the cross and dot products, since `acos` of the dot alone loses all its
+/// precision for nearby points, exactly where a pass is decided.
 pub fn geodesic(a: [f64; 3], b: [f64; 3]) -> f64 {
     let c = cross(a, b);
     (c[0] * c[0] + c[1] * c[1] + c[2] * c[2])
@@ -193,7 +192,7 @@ pub fn track_on_sphere(frames: &[SphereFrame], max_disp: f64) -> Option<SphereWo
 /// Track worldlines under a chosen separation.
 ///
 /// [`Separation::Geodesic`] normalises every position onto the unit sphere
-/// before matching, which is right for a sphere run and destroys any other
+/// before matching. That is right for a sphere run and destroys any other
 /// surface: a genus-2 tube would have every defect projected radially onto a
 /// sphere it does not lie on. [`Separation::Chord`] leaves positions where they
 /// are and matches on straight-line distance.
@@ -278,13 +277,13 @@ impl SphereWorldlines {
             .collect()
     }
 
-    /// The strands of whichever charge the surface is forced to carry.
+    /// The strands of whichever charge the surface is forced to have.
     ///
-    /// Poincare-Hopf fixes the total charge at the Euler characteristic, so a
-    /// sphere carries four `+1/2` defects and a genus-2 surface four `-1/2`.
+    /// Poincare–Hopf fixes the total charge at the Euler characteristic, so a
+    /// sphere has four `+1/2` defects and a genus-2 surface four `-1/2`.
     /// A measure that reads only the positive ones therefore sees nothing at
     /// all on any surface of negative Euler characteristic. Ties fall to the
-    /// positive strands, which keeps a sphere's answer exactly as it was.
+    /// positive strands, so a sphere's answer is unchanged.
     pub fn dominant(&self) -> Vec<usize> {
         let pos: Vec<usize> = (0..self.n_strands())
             .filter(|&s| self.charge[s] > 0)
@@ -322,10 +321,10 @@ impl SphereWorldlines {
             }
         }
         // The lattice only locates the best cap to within its own spacing,
-        // about `sqrt(4 pi / m)` radians, which on a run whose strands leave a
-        // wide gap throws away most of the clearance. Walk downhill from there
-        // with a step that halves, so the answer is the cap's centre rather
-        // than the nearest sample to it.
+        // about `sqrt(4 pi / m)` radians, so on a run whose strands leave a
+        // wide gap it throws away most of the clearance. Walk downhill from there
+        // with a step that halves, so the answer is the cap's centre
+        // and not the nearest sample to it.
         let clearance = |p: [f64; 3]| {
             self.pts
                 .iter()
@@ -412,14 +411,14 @@ impl SphereWorldlines {
     /// Recurrence period of a strand: the lag at which it returns to where it
     /// was, and how deeply.
     ///
-    /// Measured from the worldline rather than from a flow diagnostic, because
+    /// Measured from the worldline and not from a flow diagnostic, because
     /// the two differ by however many passes a revolution makes: a diagnostic
     /// that peaks at every pass cycles a multiple of the orbit frequency, and
     /// reading it as the period divides the period by that multiple.
     ///
-    /// The deepest return is taken rather than the first. A closed orbit on a
+    /// The deepest return is taken, not the first. A closed orbit on a
     /// sphere generally comes part of the way back at some fraction of its
-    /// period, which is a shallow dip and not a recurrence.
+    /// period: a shallow dip and not a recurrence.
     pub fn recurrence_period(&self, strand: usize) -> (f64, f64) {
         let n = self.n_frames();
         if n < 16 || strand >= self.n_strands() {
@@ -487,8 +486,8 @@ impl SphereWorldlines {
     ///
     /// A reflection preserves every separation, so a configuration and its
     /// mirror image share a signature. Motion that passes through its own
-    /// mirror halfway round therefore reads at half its period, which is the
-    /// shape's period rather than the motion's.
+    /// mirror halfway round therefore reads at half its period, the
+    /// shape's period and not the motion's.
     pub fn shape_signature(&self, frame: usize) -> Vec<f64> {
         self.shape_signature_with(frame, Separation::Geodesic)
     }
@@ -547,7 +546,7 @@ impl SphereWorldlines {
             return (f64::NAN, 0.0);
         }
         // Mean-removed components, so the autocorrelation measures repetition
-        // rather than the average separation.
+        // and ignores the average separation.
         let mut comp = vec![vec![0.0_f64; n]; m];
         for (j, c) in comp.iter_mut().enumerate() {
             let mean: f64 = (0..n).map(|k| sig[k][j]).sum::<f64>() / n as f64;
@@ -855,7 +854,7 @@ mod tests {
     ///
     /// The shape period does not depend on the sign of the charge.
     ///
-    /// A sphere is forced to carry four `+1/2` defects and a genus-2 surface
+    /// A sphere is forced to have four `+1/2` defects and a genus-2 surface
     /// four `-1/2`, so a measure that reads only the positive ones sees an
     /// empty configuration on every surface of negative Euler characteristic
     /// and reports no period at all. The same precessing, breathing motion is
@@ -953,7 +952,7 @@ mod tests {
             "a clean repeat should score high, got {q_shape}"
         );
 
-        // The control: no defect returns to its own position, which is why the
+        // The control: no defect returns to its own position, so the
         // measure had to be built on the shape.
         let (p_self, _) = w.orbit_period();
         assert!(
@@ -1046,14 +1045,14 @@ mod tests {
         // A tetrahedron turning about its own axis sweeps two circles of
         // latitude at polar angle `arccos(1/sqrt 3) = 0.9553`, so the widest
         // empty cap is centred on the axis and has exactly that radius. The
-        // refined search should land on it rather than on the nearest lattice
-        // sample, which is a tenth of a radian short.
+        // refined search should land on it and not on the nearest lattice
+        // sample, a tenth of a radian short.
         let optimum = (1.0_f64 / 3.0_f64.sqrt()).acos();
         assert!(
             worst > optimum - 1e-3,
             "closest strand to the pole was {worst} rad, optimum {optimum}"
         );
-        // Projected coordinates stay finite, which is the point of the choice.
+        // Projected coordinates stay finite, the point of the choice.
         for wl in w.project(p) {
             for q in wl.positions {
                 assert!(q[0].is_finite() && q[1].is_finite());
