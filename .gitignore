@@ -49,6 +49,8 @@ volterra-fd/examples/*
 !volterra-fd/examples/plot_braid.py
 !volterra-fd/examples/plot_fig5.py
 !volterra-fd/examples/plot_paper_figures.py
+# Driver of the active nematic comparison in bench/active.
+!volterra-fd/examples/active_compare.rs
 
 # The umbrella crate is the only one depending on both the spectral and the
 # bounded solver, so the measurement of what a chamber mask costs lives here.
