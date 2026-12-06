@@ -18,7 +18,7 @@
 //! The grid is cell centred: `rho_i = (i + 1/2) h` and `z_l = (l - nz/2 + 1/2)
 //! h`. The Laplacian is the flux form, whose radial flux vanishes on the axis
 //! (`rho_{-1/2} = 0`), and every outer face has zero flux. It is the exact
-//! variation of the discrete energy [`MeridionalQ::free_energy`], so an
+//! variation of the discrete energy [`MeridionalQ::free_energy`]. An
 //! explicit step below the stability limit never raises the energy.
 
 use rayon::prelude::*;
@@ -282,7 +282,7 @@ pub fn uniaxial(n: [f64; 3], q: f64) -> [f64; 5] {
 }
 
 /// A disclination loop of radius `r` in `z = 0`: the director `e_x` turned
-/// about `e_y` by a quarter of the solid angle of the loop's disc, so that it
+/// about `e_y` by a quarter of the solid angle of the loop's disc. It
 /// turns by `pi` round the core and is uniform far away. The order is
 /// `q_eq tanh(d / core)` at distance `d` from the core line.
 pub fn seed_solid_angle_ring(field: &mut MeridionalQ, r: f64, q_eq: f64, core: f64) {

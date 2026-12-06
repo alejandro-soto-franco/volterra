@@ -6,8 +6,8 @@
 //! **no-slip at the domain boundary**. The Stokes stream-function formulation
 //! in `SurfaceStokes` solves −Δψ = ω via `PoissonSolver`. That pins only one
 //! vertex (vertex 0) to remove the constant kernel. On a bounded domain the
-//! correct no-slip condition requires ψ = 0 on the **entire** boundary, not just
-//! a single pinned vertex.
+//! correct no-slip condition requires ψ = 0 on the **entire** boundary;
+//! a single pinned vertex is insufficient.
 //!
 //! ## Pass/Fail criterion
 //!

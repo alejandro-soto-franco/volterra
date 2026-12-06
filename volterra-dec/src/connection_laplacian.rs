@@ -44,7 +44,7 @@ impl ConnectionLaplacian {
     ///
     /// `coords[i]` is the 3D position of vertex i.
     /// `star0` and `star1` are the Hodge star diagonals from cartan-dec's
-    /// Operators, ensuring consistency with the scalar Laplace–Beltrami.
+    /// Operators and match the scalar Laplace–Beltrami.
     pub fn new<M: Manifold>(
         mesh: &Mesh<M, 3, 2>,
         coords: &[[f64; 3]],
@@ -67,7 +67,7 @@ impl ConnectionLaplacian {
             // Connection angle: the rotation from v0's frame to v1's frame,
             // as measured by parallel-transporting e1 along the edge.
             //
-            // On a flat mesh, both frames are [1,0,0], so alpha = 0.
+            // On a flat mesh, both frames are [1,0,0]. Alpha = 0.
             // On a curved mesh, the frames differ because the tangent planes
             // are tilted relative to each other.
             //

@@ -19,9 +19,9 @@ use std::collections::HashMap;
 /// A tube around the Bernoulli lemniscate.
 ///
 /// The lemniscate `L = 0` is a figure eight, and a regular neighbourhood of a
-/// figure eight is a genus-2 handlebody, so the boundary of the tube is a
+/// figure eight is a genus-2 handlebody. The boundary of the tube is a
 /// genus-2 surface. Nothing here depends on that being true: the Euler
-/// characteristic is measured, not assumed.
+/// characteristic is measured.
 pub fn genus2(p: [f64; 3], r: f64) -> f64 {
     let (x, y, z) = (p[0], p[1], p[2]);
     let q = x * x + y * y;
@@ -32,7 +32,7 @@ pub fn genus2(p: [f64; 3], r: f64) -> f64 {
 /// Marching tetrahedra on a regular grid.
 ///
 /// Each cube splits into six tetrahedra sharing the main diagonal, and a
-/// tetrahedron has three sign patterns up to symmetry, so there is no
+/// tetrahedron has three sign patterns up to symmetry. There is no
 /// ambiguous case to resolve and the output is watertight by construction.
 /// Marching cubes would need its 256-entry table and still leave the ambiguous
 /// faces to a convention.
@@ -59,7 +59,7 @@ pub fn marching_tets(
             }
         }
     }
-    // A grid value at exactly zero puts the cut on a corner, so two cuts on
+    // A grid value at exactly zero puts the cut on a corner. Two cuts on
     // different edges land on the same point and the triangle between them has
     // no area. Twenty such triangles appeared at one resolution and broke the
     // angle-defect identity while leaving V - E + F correct: the kind
@@ -75,7 +75,7 @@ pub fn marching_tets(
 
     let mut verts: Vec<[f64; 3]> = Vec::new();
     let mut tris: Vec<[usize; 3]> = Vec::new();
-    // One vertex per crossed grid EDGE, keyed by its endpoints, so the two
+    // One vertex per crossed grid EDGE, keyed by its endpoints. The two
     // tetrahedra either side of a face place the same vertex and the surface
     // closes.
     let mut on_edge: HashMap<(usize, usize), usize> = HashMap::new();
@@ -181,7 +181,7 @@ pub fn marching_tets(
 /// Move a point onto `f = 0` by Newton steps along the gradient.
 ///
 /// Marching tetrahedra place a vertex by linear interpolation along a grid
-/// edge. That is only first order, and the smoothing below moves vertices off
+/// edge. That is only first order. The smoothing below moves vertices off
 /// the surface outright. Both are corrected here.
 pub fn project(f: &dyn Fn([f64; 3]) -> f64, mut p: [f64; 3], h: f64) -> [f64; 3] {
     for _ in 0..4 {
@@ -206,7 +206,7 @@ pub fn project(f: &dyn Fn([f64; 3]) -> f64, mut p: [f64; 3], h: f64) -> [f64; 3]
 /// Marching output has slivers because a cut can land arbitrarily close to a
 /// grid corner. Moving each vertex toward its neighbours' centroid spreads them
 /// out, and reprojection stops that from shrinking the surface. Topology is
-/// untouched, so `chi` cannot change.
+/// untouched. `chi` cannot change.
 pub fn smooth(
     f: &dyn Fn([f64; 3]) -> f64,
     verts: &mut [[f64; 3]],
@@ -256,7 +256,7 @@ pub fn smooth(
 /// many smoothing-and-flipping passes to take. Returns vertices and triangles
 /// with every edge on two faces and no triangle without area.
 ///
-/// The remeshing changes no topology, so the Euler characteristic of the
+/// The remeshing changes no topology. The Euler characteristic of the
 /// marched surface is preserved by it and can be checked on the result.
 pub fn genus2_mesh(r: f64, grid: usize, rounds: usize) -> (Vec<[f64; 3]>, Vec<[usize; 3]>) {
     let f = move |p: [f64; 3]| genus2(p, r);

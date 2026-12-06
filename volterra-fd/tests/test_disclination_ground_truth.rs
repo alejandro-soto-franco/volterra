@@ -3,11 +3,11 @@
 //! volterra reaches a disclination line two ways: `defects_3d::scan_defects_3d`,
 //! a holonomy over each voxel face, and `volterra_braid::disclination`, the
 //! disclination density tensor. They share no code and no intermediate
-//! quantity, so a field with a known answer separates them.
+//! quantity. A field with a known answer separates them.
 //!
 //! The field used here is a `+1/2` and a `-1/2` straight line, parallel, both
 //! running the full depth of the box. Superposing the two windings makes the
-//! director single-valued far from either core, so the box faces have no jump
+//! director single-valued far from either core. The box faces have no jump
 //! and neither detector is being asked about an artefact of the test field.
 //!
 //! Measured on that field at `32^3`: the density
@@ -103,7 +103,7 @@ fn the_tensor_follows_both_lines_the_full_depth_of_the_box() {
     let q = two_lines(n, 9.5, 21.5);
     let cut = threshold(&q, 0.5);
 
-    // The lines run the full depth, through the z faces, so only x and y are
+    // The lines run the full depth, through the z faces. Only x and y are
     // filtered: a line reaching l = 0 and l = n - 1 is the expected result, not
     // an edge artefact.
     let lines: Vec<_> = disclination_lines(&q.q, n, n, n, 1.0, cut)
@@ -117,7 +117,7 @@ fn the_tensor_follows_both_lines_the_full_depth_of_the_box() {
     assert_eq!(lines.len(), 2, "expected two lines, got {}", lines.len());
 
     for c in &lines {
-        // Each line runs the full depth, so its contour length reaches it.
+        // Each line runs the full depth. Its contour length reaches it.
         assert!(
             c.length >= (n - 1) as f64,
             "line of length {} in a box {n} deep",

@@ -1,9 +1,9 @@
 //! Quality of the confined epitrochoid meshes, against what DEC needs of them.
 //!
-//! The lattice solver tests cell centres against a radial inequality, so its wall
+//! The lattice solver tests cell centres against a radial inequality. Its wall
 //! is a staircase and its cusp is a staircase corner. A mesh can put vertices on
 //! the curve exactly. That motivates moving to one. Whether that helps
-//! depends on three things a mesh can get wrong, and this example measures all
+//! depends on three things a mesh can get wrong. This example measures all
 //! three:
 //!
 //!   angles          the DEC cotangent Laplacian has weight (cot a + cot b)/2 per
@@ -21,7 +21,7 @@
 //!                   cusp that radius collapses.
 //!
 //!   cusp            the curvature radius at the tip is 3 R (1 - d)^2 / 8 for the
-//!                   two-cusped curve, so it vanishes quadratically as the cusp
+//!                   two-cusped curve. It vanishes quadratically as the cusp
 //!                   sharpens. This reports it against the smallest edge actually
 //!                   present. That ratio says whether the geometry is resolved at
 //!                   all.
@@ -187,7 +187,7 @@ fn main() {
 
     // Boundary spacing against the local curvature radius. Uniform sampling in
     // the parameter is not uniform in arclength: the speed |r'(u)| collapses at a
-    // cusp, so points crowd there on their own. Whether they crowd enough is the
+    // cusp. Points crowd there on their own. Whether they crowd enough is the
     // question.
     println!(
         "\nboundary edge length against the local curvature radius, \

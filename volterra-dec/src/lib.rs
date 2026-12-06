@@ -1,7 +1,7 @@
 #![allow(clippy::needless_range_loop)]
 // Indexed loops are the clearer form in stencil code, where one index reads
 // several arrays at once. `volterra-solver` carried this allow at its crate
-// root, and the physics that moved here came with it.
+// root. The physics that moved here came with it.
 
 //! # volterra-dec
 //!
@@ -69,7 +69,7 @@ pub mod vorticity;
 
 // The engine layer and the runners that drive it. Each is written against DEC
 // types: `engine` uses the connection Laplacian, the curved Stokes
-// solver and semi-Lagrangian advection, and the runners drive `engine`.
+// solver and semi-Lagrangian advection. The runners drive `engine`.
 pub mod engine;
 pub use engine::{EngineStats, NematicEngine};
 

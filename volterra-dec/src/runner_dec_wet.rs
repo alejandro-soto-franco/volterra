@@ -115,7 +115,7 @@ pub fn run_wet_active_nematic_dec<M: Manifold>(
 /// Run the wet active nematic on a **confined (bounded) 2D DEC mesh** with no-slip BCs.
 ///
 /// Identical to [`run_wet_active_nematic_dec`] except the Stokes solver enforces
-/// ψ = 0 on all `boundary_vertices` (Dirichlet stream-function), giving true
+/// ψ = 0 on all `boundary_vertices` (Dirichlet stream-function), which gives
 /// no-slip at the domain boundary.
 ///
 /// # Parameters

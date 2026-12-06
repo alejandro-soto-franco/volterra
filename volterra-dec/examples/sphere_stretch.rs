@@ -11,18 +11,18 @@
 //! The Benettin algorithm. Each seed is a pair of tracers a distance `delta`
 //! apart, advected by the run's own velocity field. Separation grows
 //! exponentially and would leave the linear regime within a few hundred time
-//! units, so at every renormalisation the growth factor is accumulated and the
+//! units. Hence at every renormalisation the growth factor is accumulated and the
 //! companion is pulled back along its geodesic to `delta` again. The rate is
 //! the accumulated log growth over the elapsed time.
 //!
 //! Pulling back along the geodesic keeps the direction the flow has selected.
-//! The accumulated rate is then the leading Lyapunov exponent and not an
-//! average over directions.
+//! The accumulated rate is then the leading Lyapunov exponent: the maximum
+//! over directions, with no average taken.
 //!
 //! # What is reported
 //!
-//! The mean rate over seeds spread evenly across the sphere, its spread, and
-//! the rate as a function of elapsed time so its convergence can be seen. A
+//! The mean rate over seeds spread evenly across the sphere, its spread.
+//! The rate as a function of elapsed time so its convergence can be seen. A
 //! Lyapunov exponent that has converged is flat in the elapsed time; one that
 //! is still climbing has not been watched long enough.
 //!
@@ -164,7 +164,7 @@ fn main() {
     }
     let mut acc = vec![0.0_f64; seeds];
 
-    // Substeps per snapshot interval, so a step moves a tracer well inside one
+    // Substeps per snapshot interval. Therefore a step moves a tracer well inside one
     // mesh cell at the speeds these runs reach.
     let sub = 4usize;
     let h = dt_snap / sub as f64;

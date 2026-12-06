@@ -134,9 +134,8 @@ use volterra_fd::{Epitrochoid, cardioid_boundary, epitrochoid_boundary, trefoilo
 
 /// The regularised outward normal winds through exactly `2 pi`, at every `q`.
 ///
-/// This is worth pinning because it is the opposite of the natural guess. The
-/// normal is `e^{iu} (1 + d e^{i k u})` up to scale, and for `d < 1` the second
-/// factor never encircles the origin, so the winding is one turn whatever the
+/// The normal is `e^{iu} (1 + d e^{i k u})` up to scale, and for `d < 1` the second
+/// factor never encircles the origin. The winding is one turn whatever the
 /// cusp count `k`. Only the sharp epicycloid at `d = 1` winds `q` times, by
 /// picking up a jump of `pi` at each cusp.
 ///
@@ -145,7 +144,7 @@ use volterra_fd::{Epitrochoid, cardioid_boundary, epitrochoid_boundary, trefoilo
 /// excess defects are not imposed: each regularised cusp pins a `-1/2` defect
 /// dynamically, and `n(+1/2) - k(-1/2) = 1` gives `n = 2 + k = 2q` mobile
 /// defects, three in the cardioid and four in the nephroid. That count is a
-/// result of a run, not a property of the mesh, so this test cannot check it.
+/// result of a run, which this test cannot check.
 #[test]
 fn regularised_normal_winds_once() {
     for q in [1.5_f64, 2.0, 2.5] {
@@ -178,7 +177,7 @@ fn regularised_normal_winds_once() {
 /// The counted interior agrees with the closed-form area of Eq. SI.6.
 ///
 /// A lattice count and a continuum area differ by a boundary term of order the
-/// perimeter, so the tolerance is a percent. What
+/// perimeter. The tolerance is therefore a percent. What
 /// this catches is a wrong `q`, a wrong `d`, or an interior test that traces
 /// some other curve, all of which move the area by tens of percent.
 #[test]

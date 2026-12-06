@@ -193,7 +193,7 @@ pub struct FdArgs {
     #[arg(long)]
     pub theta_ic: Option<PathBuf>,
 
-    /// Check for non-finite values every step, and not only at snapshots.
+    /// Check for non-finite values at every step, snapshots included.
     ///
     /// When set, any NaN or Inf causes the run to abort with a non-zero exit.
     #[arg(long, default_value_t = false)]
@@ -254,7 +254,7 @@ fn run_cartesian2d(args: Cartesian2dArgs) -> Result<(), DynErr> {
     make_out_dir(&out)?;
 
     // Each branch produces a per-snapshot (time, mean_s) summary; the stats
-    // structs themselves are not `Serialize`, so we hand-build the JSON.
+    // structs themselves are not `Serialize`; the JSON is built by hand.
     let mode = args.mode.as_str();
     let summary: Vec<(f64, f64)> = match mode {
         "dry" => {
@@ -643,15 +643,9 @@ fn run_fd(args: FdArgs) -> Result<(), DynErr> {
         }
     }
 
-    // For --strict we need to observe every step.  The simplest approach:
-    // set snap_every=1 in the runner if strict, so every step is checked.
-    // But we still want to write frames at the original cadence.
-    // Instead, use a two-observer approach via a wrapper that calls the
-    // real observer at snap cadence and guards-only at every step.
-    //
-    // Since SimulationRunner calls observe() per snap_every, the check is
-    // already at snapshot cadence by default. For --strict, we run with
-    // snap_every=1 but only write frames at the original cadence.
+    // SimulationRunner calls observe() per snap_every. The check therefore runs
+    // at snapshot cadence by default. For --strict the runner uses snap_every=1
+    // and a wrapper observer writes frames only at the original cadence.
 
     let orig_snap_every = args.common.snap_every;
 
@@ -724,8 +718,8 @@ fn run_fd(args: FdArgs) -> Result<(), DynErr> {
 
 /// Write a `stats.json` summary of `(time, mean_s)` snapshots to `out/stats.json`.
 ///
-/// The runner stats structs do not derive `Serialize`, so we serialise a small
-/// hand-built array of objects instead.
+/// The runner stats structs do not derive `Serialize`; the output is a small
+/// hand-built array of objects.
 fn write_summary_json(out: &std::path::Path, summary: &[(f64, f64)]) -> Result<(), DynErr> {
     let arr: Vec<serde_json::Value> = summary
         .iter()

@@ -296,8 +296,8 @@ mod tests {
 
 /// Concentrations of several species on the same grid.
 ///
-/// Nucleation is driven by a local supersaturation, so a chemistry model needs a
-/// composition field transported by the same flow that moves the director. This
+/// Nucleation is driven by a local supersaturation. A chemistry model therefore
+/// needs a composition field transported by the same flow that moves the director. This
 /// has one concentration per species and one diffusivity per species, since
 /// a solvent and a solute rarely share one.
 ///
@@ -311,10 +311,10 @@ pub struct SpeciesField3D {
     pub c: Vec<Vec<f64>>,
     /// Molecular diffusivity of each species, in the grid's own units.
     ///
-    /// A liquid's Schmidt number is of order a thousand, so a physical value
-    /// puts the scalar's finest structure at the Batchelor scale, some thirty
-    /// times below the flow's. The value is taken as given here and whether the
-    /// mesh can support it is reported and not enforced.
+    /// A liquid's Schmidt number is of order a thousand. A physical value
+    /// therefore puts the scalar's finest structure at the Batchelor scale, some
+    /// thirty times below the flow's. The value is taken as given, and whether
+    /// the mesh can support it is reported without being enforced.
     pub diffusivity: Vec<f64>,
     pub nx: usize,
     pub ny: usize,

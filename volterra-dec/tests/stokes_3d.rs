@@ -11,10 +11,10 @@ use volterra_dec::tet_mesh::{TetComplex, box_mesh};
 // ---------------------------------------------------------------------------
 // The manufactured solution.
 //
-// phi(s) = s^2 (1 - s)^2 vanishes with its first derivative at both ends, so
-// with A = (phi(x) phi(y) phi(z), 0, 0) the field v = curl A is
+// phi(s) = s^2 (1 - s)^2 vanishes with its first derivative at both ends.
+// With A = (phi(x) phi(y) phi(z), 0, 0) the field v = curl A is
 // divergence-free and vanishes identically on the boundary of the unit cube,
-// tangential part included. The pressure is linear, so it exercises the
+// tangential part included. The pressure is linear. It exercises the
 // pressure block without adding a compatibility condition.
 // ---------------------------------------------------------------------------
 
@@ -82,9 +82,8 @@ fn manufactured_error(n: usize, eta: f64) -> (f64, f64, f64) {
 /// Rung 3: the divergence residual sits at machine precision on every solve.
 ///
 /// This is the property the masked spectral solver never had. It is
-/// combinatorial and exact, so the tolerance is absolute and
-/// not a rate. Measured across `n = 3` to `n = 10` the residual stays between
-/// 1.3e-20 and 7.6e-20, so the bound below has four orders of room.
+/// combinatorial and exact. The tolerance is absolute. Measured across `n = 3` to `n = 10` the residual stays between
+/// 1.3e-20 and 7.6e-20. The bound below has four orders of room.
 ///
 /// The residual has no power over the operator, only over the constraint: with
 /// the opposite viscous sign it is unchanged to every printed digit,
@@ -100,14 +99,14 @@ fn the_divergence_residual_is_at_machine_precision() {
 ///
 /// At steady state `(f, v) = eta ||grad v||^2`, since the pressure pairs with a
 /// divergence-free field of zero normal trace and drops out. That is a signed
-/// statement, and it is the one thing in this suite with power over the sign of
+/// statement. It is the one thing in this suite with power over the sign of
 /// the first row.
 ///
 /// The reason it is needed: with `+M1` in place of `-M1`, the opposite viscous
 /// sign, the solution map takes the source to its
-/// negative, so every magnitude in this file is unchanged to every printed
+/// negative. Every magnitude in this file is unchanged to every printed
 /// digit. The wall slip is a norm and the duct case has a vanishing momentum
-/// source, so neither notices. Here the work changes sign, and the ratio below
+/// source. Neither notices. Here the work changes sign. The ratio below
 /// goes from 0.98 to -0.98.
 #[test]
 fn the_force_does_positive_work() {
@@ -144,7 +143,7 @@ fn pairing(m2: &sprs::CsMat<f64>, a: &[f64], b: &[f64]) -> f64 {
 ///
 /// Measured relative errors at `n = 3, 4, 6, 8, 10` are 6.11e-1, 3.64e-1,
 /// 1.78e-1, 1.08e-1 and 7.47e-2, whose pairwise rates run from 1.80 down to
-/// 1.67, so the floor below sits well clear of the measurement and well clear of
+/// 1.67. The floor below sits well clear of the measurement and well clear of
 /// the first order the lowest-order pair guarantees.
 ///
 /// The falsification was run. With `+M1` in place of `-M1`,
@@ -183,7 +182,7 @@ fn the_manufactured_solution_converges() {
 
 /// Rung 6: the tangential velocity on the wall falls with mesh size.
 ///
-/// No-slip is imposed weakly, so the reconstructed wall tangential velocity is a
+/// No-slip is imposed weakly. The reconstructed wall tangential velocity is a
 /// computed quantity. Under the derivation it goes to
 /// zero; under free slip it would settle on a constant.
 ///
@@ -193,7 +192,7 @@ fn the_manufactured_solution_converges() {
 /// is the assertion, because it is what separates a slip going to zero from one
 /// settling on a constant; the ratio at any single refinement does not.
 ///
-/// This measurement is a magnitude, so it has no power over the sign of the
+/// This measurement is a magnitude. It has no power over the sign of the
 /// first row: the wrong sign reproduces every number here exactly.
 #[test]
 fn the_wall_slip_falls_with_mesh_size() {
@@ -240,7 +239,7 @@ fn duct_profile(x: f64, y: f64, a: f64, b: f64, g: f64, eta: f64) -> f64 {
 /// With the analytic profile prescribed as the normal flux at the inlet and the
 /// outlet, no-slip on the four side walls and no body force, the Poiseuille
 /// field with its linear pressure drop satisfies the equations and every
-/// boundary condition this formulation imposes, so any discrepancy is
+/// boundary condition this formulation imposes. Any discrepancy is
 /// discretisation error alone.
 ///
 /// The case separates no-slip from free slip on the shape of its profile. Free
@@ -248,7 +247,7 @@ fn duct_profile(x: f64, y: f64, a: f64, b: f64, g: f64, eta: f64) -> f64 {
 /// measured distance from the series profile in this same norm is 0.46 at
 /// `n = 4` and 0.50 at `n = 8`, an order above the tolerance asserted here.
 ///
-/// The case has a vanishing momentum source, so it is blind to the sign of the
+/// The case has a vanishing momentum source. It is blind to the sign of the
 /// first row: the wrong sign leaves the solution map acting on a zero and
 /// reproduces every number here exactly. Its power is over the boundary
 /// condition.
@@ -289,7 +288,7 @@ fn the_duct_reproduces_the_series_solution() {
         errs.push(m2_norm(&m2, &err) / m2_norm(&m2, &exact));
 
         // The layer-mean pressure against the layer height. Regressing cell by
-        // cell mixes in the transverse variation, and the layer mean removes it.
+        // cell mixes in the transverse variation. The layer mean removes it.
         let mesh = solver.mesh();
         let dz = len / n as f64;
         let mut num = vec![0.0; n];
@@ -335,8 +334,8 @@ fn the_duct_reproduces_the_series_solution() {
 /// A constant field passes through the projection onto face fluxes and the
 /// Raviart–Thomas reconstruction exactly.
 ///
-/// Both maps are lossy in the way any projection is, so the constant field is
-/// the one case where the round trip must be exact, and it is what pins the
+/// Both maps are lossy in the way any projection is. The constant field is
+/// the one case where the round trip must be exact. It is what pins the
 /// sign convention relating a canonically oriented flux to an outward one.
 #[test]
 fn a_constant_field_survives_the_round_trip() {
@@ -373,7 +372,7 @@ fn a_constant_field_survives_the_round_trip() {
     }
 
     // The L2 norm of a constant field is its magnitude times the root volume,
-    // and the assembled star reproduces a constant exactly, so this is an
+    // and the assembled star reproduces a constant exactly. This is an
     // equality.
     let m2 = assemble_star(&mesh, 2).unwrap();
     let speed = (v0[0] * v0[0] + v0[1] * v0[1] + v0[2] * v0[2]).sqrt();
@@ -386,7 +385,7 @@ fn a_constant_field_survives_the_round_trip() {
 }
 
 /// A boundary condition whose fluxes do not sum to zero has no incompressible
-/// solution, and the solver reports that and does not return a least-squares
+/// solution. The solver reports that and does not return a least-squares
 /// answer.
 #[test]
 fn an_incompatible_boundary_flux_is_rejected() {
@@ -405,19 +404,19 @@ fn an_incompatible_boundary_flux_is_rejected() {
     ));
 }
 
-/// A chamber with a pillar leaves no harmonic mode, so the pressure pinning is
+/// A chamber with a pillar leaves no harmonic mode. The pressure pinning is
 /// the whole of the solver's null space.
 ///
 /// The homogeneous reduced system forces `w = 0` through `w^T M1 w = 0`, and
 /// what is left is `d2 u = 0` together with `d1^T M2 u = 0` tested over every
 /// edge, the boundary ones included. The second condition states both `div` of
-/// the dual and the vanishing of the tangential trace, so the space is the
+/// the dual and the vanishing of the tangential trace. The space is the
 /// harmonic fields with full Dirichlet data, trivial on any domain
 /// whatever its Betti numbers are.
 ///
 /// Measured on a slab with a pillar through it, whose Euler characteristic is
-/// zero: the nullity is zero at every refinement, and the smallest retained
-/// singular value is 2.5e-2 to 8.0e-2 of the largest, so the rank is not a
+/// zero: the nullity is zero at every refinement. The smallest retained
+/// singular value is 2.5e-2 to 8.0e-2 of the largest. The rank is not a
 /// question of tolerance.
 #[test]
 fn a_chamber_with_a_pillar_leaves_no_harmonic_mode() {
@@ -484,7 +483,7 @@ fn a_chamber_with_a_pillar_leaves_no_harmonic_mode() {
 
 /// MINRES against the Riesz map reaches the direct answer.
 ///
-/// The tolerance is on the residual in the preconditioner norm, so the
+/// The tolerance is on the residual in the preconditioner norm. The
 /// agreement with the direct solve is looser than it and is the quantity worth
 /// asserting. Measured at 1.6e-8 for a tolerance of 1e-10.
 #[test]
@@ -543,12 +542,12 @@ fn minres_reaches_the_direct_answer() {
 /// The graph norm on the edges beats the mass norm, by a margin that is
 /// measured.
 ///
-/// The `(1,1)` block of the saddle point is `-M1` exactly, so the `L2` norm
+/// The `(1,1)` block of the saddle point is `-M1` exactly. The `L2` norm
 /// inverts it exactly and the graph norm only approximately, an
 /// argument for the mass norm. The measurement says otherwise: at `n = 4` the
 /// graph norm takes 102 iterations against 734, and at `n = 10` it takes 193
 /// against 2512. The coupling block sets
-/// the conditioning, not the diagonal one.
+/// the conditioning.
 #[test]
 fn the_graph_norm_on_the_edges_beats_the_mass_norm() {
     use volterra_dec::saddle::RieszMode;
@@ -591,7 +590,7 @@ fn the_graph_norm_on_the_edges_beats_the_mass_norm() {
 
 /// An arbitrary chip footprint extrudes into a chamber and solves.
 ///
-/// Single-layer soft lithography moulds a planar footprint at one depth, so the
+/// Single-layer soft lithography moulds a planar footprint at one depth. The
 /// prism restriction is the fabrication process. The
 /// footprint here is a polygon with a re-entrant neck, the shape a mixing
 /// chamber takes, meshed by the same `confined_mesh` the two-dimensional lane
@@ -625,8 +624,8 @@ fn an_arbitrary_chip_footprint_extrudes_and_solves() {
     let mesh = prism_extrude_flat(&planar.mesh, depth, 2).expect("the footprint extrudes");
     assert!(mesh.n_tets() > 200, "only {} cells", mesh.n_tets());
 
-    // The extrusion is conforming, so the chamber's surface is the footprint
-    // twice over plus its wall. A split chosen per prism and not on the
+    // The extrusion is conforming. The chamber's surface is the footprint
+    // twice over plus its wall. A split chosen per prism, independent of the
     // global vertex order leaves the two prisms sharing a quadrilateral
     // disagreeing on its diagonal, and the boundary area then overshoots by the
     // area of every such quadrilateral. An unstructured triangulation is where
@@ -644,8 +643,8 @@ fn an_arbitrary_chip_footprint_extrudes_and_solves() {
             0.5 * ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])).abs()
         })
         .sum();
-    // The wall perimeter from the mesh's own boundary and not from the ideal
-    // polygon: the mesher samples the curve, so the two differ by a per cent and
+    // The wall perimeter from the mesh's own boundary, away from the ideal
+    // polygon: the mesher samples the curve. The two differ by a per cent and
     // that slack would swallow the defect this test is for.
     use std::collections::HashMap;
     let mut edge_count: HashMap<[usize; 2], usize> = HashMap::new();

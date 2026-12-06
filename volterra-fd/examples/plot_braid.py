@@ -22,9 +22,9 @@ from pathlib import Path
 import matplotlib
 # The PDF backend loses the minus sign from every negative number while
 # `text.usetex` is on. It subsets the Type 1 Computer Modern fonts itself and
-# the subset drops the CMSY minus, so a tick at -100 sets as 100 and
+# the subset drops the CMSY minus: a tick at -100 sets as 100 and
 # a label of $-1/2$ as a gap. The PGF backend runs LaTeX over the figure
-# instead and keeps it. The Agg path was never affected, so a PNG of the same
+# and keeps it. The Agg path is unaffected; a PNG of the same
 # figure looks right and hides the fault.
 matplotlib.use("pgf")
 import matplotlib.pyplot as plt
@@ -92,7 +92,7 @@ def draw_orbits(ax, b, tiles=1):
             for s, w in enumerate(wl):
                 p = np.asarray(w)
                 # Lifted worldlines already run in the plane; wrap them back to
-                # the cell before tiling, so a bounded orbit draws one closed
+                # the cell before tiling; a bounded orbit then draws one closed
                 # curve in every copy.
                 x = p[:, 0] % L + m * L
                 y = p[:, 1] % b["ly"] + n * b["ly"]

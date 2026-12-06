@@ -6,23 +6,23 @@
 //!
 //! The CPU side stores a scalar field as `s[x * ly + y]` and a 2-vector field
 //! as `v[(x * ly + y) * 2 + c]`, `c` in `{0, 1}` (`volterra_fd::index`). The
-//! kernels below take the same flat buffers with the same indexing, so a host
+//! kernels below take the same flat buffers with the same indexing. A host
 //! buffer transfers with no repacking and a kernel can be checked against its
 //! CPU counterpart element for element.
 //!
 //! ## The interior mask
 //!
 //! Every operator writes only where `inside[idx]` is true and leaves the rest
-//! of `out` as it found it. The CPU does the same, with `continue`, and callers
+//! of `out` as it found it. The CPU does the same, through `continue`, and callers
 //! rely on it: several of these operators accumulate, and the confining
 //! boundary owns the cells they skip. `inside` arrives as `u8` because `bool`
 //! is not a device-copyable element type.
 //!
 //! ## Threading
 //!
-//! One thread per grid cell, indexed `idx = x * ly + y`, so `x = idx / ly` and
+//! One thread per grid cell, indexed `idx = x * ly + y` and decoded as `x = idx / ly` and
 //! `y = idx % ly`. The 2D grid is 100x100 in the runs this exists for. That is
-//! 10,000 cells and does not fill a modern device on its own, so the batched
+//! 10,000 cells and does not fill a modern device on its own. The batched
 //! entry points take a run index as the slowest dimension and a parameter
 //! sweep fills the device.
 
@@ -172,10 +172,10 @@ pub mod kernels {
     /// Ports `volterra_fd::ops::upwind_advective_term`: adds
     /// `coeff * (u . grad) arr` to `out`, choosing the one-sided three-point
     /// stencil on each axis by the sign of that axis's velocity component. The
-    /// branch is on `u > 0` exactly as the CPU writes it, so a zero velocity
+    /// branch is on `u > 0` exactly as the CPU writes it. A zero velocity
     /// takes the same side on both.
     ///
-    /// Accumulates into `out`, which keeps whatever the caller left in it.
+    /// Accumulates on top of whatever the caller left in `out`.
     #[kernel]
     #[allow(clippy::too_many_arguments)]
     pub fn upwind_advective(
@@ -243,10 +243,10 @@ pub mod kernels {
     /// Ports `volterra_fd::nematic::h_s_from_q`. The CPU runs two passes:
     /// `laplacian_vector(q, h, K)` and then a per-cell correction that
     /// subtracts the bulk Landau–de Gennes term and writes `S`. Both touch only
-    /// interior cells and neither reads what the other writes, so one thread
+    /// interior cells and neither reads what the other writes. One thread
     /// per cell does both and reads `q` once.
     ///
-    /// `h` is written only inside the mask, so its exterior keeps whatever the
+    /// `h` is written only inside the mask. Its exterior keeps whatever the
     /// caller left there, matching the CPU.
     #[kernel]
     #[allow(clippy::too_many_arguments)]
@@ -331,7 +331,7 @@ pub mod kernels {
     /// Ericksen stress inside the mask, plus `2 Tr[QH] Q` everywhere, and
     /// `Pi_A = 2 (Q0 H1 - H0 Q1)` everywhere. Each cell's value depends only on
     /// that cell and its neighbours, and the three writes to `Pi_S` happen in
-    /// that order, so one thread per cell applies all four in the same order.
+    /// that order. One thread per cell applies all four in the same order.
     #[kernel]
     #[allow(clippy::too_many_arguments)]
     pub fn calculate_pi(
@@ -854,7 +854,7 @@ pub mod kernels {
     ///
     /// Ports `volterra_fd::step::get_q_update`: `dQ = H/gamma + S` at every
     /// cell, then minus the upwind advection inside the mask. The first part
-    /// has no mask and the second does, so the mask test sits between them.
+    /// has no mask and the second does. The mask test sits between them.
     /// It is not at the top.
     #[kernel]
     #[allow(clippy::too_many_arguments)]
@@ -953,23 +953,23 @@ pub mod kernels {
     /// Partial sums of `|p_aux - p|` and of `p_aux`, one pair per stride block.
     ///
     /// The pressure loop stops when `sum|p_aux - p| / (1e-7 + sum p_aux)` falls
-    /// under its target, so the sweep count depends on this sum. Accumulating
+    /// under its target. The sweep count depends on this sum. Accumulating
     /// it through device atomics would make the order of accumulation, and so
     /// the sweep count, vary between runs of the same binary. Each thread
     /// instead owns a fixed, contiguous span of the grid and sums it in index
     /// order into its own slot, and the caller adds those slots up in index
-    /// order too, so the result is the same every time.
+    /// order too. The result is the same every time.
     ///
     /// The convergence measure's two sums, one pair per span.
     ///
     /// The pressure loop stops when `sum|p_aux - p| / (1e-7 + sum p_aux)` falls
-    /// under its target, so the sweep count depends on this sum. Accumulating
+    /// under its target. The sweep count depends on this sum. Accumulating
     /// it through device atomics would make the order of accumulation, and so
     /// the sweep count, vary between runs of the same binary. Each thread
     /// instead owns a fixed, contiguous span of the grid and sums it in index
     /// order into its own slot, and the caller adds those slots up in index
-    /// order too, so the result is the same every time. It is a different
-    /// association from the CPU's element-by-element sum, not a random one.
+    /// order too. The result is the same every time. It is a different
+    /// association from the CPU's element-by-element sum.
     ///
     /// Both sums go in one 2-wide slot so the host reads them back in a single
     /// transfer. That transfer is the only synchronisation inside a step, and

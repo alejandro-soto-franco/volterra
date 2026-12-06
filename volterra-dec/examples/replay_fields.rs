@@ -1,12 +1,12 @@
 //! Velocity, stream function and pressure for a finished `active_confined` run.
 //!
 //! The solver saves `Q` and nothing else, because `Q` is the state: the flow is
-//! an instantaneous functional of it, so a saved frame determines the velocity
+//! an instantaneous functional of it. A saved frame determines the velocity
 //! exactly and there is no reason to store it. A film that wants the flow can
-//! therefore recover it after the fact, and this replays each saved frame
+//! therefore recover it after the fact. This replays each saved frame
 //! through the SAME Stokes path the run itself used.
 //!
-//! The pressure is not a replay. A stream-function solve eliminates it, so no
+//! The pressure is not a replay. A stream-function solve eliminates it. No
 //! run has ever formed it; it is solved here from the same assembled stress,
 //! by the Poisson problem on `pressure_rhs_from_force`.
 //!
@@ -107,7 +107,7 @@ fn main() {
     let nv = mesh.mesh.n_vertices();
     let boundary: Vec<usize> = mesh.boundary_vertices.clone();
 
-    // The rebuilt mesh has to BE the run's mesh, not a lookalike.
+    // The rebuilt mesh has to BE the run's mesh.
     {
         let text = std::fs::read_to_string(run.join("vertices.tsv")).expect("vertices.tsv");
         let mut worst = 0.0_f64;
@@ -142,8 +142,8 @@ fn main() {
     // The same two thresholds the run used, and for the same reasons: `wall_h`
     // bounds where the discrete curl recovery invents a velocity, `elastic_h`
     // bounds where the explicit elastic stress is stable. Neither is recorded in
-    // `consts.json`, so they come from the environment with the solver's own
-    // defaults, and the resume script sets neither.
+    // `consts.json`. They come from the environment with the solver's own
+    // defaults. The resume script sets neither.
     let wall_h = env_f64("ACT_WALLH", 0.05);
     let mut noslip = boundary.clone();
     {
@@ -183,7 +183,7 @@ fn main() {
     let area = poisson.mass_diagonal().to_vec();
     let area_total: f64 = area.iter().sum();
 
-    // A force whose potential is known, so the pressure solve is checked against
+    // A force whose potential is known. The pressure solve is checked against
     // a known answer.
     if env_usize("REPLAY_SELFTEST", 0) != 0 {
         let k = 2.0 * std::f64::consts::PI / r;
@@ -262,7 +262,7 @@ fn main() {
     )
     .unwrap();
 
-    // The run's own `speed_max`, so the replay is checked against the solver
+    // The run's own `speed_max`. The replay is checked against the solver
     // that produced the frames.
     let mut recorded: std::collections::HashMap<usize, f64> = std::collections::HashMap::new();
     if let Ok(text) = std::fs::read_to_string(run.join("series.tsv")) {
@@ -299,7 +299,7 @@ fn main() {
             q.q1[i] = a as f64;
             q.q2[i] = b as f64;
         }
-        // The frame is f32, so the anchored values arrive truncated. Re-imposing
+        // The frame is f32. The anchored values arrive truncated. Re-imposing
         // restores exactly the values the solver stepped with.
         p.impose_anchoring(&mut q);
 
@@ -367,7 +367,7 @@ fn main() {
     }
     println!("{} frames -> {}", frames.len(), run.display());
     // A replay that disagrees with the run is a replay of a DIFFERENT solver.
-    // The frames contain `Q` and nothing about the code that produced them, so a
+    // The frames contain `Q` and nothing about the code that produced them. A
     // run made before a change to the Stokes path, the Poisson solver or the
     // stress replays into fields the run never had. Nothing else detects that.
     if checked > 0 {

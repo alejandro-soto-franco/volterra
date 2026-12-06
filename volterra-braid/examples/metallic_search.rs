@@ -2,8 +2,8 @@
 //! the cusp law supplies?
 //!
 //! The confined nematic's index law fixes the defect counts from the anchoring
-//! winding and the cusp count: `n_plus = k + 2q` and `n_minus = k`, so
-//! at tangential anchoring a shape with `k` cusps braids `k + 2` strands.
+//! winding and the cusp count: `n_plus = k + 2q` and `n_minus = k`. At
+//! tangential anchoring a shape with `k` cusps braids `k + 2` strands.
 //!
 //! The two braids the paper reports sit at twice the log of the first two
 //! metallic means, `m_j = (j + sqrt(j^2 + 4)) / 2`:
@@ -15,7 +15,7 @@
 //!
 //! which suggests `h = 2 log m_k` for `k` cusps. Before running anything, the
 //! braid theory has to admit the value: this enumerates words on `n` strands and
-//! reports the entropies found, so the prediction is checked against what is
+//! reports the entropies found. The prediction is then checked against what is
 //! achievable.
 //!
 //!     cargo run --release -p volterra-braid --example metallic_search
@@ -28,7 +28,7 @@ fn metallic(j: f64) -> f64 {
     2.0 * ((j + (j * j + 4.0).sqrt()) / 2.0).ln()
 }
 
-/// Enumerate reduced words up to a length, returning entropy to word.
+/// Enumerate reduced words up to a length, as a map from entropy to word.
 fn search(n_strands: usize, max_len: usize) -> BTreeMap<i64, Vec<i32>> {
     let gens: Vec<i32> = (1..n_strands as i32).flat_map(|g| [g, -g]).collect();
     let mut best: BTreeMap<i64, Vec<i32>> = BTreeMap::new();
@@ -47,10 +47,10 @@ fn search(n_strands: usize, max_len: usize) -> BTreeMap<i64, Vec<i32>> {
             // "confirms" the prediction with impostors: at six strands it
             // returned (sigma_1 sigma_2^-1)^3. That word touches three strands, its
             // entropy is three times golden, and 2 log m_4 equals 6 log phi
-            // exactly because m_4 = phi^3. The match was arithmetic, not braiding.
+            // exactly because m_4 = phi^3. The match was arithmetic.
             let uses_all = (1..n_strands as i32).all(|g| word.iter().any(|&c| c.abs() == g));
             let w = BraidWord::from_codes(n_strands, word);
-            // Per period, so a word that is a repetition is not credited with the
+            // Per period: a word that is a repetition earns no credit for the
             // accumulated entropy of its repeats.
             let h = w.entropy_per_period();
             if uses_all && h.is_finite() && h > 1e-9 {

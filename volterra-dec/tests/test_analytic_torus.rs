@@ -1,6 +1,6 @@
 //! Fast-tier analytic invariants on a torus.
 //!
-//! The torus is the natural companion to the sphere: it is a genus-1 surface, so
+//! The torus is the natural companion to the sphere: it is a genus-1 surface.
 //! Gauss–Bonnet gives `integral K dA = 2 pi chi = 0` (the positive outer rim and negative
 //! inner rim must cancel). That is a sharper test of the curvature/area weighting than the
 //! sphere's `4 pi`. The analytic Gaussian curvature is known in closed form.

@@ -3,8 +3,7 @@
 //! Runs Beris–Edwards with a Stokes flow on an icosphere and writes, at every
 //! snapshot, the position and charge of every defect. Four `+1/2` defects is
 //! what a sphere owes by Poincare–Hopf when the field is half-charged
-//! throughout, and at low activity they sit at the corners of a tetrahedron,
-//! which is the configuration a braid is read from.
+//! throughout, and at low activity they sit at the corners of a tetrahedron, the configuration a braid is read from.
 //!
 //! The activity is set by a Peclet number, the ratio of the active stress to
 //! elastic relaxation:
@@ -14,8 +13,8 @@
 //! ```
 //!
 //! Everything else is fixed: `K = 0.01`, `eta = 1`, `gamma_r = 1`, `R = 1`,
-//! `lambda = 1`, and a Ginzburg–Landau bulk with `c = 1` and `a_eff = -1`, so
-//! the equilibrium order is `|z| = 0.5` and the core size is
+//! `lambda = 1`, and a Ginzburg–Landau bulk with `c = 1` and `a_eff = -1`.
+//! The equilibrium order is `|z| = 0.5` and the core size is
 //! `sqrt(K/|a_eff|) = 0.1`, about two edges at refinement 5.
 //!
 //!     cargo run --release -p volterra-solver --example sphere_braid -- --pe 1
@@ -48,7 +47,7 @@ use volterra_dec::surface_defects::{detect_defects_surface, total_charge};
 /// We target |z|_eq ~ 0.5 (S_eq ~ 1.0) by fixing c = 1 and a_eff = -1.
 /// Read a `(n_vertices, 2)` float64 `.npy` snapshot back into a Q field.
 ///
-/// Accepts only the header this crate's own writer produces, so a file from
+/// Accepts only the header this crate's own writer produces. A file from
 /// anywhere else fails loudly.
 fn read_snapshot(path: &std::path::Path, nv: usize) -> std::io::Result<QField> {
     use std::io::{Error, ErrorKind, Read};
@@ -338,9 +337,9 @@ fn main() {
 
     // The Peclet number the run actually realises, as the reference defines it:
     // the advective rate against the elastic relaxation rate at the domain
-    // scale, `u R / (gamma_r K)` with `R = 1`. The flag sets an active stress,
-    // which fixes this only once the order parameter has settled, so the
-    // run measures it.
+    // scale, `u R / (gamma_r K)` with `R = 1`. The flag sets an active stress. The
+    // Peclet number follows from it only once the order parameter has settled,
+    // so the run measures it.
     let mut u_rms = 0.0_f64;
     let mut psi_prev: Option<Vec<f64>> = None;
     let mut cg_iters = 0usize;
@@ -369,8 +368,8 @@ fn main() {
             }
             let npl = defs.iter().filter(|d| d.1 > 0).count();
             // The total is Poincare–Hopf and must be four halves on a sphere at
-            // every step. It is recorded and not asserted, so a run that
-            // breaks it stays diagnosable.
+            // every step. It is recorded without an assertion, so a run
+            // that breaks it stays diagnosable.
             let pe_measured = u_rms / (params.gamma_r * params.k_r);
             writeln!(
                 fstat,
@@ -404,10 +403,10 @@ fn main() {
         if step < n_steps {
             // 1. Stokes solve, warm-started from the previous step.
             //
-            // The source moves by order `dt` per step, so last step's stream
+            // The source moves by order `dt` per step. Last step's stream
             // function is already close to this step's and the iteration is
             // short. Started cold the solve repeats its whole descent every
-            // step, and the run spent most of its time there.
+            // step. The run spent most of its time there.
             let (vel, psi_next, its) = stokes.solve_warm(
                 &q,
                 &params,

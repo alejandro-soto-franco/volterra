@@ -5,14 +5,14 @@
 //! a warmup run, measures wall-clock, and computes microseconds per lattice site
 //! per step. It then asserts that figure stays under a GENEROUS ceiling. The goal
 //! is to catch CATASTROPHIC regressions (lost parallelism, an accidental O(n^2)
-//! kernel, an accidental debug build in a release pipeline), not 2-3x noise.
+//! kernel, an accidental debug build in a release pipeline). It tolerates 2-3x noise.
 //!
 //! ## Why release-only
-//! Debug timings are meaningless (no inlining, overflow checks, no SIMD), so a
-//! hard wall-clock threshold can only be trusted in release. When compiled
+//! Debug timings are meaningless (no inlining, overflow checks, no SIMD); a
+//! hard wall-clock threshold is trustworthy only in release. When compiled
 //! WITHOUT optimisation (`cfg!(debug_assertions)`), the test prints the measured
-//! value and returns early WITHOUT asserting, so `cargo test` in a debug CI lane
-//! never flakes. The assertion fires only in release builds:
+//! value and returns early WITHOUT asserting. `cargo test` in a debug CI lane
+//! therefore never flakes. The assertion fires only in release builds:
 //!   `cargo test --release -p volterra-solver --test perf_floor`
 //!
 //! ## The ceiling and how to update it

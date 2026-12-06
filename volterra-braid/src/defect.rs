@@ -29,7 +29,7 @@ pub struct Defect {
 /// `qxx[x * ny + y]` and `qxy[x * ny + y]` give the two independent components
 /// at grid cell `(x, y)`. `mask[x * ny + y] == false` forces `ss = 0` at that
 /// cell (used to zero a boundary ring or cells outside the simulated domain).
-/// Central differences use periodic wraparound, matching the reference.
+/// Central differences use periodic wraparound, as the reference does.
 ///
 /// Returns one [`Defect`] per connected cluster of super-threshold cells.
 pub fn detect_defects(
@@ -206,7 +206,7 @@ mod defect_tests {
 /// Detect defects by the winding of the director around each lattice plaquette.
 ///
 /// The Jacobian scheme above thresholds a quantity that scales as the square of
-/// the director gradient, so a threshold calibrated at one core size is wrong at
+/// the director gradient. A threshold calibrated at one core size is wrong at
 /// another: a coherence length of 0.975 lattice spacings and one of 12.9 put
 /// `ss` about two hundred and eighty times apart at the core. Every epitrochoid
 /// point in arXiv:2503.10880 Fig. 7 sits at a coherence length an order of
@@ -218,16 +218,16 @@ mod defect_tests {
 /// around the four corners of a plaquette, each wrapped into `(-pi/2, pi/2]`,
 /// gives `0` away from a core and `+/- pi` at one, whatever the core's size or
 /// the field's amplitude. The charge is that sum over `2 pi`, in units of
-/// `1/2`: `+1` for a `+1/2` defect, matching [`Defect::charge`].
+/// `1/2`: `+1` for a `+1/2` defect, as in [`Defect::charge`].
 ///
-/// A plaquette contributes only when all four of its corners are unmasked, so a
-/// domain boundary neither generates nor absorbs winding. Adjacent same-sign
+/// A plaquette contributes only when all four of its corners are unmasked.
+/// A domain boundary therefore generates no winding and absorbs none. Adjacent same-sign
 /// plaquettes are merged, since a core sitting between two lattice sites can
 /// register on more than one.
 ///
 /// A core sitting exactly on a lattice site is enclosed by no plaquette and is
 /// invisible here. That position is also the one where the site's own director
-/// is undefined, `S` being zero at a core, so no lattice scheme reads it. A
+/// is undefined, `S` being zero at a core, and no lattice scheme reads it. A
 /// core anywhere else lies strictly inside a plaquette and registers there.
 pub fn detect_defects_winding(
     qxx: &[f64],
@@ -242,9 +242,9 @@ pub fn detect_defects_winding(
 /// Which lattice the winding contours are drawn on.
 ///
 /// A contour reads the director at its four corners, and a core sitting on one
-/// of those corners has no director to read, so the four wrapped differences
-/// cancel and the core is missed or its charge halved. The two conventions put
-/// their sample points half a cell apart, so a core unreadable on one is
+/// of those corners has no director to read. The four wrapped differences
+/// then cancel and the core is missed or its charge halved. The two conventions
+/// put their sample points half a cell apart, and a core unreadable on one is
 /// generic on the other.
 ///
 /// `Primal` samples the grid cells themselves and encloses the points at
@@ -274,7 +274,7 @@ pub fn detect_defects_winding_on(
     // block, the mask is the conjunction over that block, and the grid loses
     // one cell in each direction. The offset puts a reported position back in
     // the caller's own index frame.
-    // The primal lattice is the caller's own grid, so it borrows the grid
+    // The primal lattice is the caller's own grid. It borrows the grid
     // and avoids three full-grid copies on a path that never writes to them.
     type Grid<'a> = (
         std::borrow::Cow<'a, [f64]>,
@@ -314,7 +314,7 @@ pub fn detect_defects_winding_on(
 
     let idx = |x: usize, y: usize| x * ny + y;
     let phi = |x: usize, y: usize| 0.5 * qxy[idx(x, y)].atan2(qxx[idx(x, y)]);
-    // Wrap into (-pi/2, pi/2]: the director is a line, not a vector, so a
+    // Wrap into (-pi/2, pi/2]. The director is a line, and a
     // corner-to-corner turn of more than a right angle is read as the shorter
     // turn the other way.
     let wrap_half = |mut d: f64| {
@@ -347,8 +347,8 @@ pub fn detect_defects_winding_on(
     }
 
     // Merge 8-connected same-sign plaquettes into one defect each. The position
-    // is the centroid of the plaquette centres, so it is offset by half a cell
-    // from the corner index; the defect sits at the centroid.
+    // is the centroid of the plaquette centres and sits half a cell
+    // from the corner index.
     let mut visited = vec![false; nx * ny];
     let mut defects = Vec::new();
     for x in 0..nx {
@@ -415,7 +415,7 @@ mod winding_tests {
     }
 
     /// A single `+1/2` core is found, with the charge sign the Jacobian scheme
-    /// gives, so the two detectors are interchangeable downstream.
+    /// gives. The two detectors are interchangeable downstream.
     #[test]
     fn agrees_with_the_jacobian_scheme_on_sign_and_position() {
         let (nx, ny) = (41, 41);
@@ -458,7 +458,7 @@ mod winding_tests {
         );
     }
 
-    /// A core sitting on a grid node has no director at that node, so a primal
+    /// A core sitting on a grid node has no director at that node. A primal
     /// contour through it cancels and reports nothing. The dual contour
     /// encloses the node and reads the core.
     #[test]
@@ -471,7 +471,7 @@ mod winding_tests {
         let dual = detect_defects_winding_on(&qxx, &qxy, nx, ny, &mask, Lattice::Dual);
 
         // The primal contour shares the singular corner between the plaquettes
-        // around it, so each counts the same turn and the merged cluster reads
+        // around it. Each counts the same turn and the merged cluster reads
         // twice the charge.
         assert_eq!(primal.len(), 1, "primal found {primal:?}");
         assert_eq!(
@@ -506,9 +506,8 @@ mod winding_tests {
         );
     }
 
-    /// An integer core sums to `+1`, in half units `+2`. Before the cluster
-    /// charge was summed this route reported the sign alone, so an integer
-    /// core came back as a half.
+    /// An integer core sums to `+1`, in half units `+2`. The cluster charge is
+    /// the sum over its plaquettes, and an integer core is not reported as a half.
     #[test]
     fn an_integer_core_reports_two_half_units() {
         let (nx, ny) = (41, 41);

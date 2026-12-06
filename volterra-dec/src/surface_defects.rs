@@ -8,17 +8,17 @@
 //! field's.
 //!
 //! The rotation is the discrete connection, already assembled for the
-//! connection Laplacian, so the walk here is the same plaquette sum with each
+//! connection Laplacian. Hence the walk here is the same plaquette sum with each
 //! step transported first. Around a triangle the transported argument of the
-//! spin-2 field returns to itself up to `2 pi n`, and the director winds half
-//! as fast as the spin-2 field does, so the charge is `n/2`.
+//! spin-2 field returns to itself up to `2 pi n`. The director winds half
+//! as fast as the spin-2 field does. Therefore the charge is `n/2`.
 //!
 //! # Total charge check
 //!
 //! Poincaré–Hopf fixes the total: on a closed surface the charges sum to the
 //! Euler characteristic, `+2` on a sphere, four `+1/2` defects' worth.
-//! It holds for ANY field on the mesh, ordered or not, so it tests the detector
-//! and not the physics. [`total_charge`] exists for this check.
+//! It holds for ANY field on the mesh, ordered or not. Thus it tests the detector
+//! alone. [`total_charge`] exists for this check.
 
 use crate::QField;
 
@@ -159,7 +159,7 @@ mod tests {
     fn the_total_charge_is_the_euler_characteristic() {
         // Poincaré–Hopf, on whatever field happens to be there. A random field
         // is the strongest form of the test: it has no structure the detector
-        // could be tuned to, and the answer is still forced.
+        // could be tuned to. The answer is still forced.
         let (verts, tris, edges, ids, phases) = setup(3);
         for seed in [1u64, 7, 99, 12345] {
             let q = QField::random_perturbation(verts.len(), 0.5, seed);
@@ -176,7 +176,7 @@ mod tests {
 
     #[test]
     fn a_field_at_rest_still_owes_the_sphere_four_halves() {
-        // The constraint is topological, so refining the mesh cannot change it.
+        // The constraint is topological. Hence refining the mesh cannot change it.
         for refinement in [2usize, 3, 4] {
             let (verts, tris, edges, ids, phases) = setup(refinement);
             let q = QField::random_perturbation(verts.len(), 0.5, 3);

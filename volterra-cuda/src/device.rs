@@ -100,7 +100,7 @@ pub struct LdgParams {
 /// The velocity mix, the position update, the two half-kicks and the reduction
 /// all read the same three fields, `q`, `v` and `f`, with nothing between them
 /// that changes any of the three. Run separately they move `688n` bytes an
-/// iteration against the fused force kernel's `320n`, so most of an iteration's
+/// iteration against the fused force kernel's `320n`. Most of an iteration's
 /// traffic is bookkeeping. Fused, they move `320n`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Bookkeeping {
@@ -144,7 +144,7 @@ impl Device {
     /// open-Qmin's own `sim->sumUpdaterData` does across MPI ranks).
     ///
     /// The force computation is `force_fused_aos` (one thread per site, no
-    /// separate `trq2` pass), not the split `trq2`+`force` pipeline: fused
+    /// separate `trq2` pass). The split `trq2`+`force` pipeline is slower: fused
     /// measured 17.6% faster as a kernel (`BENCHMARKS.md`'s "fuse the two
     /// passes"), and this loop is where that saving is realised. The split
     /// path stays available via `compute_force`/`time_split_force` for the
@@ -159,7 +159,7 @@ impl Device {
     }
 
     /// [`fire_minimize`](Self::fire_minimize) with the bookkeeping kernels
-    /// chosen explicitly, so the fused and split paths can be timed against
+    /// chosen explicitly. It lets the fused and split paths be timed against
     /// each other on the same input. The two compute the same arithmetic in the
     /// same order and differ only in how many passes over `q`, `v` and `f` it
     /// takes.
@@ -185,7 +185,7 @@ impl Device {
         // stream sync, and the host round-trip latency of those syncs costs
         // more than the reduction itself (see `BENCHMARKS.md`'s
         // "Optimisations tried"). Kept as a plain `f64` buffer between
-        // iterations (`DeviceAtomicF64` is not `DeviceCopy`, so it cannot be
+        // iterations (`DeviceAtomicF64` is not `DeviceCopy` and cannot be
         // read back with `to_host_vec` directly); each reduction ping-pongs
         // one `cast_elem` out to the atomic view for the kernel launch and
         // one back for the read-back, a same-allocation reinterpret that
@@ -205,7 +205,7 @@ impl Device {
         let mut force_max: f64;
 
         // The velocity mix belongs to the end of the previous iteration. The
-        // fused path defers it to the next `fire_advance`, so it is stored
+        // fused path defers it to the next `fire_advance` and keeps it
         // here; the first iteration mixes nothing, and `v` is zero there anyway.
         let mut mix_v = 1.0_f64;
         let mut mix_f = 0.0_f64;
@@ -274,9 +274,9 @@ impl Device {
 
             // half-kick #2 against the NEW force, then the FIRE reduction over
             // exactly the fields it just wrote. Zero the accumulator while
-            // still typed as plain `f64` (`DeviceAtomicF64` is not
-            // `DeviceCopy`, so neither `zero_async` nor `to_host_vec` accept
-            // that view), cast to the atomic view for the launch, cast back,
+            // still typed as plain `f64` (`zero_async` and `to_host_vec` reject
+            // the atomic view, since `DeviceAtomicF64` is not `DeviceCopy`),
+            // cast to the atomic view for the launch, cast back,
             // and read all three reduced scalars in one `to_host_vec` call.
             acc.zero_async(stream)?;
             let acc_atomic = acc.cast_elem::<DeviceAtomicF64>();
@@ -341,7 +341,7 @@ impl Device {
             // below does not apply to it. It is not applied here: the next `fire_advance` folds it
             // into the position update. Nothing between here and there reads
             // `v`, and on the final iteration the loop breaks and only `q` is
-            // returned, so a mix that never runs changes no result.
+            // returned. A mix that never runs changes no result.
             mix_v = 1.0 - alpha;
             mix_f = alpha * scaling;
 
@@ -377,7 +377,7 @@ impl Device {
     }
 
     /// Achieved bandwidth (GB/s) of a pure copy kernel (one read, one write,
-    /// nothing else), measured, not read off a spec sheet. `elements` should
+    /// nothing else), measured on the device. `elements` should
     /// be large enough that the kernel is bandwidth-bound; `reps` timed copies, one untimed warm-up first.
     pub fn measure_bandwidth(&self, elements: usize, reps: usize) -> Result<f64, CudaError> {
         let stream = &self.stream;
@@ -476,7 +476,7 @@ impl Device {
     /// The fused force kernel over 5 separate component planes
     /// (structure-of-arrays), `force_fused_soa`. Takes and returns AoS
     /// (`n_sites * 5`, `QField3D`'s own layout) and does the plane
-    /// conversion on the host, so callers need only one layout. The method
+    /// conversion on the host. Callers need only one layout. The method
     /// measures whether the device-side layout change helps. It does not
     /// introduce SoA as a new format.
     pub fn force_soa(&self, q_aos: &[f64], ldg: &LdgParams) -> Result<Vec<f64>, CudaError> {
@@ -813,7 +813,7 @@ impl Device {
     /// wired into `fire_minimize`'s hot loop (`BENCHMARKS.md`'s "the cheap
     /// volterra gains": measured 17.6% faster than the split `trq2`+`force`
     /// pair as a kernel). Takes `out` by value and returns it: the kernel
-    /// writes through `DisjointSlice<[f64; 5]>`, so `out` (allocated flat,
+    /// writes through `DisjointSlice<[f64; 5]>`. Hence `out` (allocated flat,
     /// `n_sites * 5` `f64`s, to match every other kernel in the loop) is
     /// reinterpreted via `cast_chunks` for the launch and back to flat `f64`
     /// on return -- a pointer/length reinterpretation of the same

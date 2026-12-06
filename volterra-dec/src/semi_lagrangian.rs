@@ -91,13 +91,13 @@ impl SemiLagrangian {
     /// term. Using the pullback as well would count that coupling twice and
     /// would replace the reference's closure with a different one. The reason to
     /// reach for the semi-Lagrangian form here is the Courant condition alone:
-    /// the mesh is graded a thousand to one into the cusp, so an explicit
+    /// the mesh is graded a thousand to one into the cusp. An explicit
     /// `u . grad Q` is unstable there long before accuracy binds, while a
     /// backward trace is stable at any step.
     ///
     /// A departure point outside the mesh keeps the arrival value, the
     /// same fallback [`Self::advect_with_params`] uses. On a no-slip wall the
-    /// velocity vanishes, so the trace from a boundary vertex does not leave.
+    /// velocity vanishes. The trace from a boundary vertex does not leave.
     pub fn transport(&self, q: &QField, vel: &VelocityField, dt: f64) -> QField {
         let nv = self.n_vertices;
         let mut out = QField::zeros(nv);

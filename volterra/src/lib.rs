@@ -17,7 +17,7 @@
 //! volterra-fd       -- finite-difference physics on a lattice, 2D and 3D
 //! volterra-dec      -- DEC mesh physics: Hodge operators, confined domains, Stokes
 //! volterra-braid    -- braid words, tracking and topological entropy
-//! volterra-py       -- Python bindings, published as a wheel and not to crates.io
+//! volterra-py       -- Python bindings, published as a wheel
 //! ```
 //!
 //! ## Quick start

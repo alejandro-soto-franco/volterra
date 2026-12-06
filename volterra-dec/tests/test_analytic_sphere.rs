@@ -2,7 +2,7 @@
 //!
 //! These run in the default `cargo test` run at a single coarse resolution. They assert
 //! structural properties that hold for *any* correct discretisation (self-adjointness,
-//! sign-definiteness, kernel content, linearity), so they are cheap regression checks that
+//! sign-definiteness, kernel content, linearity). Hence they are cheap regression checks that
 //! do not need a mesh-refinement sweep. The `O(h^p)` convergence oracles live in
 //! `test_convergence.rs` behind `#[ignore]`.
 
@@ -78,7 +78,7 @@ fn laplace_beltrami_self_adjoint() {
 #[test]
 fn poisson_recovers_l1_harmonic() {
     // Round-trip at a single resolution. solve returns psi with Delta psi = rhs, and
-    // Delta Y = -l(l+1) Y, so feeding rhs = -l(l+1) Y recovers Y (up to a constant).
+    // Delta Y = -l(l+1) Y. Therefore feeding rhs = -l(l+1) Y recovers Y (up to a constant).
     // O(h^2) convergence is asserted in test_convergence.rs.
     let d = sphere_domain(3);
     let coords = coords_of(&d);
@@ -96,7 +96,7 @@ fn poisson_recovers_l1_harmonic() {
 
 #[test]
 fn laplace_beltrami_positive_semidefinite() {
-    // apply_laplace_beltrami implements -Delta (positive), so <L u, u>_w >= 0 for every
+    // apply_laplace_beltrami implements -Delta (positive). Thus <L u, u>_w >= 0 for every
     // field. This is the discrete Dirichlet energy; a sign error would flip it.
     let d = sphere_domain(3);
     let coords = coords_of(&d);
@@ -202,15 +202,15 @@ fn stokes_solution_is_finite_and_linear() {
 
 /// How much of the active flow is a rigid spin of the whole sphere.
 ///
-/// A rigid rotation is a Killing field: it deforms nothing, so the viscous
+/// A rigid rotation is a Killing field: it deforms nothing. Hence the viscous
 /// operator annihilates it and no forcing can be spent on it. On a sphere the
-/// Killing fields are the three rotations `Omega x r`, so a correct solver
+/// Killing fields are the three rotations `Omega x r`. Therefore a correct solver
 /// returns a velocity with no component in that three-dimensional subspace.
 ///
 /// The measure is the fraction of `|u|^2` that the projection onto the three
 /// rotations accounts for, in the dual-area inner product. A rigid spin moves
-/// defects around the sphere without moving them relative to one another, so
-/// whatever sits in this subspace is added to every defect trajectory and
+/// defects around the sphere without moving them relative to one another.
+/// Thus whatever sits in this subspace is added to every defect trajectory and
 /// contributes nothing to the braid they write.
 #[test]
 fn the_active_flow_has_no_rigid_spin() {
@@ -227,7 +227,7 @@ fn the_active_flow_has_no_rigid_spin() {
     params.zeta_eff = 1.0;
     params.eta = 1.0;
 
-    // An ordered field with structure at l = 2, so the forcing is not itself
+    // An ordered field with structure at l = 2. Hence the forcing is not itself
     // symmetric in a way that would zero the projection for the wrong reason.
     let q = QField::random_perturbation(nv, 0.5, 7);
     let vel = solver.solve(&q, &params, &domain.ops, &domain.mesh);
@@ -276,7 +276,7 @@ fn the_active_flow_has_no_rigid_spin() {
         spin / total
     };
 
-    // The measure must report 1 on a field that IS a rigid rotation, and it
+    // The measure must report 1 on a field that IS a rigid rotation. It
     // must report a spin when one is added to the solver's own answer. Without
     // both controls a zero reading cannot be told from a blind measure.
     let pure_spin: Vec<[f64; 3]> = coords.iter().map(|p| [-p[1], p[0], 0.0]).collect();
@@ -315,7 +315,7 @@ fn the_active_flow_has_no_rigid_spin() {
 /// Discrete Gauss–Bonnet, on the curvature the Stokes solver builds for itself.
 ///
 /// `sum_i K_i A_i = 2 pi chi` is `4 pi` on a sphere whatever the triangulation,
-/// so it tests the curvature and not the mesh.
+/// so it tests the curvature alone.
 #[test]
 fn the_curvature_integrates_to_the_euler_characteristic() {
     use volterra_dec::stokes::{compute_dual_areas, extract_coords, gaussian_curvature};
@@ -369,12 +369,12 @@ fn the_outer_factor_has_the_rotations_in_its_kernel() {
     );
 }
 
-/// The Killing count is a property of the surface, not of the mesh.
+/// The Killing count is a property of the surface.
 ///
-/// A sphere has three rotations at every refinement, so the number the solve
+/// A sphere has three rotations at every refinement. Therefore the number the solve
 /// projects out must not move with the mesh. Normalising the count by
 /// the response of a pseudo-random probe fails: a random vector is all high
-/// frequency, so its response is set by the smallest triangle and by nothing
+/// frequency. Thus its response is set by the smallest triangle and by nothing
 /// geometric. That gave 0 at level 1 and 3 at levels 2 and 3, and gave 3 on a
 /// genus-2 surface, which has no Killing field at all.
 #[test]
@@ -401,8 +401,8 @@ fn the_killing_count_does_not_move_with_the_mesh() {
 /// The active stress does positive net work on the fluid.
 ///
 /// In steady Stokes flow the power the nematic delivers is spent entirely on
-/// viscous dissipation, so `integral u . f` is positive for any flow that is
-/// not at rest. It is an energy balance and not a convention, so a sign
+/// viscous dissipation. Hence `integral u . f` is positive for any flow that is
+/// not at rest. It is an energy balance. Therefore a sign
 /// error anywhere between the stress and the velocity fails it.
 ///
 /// The reference reports positive power around each `+1/2` defect, the

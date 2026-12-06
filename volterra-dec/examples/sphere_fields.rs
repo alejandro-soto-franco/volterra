@@ -108,8 +108,8 @@ fn main() {
         let q = read_q(&run.join(format!("q_{step:06}.npy")), nv).expect("read Q");
         let (vel, psi, _) = stokes.solve_warm(&q, &params, &domain.ops, &domain.mesh, None, 1e-10);
 
-        // The active stress is `-zeta Q`, so its symmetric parts are the two
-        // components of `Q` scaled, and it has no antisymmetric part.
+        // The active stress is `-zeta Q`. Its symmetric parts are the two
+        // components of `Q` scaled. It has no antisymmetric part.
         let sym1: Vec<f64> = q.q1.iter().map(|v| -zeta * v).collect();
         let sym2: Vec<f64> = q.q2.iter().map(|v| -zeta * v).collect();
         let anti = vec![0.0; nv];

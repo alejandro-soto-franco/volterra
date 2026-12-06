@@ -1,7 +1,7 @@
 //! Milestone-1 validation: FIRE must find the same equilibrium a long
 //! Euler run finds, on a case with a closed-form answer.
 //!
-//! Case: a spatially uniform director along z, so the Laplacian is exactly
+//! Case: a spatially uniform director along z. The Laplacian is exactly
 //! zero everywhere and only the bulk Landau–de Gennes term acts. With
 //! `zeta_eff = 0` (passive) the bulk molecular field for a uniaxial state
 //! `Q = S(nn - I/3)` is `H = Q * (-a_eff - (4/3) c S^2)`, using
@@ -100,7 +100,7 @@ fn fire_and_long_euler_agree_on_the_analytic_equilibrium() {
     );
 
     // Every site must agree, including site 0 (the field started uniform and
-    // has no spatial coupling in this case, so it must stay uniform).
+    // has no spatial coupling in this case and must stay uniform).
     for k in 0..fire_result.q.len() {
         let s_k = scalar_order_param(&fire_result.q.q[k]);
         assert!(

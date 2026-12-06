@@ -1,6 +1,6 @@
 //! Active nematic forcing through the bounded three-dimensional Stokes solver.
 //!
-//! `stokes_solve_3d` in `volterra-fd` is spectral and periodic, so a chamber
+//! `stokes_solve_3d` in `volterra-fd` is spectral and periodic. Hence a chamber
 //! there is a mask applied to the velocity after the solve. The mask leaves a
 //! slip layer of unmeasured thickness and destroys the exact incompressibility
 //! the spectral projector had. This module routes the same active stress through
@@ -11,13 +11,13 @@
 //! # Face and grid projections
 //!
 //! The active stress lives on the Q-field's grid and the solver wants a 2-form
-//! on faces, so the force is evaluated at each face's quadrature points by
+//! on faces. Therefore the force is evaluated at each face's quadrature points by
 //! trilinear interpolation and integrated against the face normal. The solve
-//! returns face fluxes and the caller wants a velocity per grid point, so the
+//! returns face fluxes and the caller wants a velocity per grid point. Thus the
 //! fluxes are reconstructed through the lowest-order Raviart–Thomas basis of the
 //! cell the point falls in.
 //!
-//! Both maps are lossy as any projection is, so each has a test that a
+//! Both maps are lossy as any projection is. Hence each has a test that a
 //! constant field passes through it exactly.
 //!
 //! # Geometry
@@ -32,7 +32,7 @@
 //!
 //! The force is `f_a = -zeta (d_b Q_ab)`, differenced centrally inside and
 //! one-sidedly on the wall. The periodic lane wraps, and on a bounded chamber
-//! that differences across the chamber and not along it.
+//! that differences across the chamber.
 
 use volterra_core::{ActiveNematicParams3D, QField3D, VelocityField3D};
 
@@ -41,15 +41,14 @@ use crate::tet_mesh::StructuredBox;
 
 /// The active body force on the Q-field's own grid.
 ///
-/// The active stress is `sigma_ij = -zeta Q_ij`, so the body force is
+/// The active stress is `sigma_ij = -zeta Q_ij`. Therefore the body force is
 /// `f_a = (div sigma)_a = -zeta sum_b d_b Q_ab`. `Q` is stored as
-/// `[q11, q12, q13, q22, q23]` with `q33 = -(q11 + q22)`, so the three rows are
+/// `[q11, q12, q13, q22, q23]` with `q33 = -(q11 + q22)`. Thus the three rows are
 /// `(q11, q12, q13)`, `(q12, q22, q23)` and `(q13, q23, q33)`.
 ///
 /// Differences are central in the interior and one-sided on the wall. The
 /// spectral lane wraps. On a bounded chamber that takes a difference across the
-/// chamber and not along it, and puts a spurious force one cell deep all
-/// round the boundary.
+/// chamber and puts a spurious force one cell deep all round the boundary.
 pub fn active_force_on_grid(q: &QField3D, zeta_eff: f64) -> Vec<[f64; 3]> {
     let (nx, ny, nz, dx) = (q.nx, q.ny, q.nz, q.dx);
     let at = |i: usize, j: usize, k: usize| q.q[q.idx(i, j, k)];
@@ -100,7 +99,7 @@ pub fn active_force_on_grid(q: &QField3D, zeta_eff: f64) -> Vec<[f64; 3]> {
 ///
 /// The grid point `(i, j, k)` sits at `(i dx, j dx, k dx)`, and a point outside
 /// the grid is clamped to it and never extrapolated: the chamber wall is the
-/// outermost grid layer, so a quadrature point can sit on the boundary but never
+/// outermost grid layer. Hence a quadrature point can sit on the boundary but never
 /// beyond it by more than a rounding error.
 #[derive(Debug, Clone)]
 pub struct GridField {
@@ -173,10 +172,10 @@ pub struct ConfinedActiveStokes3D {
 impl ConfinedActiveStokes3D {
     /// Build the chamber for a grid, meshed at the given cell divisions.
     ///
-    /// The chamber is `[0, (gnx-1) dx] x [0, (gny-1) dx] x [0, (gnz-1) dx]`, so
-    /// the outermost grid layer sits on the wall. The mesh divisions are
+    /// The chamber is `[0, (gnx-1) dx] x [0, (gny-1) dx] x [0, (gnz-1) dx]`.
+    /// Therefore the outermost grid layer sits on the wall. The mesh divisions are
     /// independent of the grid: a direct factorisation grows faster than field
-    /// storage does, so a fine field on a coarse chamber is the usual case.
+    /// storage does. Thus a fine field on a coarse chamber is the usual case.
     pub fn new(
         grid: (usize, usize, usize),
         dx: f64,
@@ -222,7 +221,7 @@ impl ConfinedActiveStokes3D {
     /// Face flux degrees of freedom of a grid vector field.
     ///
     /// The field is sampled at each face's degree-five quadrature points and
-    /// integrated against the face normal, so a field constant on the grid
+    /// integrated against the face normal. Hence a field constant on the grid
     /// reproduces its exact flux.
     pub fn project_to_faces(&self, field: &GridField) -> Vec<f64> {
         self.solver.mesh().flux_dofs(|x: [f64; 3]| field.sample(x))
@@ -253,8 +252,7 @@ impl ConfinedActiveStokes3D {
     ///
     /// A grid point on the wall reconstructs from the cell it borders, where the
     /// normal flux is exactly zero and the tangential velocity is whatever the
-    /// weak condition left. That number is the wall slip, and it is reported
-    /// and not masked away.
+    /// weak condition left. That number is the wall slip. It is reported.
     pub fn sample_to_grid(&self, flow: &Flow3D) -> VelocityField3D {
         let (gnx, gny, gnz) = self.grid;
         let mesh = self.solver.mesh();

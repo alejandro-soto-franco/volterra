@@ -6,7 +6,7 @@
 //! - [`DecDry`]: RK4 of the dry Beris–Edwards RHS `gamma_r * H` (no flow).
 //! - [`DecWet`]: a per-step Stokes solve for the velocity, then RK4 of the
 //!   molecular-field + directional-advection RHS, with the velocity fixed
-//!   across the four RK4 stages (exactly as the legacy hand-rolled loop).
+//!   across the four RK4 stages.
 //!
 //! The generic `volterra_core::sim::integrate::rk4` is used in place of the
 //! legacy hand-rolled RK4; the two produce the identical op tree (proven by the
@@ -30,7 +30,7 @@ use volterra_core::sim::stats::StepStats;
 /// bit-for-bit. Borrows the precomputed operators and (optionally) the
 /// curvature-correction endomorphism for the lifetime of the run.
 pub struct DecDry<'a, M: Manifold> {
-    /// Physics parameters (uses `dt`, `gamma_r`, and the molecular-field terms).
+    /// Physics parameters (uses `dt`, `gamma_r`. The molecular-field terms).
     pub params: ActiveNematicParams,
     /// Precomputed DEC operators (Laplace–Beltrami, Hodge stars).
     pub ops: &'a Operators<M, 3, 2>,

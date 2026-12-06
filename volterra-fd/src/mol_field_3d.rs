@@ -3,7 +3,7 @@
 //!
 //! ## Molecular field
 //! H = K_r nabla^2 Q - a_eff Q - 2c Tr(Q^2) Q - 3b [Q^2 - Tr(Q^2)/3 I] + H_mag(t)
-//! where a_eff = a_landau - zeta_eff/2 = (a - zeta_eff/2), so (zeta_eff/2 - a) = -a_eff.
+//! where a_eff = a_landau - zeta_eff/2 = (a - zeta_eff/2), hence (zeta_eff/2 - a) = -a_eff.
 //!
 //! H_mag(t) = chi_a * b0^2 * [b_hat(t) otimes b_hat(t) - I/3]
 //! where b_hat(t) = (cos(omega_b t), sin(omega_b t), 0).
@@ -28,7 +28,7 @@
 //! `Tr(Q^3)` does not have this property. The unconstrained matrix-calculus
 //! gradient of `Tr(Q^3)` is `3 Q^2`, and `Q^2` is generally **not**
 //! traceless even when `Q` is (`Tr(Q^2) != 0`). The physical variation `dQ`
-//! is constrained to the traceless-symmetric subspace, so the molecular
+//! is constrained to the traceless-symmetric subspace. The molecular
 //! field is the projection of the unconstrained gradient onto that
 //! subspace: subtract the trace part,
 //! `3 Q^2 - (1/3) Tr(3 Q^2) I = 3 Q^2 - Tr(Q^2) I`. With the free energy's
@@ -56,12 +56,12 @@
 //! approximate.)
 //!
 //! Setting `b_landau = 0` removes this term identically (every line above
-//! is multiplied through by `b`), so every result measured before this term
+//! is multiplied through by `b`). Every result measured before this term
 //! existed is reproduced exactly, bit for bit.
 //!
 //! Validated against the closed-form uniaxial equilibrium
 //! (`volterra-solver/tests/test_cubic_bulk_equilibrium.rs`): for `Q =
-//! S(nn - I/3)`, `Tr(Q^2) = (2/3)S^2`, `Tr(Q^3) = (2/9)S^3`, so `dF/dS = 0`
+//! S(nn - I/3)`, `Tr(Q^2) = (2/3)S^2`, `Tr(Q^3) = (2/9)S^3`, hence `dF/dS = 0`
 //! gives `3 a_eff + 3 b_landau S + 4 c_landau S^2 = 0`, matched against
 //! open-Qmin's own equilibrium condition (`inc/qTensorFunctions.h`'s
 //! `derivativeTrQ3`, evaluated directly at the uniaxial point) under the
@@ -123,7 +123,7 @@ pub(crate) fn cubic_bulk_term(
 /// both prefer a director along it (or across it, where the anisotropy is
 /// negative). One function serves both.
 ///
-/// A zero amplitude returns zeros, so a run with neither field set is unchanged
+/// A zero amplitude returns zeros. A run with neither field set is unchanged
 /// to the last bit by the electric term's existence.
 #[inline]
 fn external_field_term(coefficient: f64, amplitude: f64, omega: f64, t: f64) -> [f64; 5] {
@@ -409,7 +409,7 @@ pub fn euler_step_fused_par(q: &mut QField3D, p: &ActiveNematicParams3D, t: f64)
             let dt_bulk = dt_gr * (-a_eff - 2.0 * c_ldg * tr_q2);
 
             // Cubic bulk term is not proportional to q_ij (unlike the a/c
-            // terms above), so it cannot fold into the self-coefficient
+            // terms above). It cannot fold into the self-coefficient
             // `sc` below; it is added as its own dt*gamma_r-scaled term.
             // Zero cost when b_landau == 0.0 (`cubic_bulk_term` short-circuits).
             let h_cubic = cubic_bulk_term(q11, q12, q13, q22, q23, q33, tr_q2, b_landau);
@@ -485,7 +485,7 @@ pub fn co_rotation_3d(vel: &VelocityField3D, q: &QField3D, xi: f64) -> QField3D 
         // `velocity_gradient_at` puts the derivative index first, `omega_ab =
         // (d_a u_b - d_b u_a)/2`. The corotation `Omega Q - Q Omega` needs the
         // vorticity tensor `Omega_ab = (d_b u_a - d_a u_b)/2`, its transpose:
-        // with it the director turns with a rigid rotation, not against it.
+        // with it the director turns with a rigid rotation.
         let omega = SMatrix::<f64, 3, 3>::from_fn(|r, c| omega_arr[c][r]);
 
         // Tr(Q . D) = trace of matrix product Q*D
@@ -544,7 +544,7 @@ mod tests {
 
     /// A rigid rotation `u = w e_z x r` turns the director with the flow: for
     /// `n = e_x`, `Q = q (nn - I/3)`, the corotation gives `dQ_xy/dt = q w`
-    /// (the director turns from `e_x` towards `e_y`). Strain is zero, so the
+    /// (the director turns from `e_x` towards `e_y`). Strain is zero. The
     /// flow-alignment terms vanish whatever `xi` is.
     #[test]
     fn co_rotation_turns_the_director_with_a_rigid_rotation() {

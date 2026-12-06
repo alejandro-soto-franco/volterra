@@ -3,19 +3,19 @@
 //! `stokes_solve_3d` in `volterra-fd` is spectral and periodic, and a chamber
 //! wall there is a mask on the velocity. That leaves a slip layer of unmeasured
 //! thickness and abandons exact incompressibility where it matters most. A chip
-//! chamber is a slab of finite depth, so the depth-averaged two-dimensional
+//! chamber is a slab of finite depth. The depth-averaged two-dimensional
 //! model is an approximation whose error nobody has measured. This solver
 //! resolves the depth instead.
 //!
 //! # Formulation
 //!
-//! The velocity is a 2-form on faces, so its degree of freedom is the flux
+//! The velocity is a 2-form on faces. Its degree of freedom is the flux
 //! through a face, `d2 u` is the cellwise net outflux and is combinatorial, and
 //! incompressibility is exact at machine precision by construction. The normal
-//! trace is essential, so no-penetration is exact and free.
+//! trace is essential. No-penetration is then exact and free.
 //!
 //! Momentum written in terms of `u` alone puts an `M1` inverse in the operator
-//! and destroys sparsity, so the vorticity enters as an unknown. With `w` in
+//! and destroys sparsity. The vorticity enters as an unknown. With `w` in
 //! `Lambda^1` on edges, `u` in `Lambda^2` on faces and `p` in `Lambda^3` on
 //! cells, the weak form is
 //!
@@ -55,20 +55,20 @@
 //! says that writing the first row as `(w, tau) = (u, d1 tau)`, with the
 //! boundary integral dropped and `tau` ranging over every edge including the
 //! boundary ones, imposes `n x v = 0` on the wall weakly. That is the tangential
-//! velocity, so the formulation states full no-slip: normal component exactly,
+//! velocity. The formulation states full no-slip: normal component exactly,
 //! tangential component weakly. Free slip is the variant that needs the boundary
 //! integral put back with the vorticity trace prescribed.
 //!
-//! The claim is a derivation, so [`Flow3D::wall_slip`] measures it. No-slip
+//! The claim is a derivation. [`Flow3D::wall_slip`] measures it. No-slip
 //! sends the reconstructed tangential wall velocity to zero under refinement,
 //! free slip sends it to a constant, and the duct case separates the two on the
 //! shape of its profile alone.
 //!
 //! With every boundary flux prescribed the pressure is determined up to the mode
-//! `p_t = c |T_t|`, so one cell's pressure is pinned and its equation dropped.
+//! `p_t = c |T_t|`. One cell's pressure is pinned and its equation dropped.
 //! That equation is implied by the others exactly when the prescribed fluxes sum
 //! to zero over the boundary, and a boundary condition violating that is
-//! rejected and not answered in a least-squares sense.
+//! rejected outright, with no least-squares answer.
 
 use faer::Mat;
 use faer::linalg::solvers::SolveCore;
@@ -81,17 +81,17 @@ use crate::tet_mesh::TetComplex;
 
 /// How the saddle point is inverted.
 ///
-/// The matrix is symmetric indefinite and free of the viscosity, so one choice
+/// The matrix is symmetric indefinite and free of the viscosity. One choice
 /// serves every right-hand side on a mesh.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub enum Inversion {
     /// Sparse LU with partial pivoting. Exact, and its memory grows fastest,
-    /// which is what sets the ceiling on chamber resolution.
+    /// and that growth sets the ceiling on chamber resolution.
     #[default]
     Direct,
     /// MINRES against the Riesz map of the natural norms: `H(curl)` for the
     /// vorticity, `H(div)` for the velocity, `L2` for the pressure. The
-    /// preconditioner has no parameter, and the iteration counts it reaches are
+    /// preconditioner has no parameter. The iteration counts it reaches are
     /// measured in `examples/stokes3d_minres.rs`.
     Minres {
         /// How the Riesz blocks are inverted.
@@ -122,7 +122,7 @@ pub enum Stokes3DError {
     DegenerateCell,
     /// The assembled saddle point could not be factorised.
     Singular,
-    /// The prescribed boundary fluxes do not sum to zero, so the incompressible
+    /// The prescribed boundary fluxes do not sum to zero. The incompressible
     /// problem has no solution. The two numbers are the net flux and the scale
     /// it was compared against.
     IncompatibleBoundaryFlux { net: f64, scale: f64 },
@@ -151,7 +151,7 @@ impl std::error::Error for Stokes3DError {}
 
 /// A factorised bounded Stokes operator on a tetrahedral complex.
 ///
-/// The matrix is independent of the viscosity and of the boundary data, so one
+/// The matrix is independent of the viscosity and of the boundary data. One
 /// instance serves every right-hand side, every viscosity and every set of
 /// prescribed wall fluxes on the same mesh.
 pub struct BoundedStokes3D {
@@ -378,7 +378,7 @@ impl BoundedStokes3D {
         // to sum to zero over the boundary.
         let div_bc = matvec(&self.d2, &u_bc);
         let net: f64 = div_bc.iter().sum();
-        // `u_bc` is already zero on every interior face, so the sum is over the
+        // `u_bc` is already zero on every interior face. The sum is over the
         // boundary alone. The floor keeps an all-zero wall, whose net flux is
         // exactly zero, from comparing against a zero scale.
         let scale: f64 = u_bc
@@ -488,7 +488,7 @@ impl Flow3D {
     ///
     /// For the face opposite vertex `l` of a cell of volume `V`, the basis field
     /// `(x - p_l) / (3 V)` has unit outward flux through that face and none
-    /// through the other three, so the velocity is the signed sum of the four
+    /// through the other three. The velocity is the signed sum of the four
     /// face fluxes against it. The sign is `d2[t, f]`; it turns a canonically
     /// oriented flux into an outward one.
     pub fn velocity_in_cell(&self, mesh: &TetComplex, t: usize, x: [f64; 3]) -> [f64; 3] {
@@ -538,7 +538,7 @@ impl Flow3D {
     /// face's centroid.
     ///
     /// Returns the largest and the area-weighted root mean square, both in the
-    /// units of velocity. Tangential no-slip is imposed weakly, so these are the
+    /// units of velocity. Tangential no-slip is imposed weakly. These are the
     /// measurement that decides whether the derivation is right: they fall with
     /// mesh size under no-slip and settle on a constant under free slip.
     pub fn wall_slip(&self, mesh: &TetComplex) -> WallSlip {

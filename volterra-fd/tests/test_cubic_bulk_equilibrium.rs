@@ -78,8 +78,8 @@ fn fire_and_long_euler_agree_on_the_cubic_analytic_equilibrium() {
         s0_analytic
     );
 
-    // Confirm this is a stable minimum (F''(S0) > 0), not the unstable
-    // branch or the S=0 saddle: F''(S) = 2a_eff/3 + 4b/3 S + 8c/3 S^2.
+    // Confirm this is a stable minimum (F''(S0) > 0) and lies off the unstable
+    // branch and the S=0 saddle: F''(S) = 2a_eff/3 + 4b/3 S + 8c/3 S^2.
     let f_pp = 2.0 * a_eff / 3.0
         + 4.0 * p.b_landau / 3.0 * s0_analytic
         + 8.0 * p.c_landau / 3.0 * s0_analytic * s0_analytic;

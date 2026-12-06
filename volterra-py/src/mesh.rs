@@ -41,7 +41,7 @@ use volterra_dec::curve::{PlaneCurve, PolyCurve};
 /// element size. Leave them out for a smooth wall, or pass `"auto"` on either
 /// splined constructor to read them off the curvature.
 /// What a `features` argument asked for: a list of parameters, or the string
-/// `"auto"`, which reads them off the curvature.
+/// `"auto"` to read them off the curvature.
 enum Features {
     Given(Vec<f64>),
     Auto,
@@ -123,7 +123,7 @@ impl PyPlaneCurve {
     /// `features` are sample indices, as floats, or `"auto"`, which reports the
     /// samples whose radius of curvature falls below a quarter of the curve's
     /// circle-equivalent radius, one per run, at the tightest of each. That
-    /// scale is the wall's own, so the answer is independent of the units the
+    /// scale is the wall's own and the answer is independent of the units the
     /// points came in and of the mesh they are later meshed at. A circle sits
     /// at exactly that radius everywhere and reports none.
     ///
@@ -173,8 +173,8 @@ impl PyPlaneCurve {
     ///
     /// `f` is evaluated at `samples` points, uniformly in `u`, and the result is
     /// splined. `features` are given in the caller's own parameter and converted
-    /// to sample indices, so a cusp at `u = pi` stays at `u = pi`, or `"auto"`
-    /// to read them off the curvature.
+    /// to sample indices, so a cusp stays at `u = pi` where it was given there.
+    /// `"auto"` reads them off the curvature.
     ///
     /// Resolution is the sample count: a wall that turns inside one sample
     /// interval is described by raising `samples`, or by tabulating it directly
@@ -272,7 +272,7 @@ impl PyPlaneCurve {
 
     /// `n` points spread uniformly in the parameter, as an `(n, 2)` array.
     ///
-    /// This is the wall to plot, and it is independent of any mesh.
+    /// This is the wall to plot. It is independent of any mesh.
     fn sample<'py>(&self, py: Python<'py>, n: usize) -> PyResult<Bound<'py, PyArray2<f64>>> {
         if n < 1 {
             return Err(PyValueError::new_err("n must be positive"));
@@ -299,14 +299,14 @@ impl PyPlaneCurve {
 /// A boundary-conforming graded mesh of a curve's interior.
 ///
 /// The wall's own samples are the first `n_boundary` vertices, in order along
-/// the curve, so the anchoring indexes them directly.
+/// the curve. The anchoring indexes them directly.
 #[pyclass(name = "ConfinedMesh", module = "volterra")]
 pub struct PyConfinedMesh {
     inner: ConfinedMesh2,
 }
 
 impl PyConfinedMesh {
-    /// Wrap an already-built mesh, so a run can hand its own domain back.
+    /// Wrap an already-built mesh; a run hands its own domain back through this.
     pub(crate) fn from_inner(inner: ConfinedMesh2) -> Self {
         Self { inner }
     }
@@ -441,7 +441,7 @@ impl PyConfinedMesh {
     ///
     /// Returns `(charge, worst_step_deg, steps_over_90_deg)`. The charge is the
     /// winding of the anchored director as a line field, in units of a full
-    /// defect, so tangential anchoring on a smooth wall returns 1. The two
+    /// defect: tangential anchoring on a smooth wall returns 1. The two
     /// diagnostics say whether the sampling resolved the wall: the doubled-angle
     /// increment between neighbouring boundary vertices has to stay under a half
     /// turn for the wrap to book the right branch, and a lattice mask at a cusp
@@ -535,10 +535,10 @@ impl PyConfinedMesh {
 
 /// Build a boundary-conforming graded mesh of a curve's interior.
 ///
-/// Three stages. The wall is sampled first, so no arc exceeds `boundary_frac` of
+/// Three stages. The wall is sampled first with no arc above `boundary_frac` of
 /// the local radius of curvature, and those samples become the mesh's first
 /// vertices in order. Layers then step inward along the normal at the local
-/// size, so the elements stay near-isotropic as the grading tightens. The
+/// size to keep the elements near-isotropic as the grading tightens. The
 /// remainder is filled by dart throwing at `h_bulk`, and every point is then
 /// triangulated, smoothed and re-triangulated.
 ///
@@ -551,17 +551,17 @@ impl PyConfinedMesh {
 /// h_min : float
 ///     Smallest element size, used at a cusp. Set it from the local radius of
 ///     curvature: four elements across the tip is what a charge measurement
-///     needs. The explicit diffusive limit is `gamma h^2 / (4 K)`, and it has to
-///     stay above the timestep, so this parameter sets the run length.
+///     needs. The explicit diffusive limit `gamma h^2 / (4 K)` has to stay above
+///     the timestep: this parameter sets the run length.
 /// grade : float
-///     Geometric growth of element size per layer, marching inward.
+///     Geometric growth of element size per layer going inward.
 /// boundary_frac : float
 ///     Boundary arc as a fraction of the local radius of curvature.
 /// smooth_passes : int
 ///     Passes of area-weighted smoothing over the interior vertices. The wall
 ///     never moves.
 /// seed : int
-///     Seed for the dart throwing, so a mesh is reproducible.
+///     Seed for the dart throwing. A fixed seed reproduces the mesh.
 /// cusp_edge : float
 ///     Length of the two boundary edges meeting at a cusp vertex, for the sharp
 ///     treatment at `d = 1`. Zero samples the feature naively.
@@ -601,7 +601,7 @@ impl PyConfinedMesh {
 ))]
 #[allow(clippy::too_many_arguments)]
 // The negations below are deliberate: `!(x > 0.0)` rejects NaN as well as a
-// non-positive value, and a positive test would let it through.
+// non-positive value that a positive test would let through.
 #[allow(clippy::neg_cmp_op_on_partial_ord)]
 pub fn confined_mesh_py(
     py: Python<'_>,
@@ -656,7 +656,7 @@ pub fn confined_mesh_py(
         seed,
         cusp_edge,
     };
-    // The curve was sampled into Rust data at construction, so the mesher never
+    // The curve was sampled into Rust data at construction. The mesher never
     // calls back into Python and the interpreter is free while it runs. A mesh
     // of any size takes seconds to minutes, long enough to
     // matter to anything else in the process.

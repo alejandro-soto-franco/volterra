@@ -1,7 +1,7 @@
 """Performance benchmark: volterra braid pipeline (Rust/PyO3) vs the CGPO Python.
 
-Times the full braid-analysis pipeline -- defect detection from Q-tensor grids,
-tracking, and braid-word extraction -- on identical input, comparing:
+Times the full braid-analysis pipeline (defect detection from Q-tensor grids,
+tracking, and braid-word extraction) on identical input, comparing:
 
   - volterra (Rust, via the `volterra` PyO3 extension), and
   - braid_tracker_v2.py (a faithful pure-Python transcription of the CGPO
@@ -9,7 +9,7 @@ tracking, and braid-word extraction -- on identical input, comparing:
     the same work the published script does, minus the plotting/IO).
 
 Detection dominates (an Lx*Ly per-cell Jacobian + connected-component flood fill
-per frame), so this is essentially a native-vs-Python throughput comparison of
+per frame), and the benchmark is a native-vs-Python throughput comparison of
 the defect-tracking analytics.
 
 Run (needs `maturin develop --release` first):

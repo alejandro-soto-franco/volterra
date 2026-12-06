@@ -44,8 +44,8 @@ where
 /// explicitly time dependent and the drive frequency is the axis the design map
 /// is swept along.
 ///
-/// On an autonomous right-hand side this is the same arithmetic as [`rk4`], to
-/// the last bit, and a test checks this.
+/// On an autonomous right-hand side a test checks that this is the same
+/// arithmetic as [`rk4`], to the last bit.
 pub fn rk4_t<F, R>(state: &F, t: f64, dt: f64, rhs: R) -> F
 where
     F: FieldVec,

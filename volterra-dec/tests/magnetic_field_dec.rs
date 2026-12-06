@@ -1,8 +1,8 @@
 //! The external field reaching the planar molecular field on a DEC mesh.
 //!
 //! `ActiveNematicParams::field_term` is tested on its own in volterra-core.
-//! What is tested here is that it arrives, unscaled and at every vertex, and
-//! that a run setting no field is unchanged to the last bit.
+//! What is tested here is that it arrives, unscaled and at every vertex.
+//! That a run setting no field is unchanged to the last bit.
 
 use cartan_dec::Operators;
 use cartan_dec::mesh::FlatMesh;

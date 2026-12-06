@@ -3,7 +3,7 @@
 //! Living-documentation demo of the shared runner core: it builds the
 //! `Cartesian2DWet` `PhysicsStep` (the same physics the library's
 //! `run_active_nematic_hydro` drives) and runs it through
-//! `SimulationRunner`, with an `Observer` that streams `.npy` snapshots of
+//! `SimulationRunner`. An `Observer` streams `.npy` snapshots of
 //! the 2D Q-tensor field for the visualisation pipeline.
 //!
 //! Noise comes from `LangevinNoise` (canonical per-run seed, the same stream

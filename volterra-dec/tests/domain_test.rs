@@ -149,7 +149,7 @@ fn compute_dt_respects_cap() {
 #[test]
 fn compute_dt_with_zero_force() {
     let dt = compute_dt(0.1, 0.0, 1.0, 0.5, 0.5);
-    // With zero force, dt_force = MAX, so dt = min(dt_max, dt_diff).
+    // With zero force, dt_force = MAX. Hence dt = min(dt_max, dt_diff).
     let dt_diff = 0.5 * 0.01;
     assert!(
         (dt - dt_diff).abs() < 1e-15,

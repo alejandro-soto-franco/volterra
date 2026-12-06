@@ -1,5 +1,5 @@
 //! Coupling the active nematic stress into the bounded three-dimensional
-//! solver, and the two projections it needs.
+//! solver. The two projections it needs.
 
 use volterra_core::{ActiveNematicParams3D, QField3D};
 use volterra_dec::active_stokes_3d::{ConfinedActiveStokes3D, GridField, active_force_on_grid};
@@ -16,7 +16,7 @@ use volterra_dec::tet_mesh::StructuredBox;
 /// differences across the chamber instead: at `i = 0` it reads `q11` from
 /// `i = nx - 1`, the far wall, and answers a force larger by `nx - 1`
 /// with the wrong sign. That error sits one cell deep all round the boundary,
-/// which is exactly where a confined result is decided.
+/// exactly where a confined result is decided.
 #[test]
 fn the_active_force_is_exact_on_a_linear_q_field_including_the_wall() {
     let (nx, ny, nz, dx) = (6usize, 5, 4, 0.25);
@@ -90,7 +90,7 @@ fn a_constant_grid_field_projects_to_the_exact_flux() {
 
 /// A constant flow reaches every grid point, the wall layer included.
 ///
-/// This is the face-to-grid projection's round trip, and it exercises the cell
+/// This is the face-to-grid projection's round trip. It exercises the cell
 /// location and the Raviart–Thomas reconstruction together.
 #[test]
 fn a_constant_flow_reaches_every_grid_point() {
@@ -117,7 +117,7 @@ fn a_constant_flow_reaches_every_grid_point() {
     }
 }
 
-/// A spatially uniform Q-field exerts no active force, so it drives no flow.
+/// A spatially uniform Q-field exerts no active force. It drives no flow.
 #[test]
 fn a_uniform_q_field_drives_no_flow() {
     let p = ActiveNematicParams3D::default_test();
@@ -131,11 +131,11 @@ fn a_uniform_q_field_drives_no_flow() {
     }
 }
 
-/// The normal velocity vanishes exactly on the wall, and the tangential
+/// The normal velocity vanishes exactly on the wall. The tangential
 /// velocity falls under refinement.
 ///
 /// The lowest-order Raviart–Thomas normal component is constant on a face and
-/// equals the flux over the area, so a wall face's zero flux makes the normal
+/// equals the flux over the area. A wall face's zero flux makes the normal
 /// component identically zero there. That is the property the mask never had:
 /// masking the velocity after a periodic solve leaves both components wrong by
 /// an amount nobody measured.
@@ -201,7 +201,7 @@ fn the_wall_is_a_boundary_condition_rather_than_a_mask() {
 
 /// The velocity is linear in the activity and inverse in the viscosity.
 ///
-/// The matrix is free of both, so this tests that each reaches the place the
+/// The matrix is free of both. This tests that each reaches the place the
 /// formulation puts it. The test does not exercise the physics: the activity scales the
 /// source and the viscosity divides it.
 #[test]

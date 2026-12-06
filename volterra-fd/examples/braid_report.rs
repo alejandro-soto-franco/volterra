@@ -15,11 +15,11 @@
 //! h_tilde_max = log(phi + sqrt phi) / (T_tilde / 4).
 //! ```
 //!
-//! Every part of that is measured here except the constant, which is quoted from the paper.
+//! Every part of that is measured here except the constant, quoted from the paper.
 //!
 //! # Window
 //!
-//! Tracking needs a fixed cast, so the report runs over the longest stretch of
+//! Tracking needs a fixed cast. The report therefore runs over the longest stretch of
 //! frames whose defect count never changes. That stretch is taken from the
 //! DEVELOPED state only: the longest one over a whole run lands in the quench,
 //! where the census happens to sit still for a while and the defects wind around
@@ -68,10 +68,10 @@ fn read_defects(run: &Path) -> std::io::Result<Vec<Frame>> {
 /// The longest stretch of frames that keeps the run's usual cast of defects.
 ///
 /// The cast is the modal census over the frames offered. A stretch keeps it
-/// while every charge is present at least that many times, so a frame with a
+/// while every charge is present at least that many times: a frame with a
 /// short-lived extra pair stays in and a frame that has lost a member of the
 /// cast ends the stretch. The stretch also starts on a frame whose census is
-/// exactly the cast, so the tracker is seeded without a transient in it.
+/// exactly the cast. This seeds the tracker without a transient in it.
 ///
 /// Demanding an exactly constant census instead splits a developed orbit
 /// wherever the detector flickers. On a run of four defects across 35 time
@@ -240,12 +240,12 @@ fn report(run: &Path, from: f64, close_frac: f64) -> std::io::Result<()> {
     };
 
     // A pass is a local minimum of the separation below this. The braid of
-    // Fig. 2(a) swaps at `0.293 L`, so the threshold sits above that; a
+    // Fig. 2(a) swaps at `0.293 L` and the threshold sits above that. A
     // threshold at the box half-width also admits the shallow minima between
     // passes and reads nine an orbit where the braid has four.
     let close = close_frac * lx;
-    // The orbit period is the strands' own recurrence, not the dominant period
-    // of the RMS velocity: the velocity peaks at every pass, so on the braid of
+    // The orbit period is the strands' own recurrence. The dominant period
+    // of the RMS velocity differs: the velocity peaks at every pass and on the braid of
     // Fig. 2(a) it cycles four times an orbit. Reading it as the orbit period
     // divides `T_tilde` by four and multiplies the braid prediction by four.
     let (orbit_t, orbit_q) = w.orbit_period();

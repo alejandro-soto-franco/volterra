@@ -7,7 +7,7 @@
 //!
 //! The companion regression pins the failure this replaces: `shape_velocity`
 //! builds its force by applying the DEC Laplacian to a reconstructed pointwise
-//! mean curvature, whose per-vertex error is O(h) and non-smooth, so the h^-2
+//! mean curvature, whose per-vertex error is O(h) and non-smooth. The h^-2
 //! amplification of the Laplacian makes the spurious velocity on an exact unit
 //! sphere DIVERGE under refinement (rms 1.2 -> 20.4, max 1.8 -> 559 over
 //! icosphere levels 1..5).
@@ -22,8 +22,8 @@ fn sphere_mesh(level: usize) -> (Vec<Vector3<f64>>, Vec<[usize; 3]>) {
     (m.vertices.clone(), m.simplices.clone())
 }
 
-/// Deterministic smooth perturbation, so the test mesh is a generic surface
-/// and not one sitting on a symmetry orbit.
+/// Deterministic smooth perturbation. The test mesh is a generic surface
+/// with no symmetry orbit.
 fn perturb(verts: &mut [Vector3<f64>], eps: f64) {
     for (i, v) in verts.iter_mut().enumerate() {
         let t = i as f64;
@@ -129,7 +129,7 @@ fn bending_residual_converges_under_refinement() {
 #[test]
 fn gradient_descent_dissipates_energy_monotonically() {
     // The payoff of an exact gradient: descent on the discrete energy cannot
-    // increase it. The old force is not the gradient of anything, so it has
+    // increase it. The old force is not the gradient of anything. It has
     // no such guarantee.
     let (mut verts, tris) = sphere_mesh(3);
     perturb(&mut verts, 0.03);
@@ -177,7 +177,7 @@ fn gradient_descent_dissipates_energy_monotonically() {
 #[test]
 fn saddle_splay_term_has_zero_gradient() {
     // sum_v (2 pi - angle defect) = 2 pi chi is an exact combinatorial identity
-    // on a closed mesh, so kappa_bar can do no work at fixed topology.
+    // on a closed mesh. `kappa_bar` can do no work at fixed topology.
     let (mut verts, tris) = sphere_mesh(2);
     perturb(&mut verts, 0.05);
     let params = BendingParams {
@@ -222,7 +222,7 @@ fn unit_sphere_bending_energy_is_two_pi_kappa() {
 
 #[test]
 fn spontaneous_curvature_sign_is_outward_positive() {
-    // On an outward-oriented unit sphere H = +1, so H0 = +1 costs nothing and
+    // On an outward-oriented unit sphere H = +1. H0 = +1 costs nothing and
     // H0 = -1 costs (kappa/2)(2)^2 (4 pi) = 8 pi kappa. The reverse ordering
     // would mean a positive H0 bends towards the inward normal.
     let (verts, tris) = sphere_mesh(4);
@@ -260,7 +260,7 @@ fn spontaneous_curvature_sign_is_outward_positive() {
 
 #[test]
 fn tension_gradient_shrinks_a_sphere() {
-    // Descent moves along -grad, so a sphere under tension alone must contract:
+    // Descent moves along -grad. A sphere under tension alone must contract:
     // grad . x_hat > 0 at every vertex.
     let (verts, tris) = sphere_mesh(3);
     let params = BendingParams {

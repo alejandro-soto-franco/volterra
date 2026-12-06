@@ -8,7 +8,7 @@
 //! they reconstruct a pointwise mean curvature `H` per vertex and then apply the
 //! DEC Laplacian to it. The per-vertex error in that estimate is `O(h)` and
 //! non-smooth from vertex to vertex (valence-5 against valence-6 sites on an
-//! icosphere), while the Laplacian amplifies by `h^-2`, so the spurious normal
+//! icosphere), while the Laplacian amplifies by `h^-2`. The spurious normal
 //! velocity on an exact unit sphere, where the analytic answer is zero,
 //! *diverges* under refinement:
 //!
@@ -57,7 +57,7 @@
 //!
 //! The energy is a sum of local terms, each depending only on the closed
 //! one-ring of its vertex. Each local term is differentiated by forward-mode
-//! dual arithmetic, seeding one ring position at a time, so the gradient is
+//! dual arithmetic, seeding one ring position at a time. The gradient is
 //! exact to machine precision, with no difference-quotient tolerance,
 //! and the cost stays linear in the vertex count.
 
@@ -256,7 +256,7 @@ pub struct BendingParams {
     /// Bending rigidity `kappa`, units of energy.
     pub kappa: f64,
     /// Gaussian (saddle-splay) modulus `kappa_bar`, units of energy. Constant
-    /// at fixed topology by Gauss–Bonnet, so it never enters the gradient.
+    /// at fixed topology by Gauss–Bonnet. It never enters the gradient.
     pub kappa_bar: f64,
     /// Spontaneous curvature at each vertex, one entry per vertex, in the
     /// outward-positive convention (`H = +1/R` on a sphere of radius `R`).
@@ -328,8 +328,8 @@ fn local_energy(
 
         // Cotangent weights. In triangle (v, a, b) the angle at b is opposite
         // edge (v, a) and the angle at a is opposite edge (v, b). Summing over
-        // the incident faces gives each edge both of its opposite angles, so
-        // kvec accumulates (1/2) sum_j (cot alpha + cot beta) (x_v - x_j).
+        // the incident faces gives each edge both of its opposite angles.
+        // `kvec` accumulates (1/2) sum_j (cot alpha + cot beta) (x_v - x_j).
         let cot_a = ddot(dsub(xv, xa), dsub(xb, xa)) / two_area;
         let cot_b = ddot(dsub(xv, xb), dsub(xa, xb)) / two_area;
         dadd_assign(&mut kvec, dscale(dsub(xv, xa), cot_b * 0.5));
@@ -375,9 +375,9 @@ pub fn bending_energy(
 /// Exact gradient of [`bending_energy`] with respect to every vertex position.
 ///
 /// The returned vector is `dE/dx`. A descent step therefore moves along its
-/// negation, and the force on vertex `v` is `-grad[v]`.
+/// negation. The force on vertex `v` is `-grad[v]`.
 ///
-/// Each local term depends only on the closed one-ring of its vertex, so the
+/// Each local term depends only on the closed one-ring of its vertex. The
 /// gradient is assembled by seeding one ring position at a time under
 /// forward-mode dual arithmetic. It is exact to machine precision.
 ///

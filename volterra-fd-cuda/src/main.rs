@@ -47,9 +47,9 @@ fn compare(a: &[f64], b: &[f64]) -> Gap {
             differing += 1;
         }
         abs = abs.max(d);
-        // One ulp of a double near `m` is `m * 2^-52`, so the ratio below is
-        // the difference counted in ulps. Values below 1 are measured against
-        // 1, so small values are not understated.
+        // One ulp of a double near `m` is `m * 2^-52`. The ratio below is
+        // therefore the difference counted in ulps. Values below 1 are measured
+        // against 1 to avoid understating small values.
         let m = x.abs().max(y.abs()).max(1.0);
         ulps = ulps.max(d / (m * f64::EPSILON));
     }
@@ -67,7 +67,7 @@ fn compare(a: &[f64], b: &[f64]) -> Gap {
 /// that formed it, and rounding in those terms passes through undiminished. A
 /// difference counted in ulps of the result then reports the cancellation. `Pi_A = 2 (Q0 H1 - H0 Q1)` is the case here: the
 /// bulk part of `H` is parallel to `Q` and cancels out of the cross product
-/// exactly, so what survives is the elastic part alone, tens of times smaller
+/// exactly. Only the elastic part remains, tens of times smaller
 /// than either product. Passing `|Q0 H1| + |H0 Q1|` measures the two codes
 /// against the arithmetic they actually performed.
 fn compare_scaled(a: &[f64], b: &[f64], scale: &[f64]) -> Gap {
@@ -95,10 +95,10 @@ fn compare_scaled(a: &[f64], b: &[f64], scale: &[f64]) -> Gap {
 /// Zero means bit for bit, as an operator with no fused
 /// multiply-add opportunity should manage. A small non-zero budget is for
 /// kernels whose compiled PTX contracts a multiply and an add into one
-/// instruction: that rounds once where the CPU rounds twice, so the device
+/// instruction. That rounds once where the CPU rounds twice, so the device
 /// result is a correctly rounded evaluation of the same expression and differs
-/// in the last bit. It gives no room for an algebra error, which shows up as
-/// a large `ulps`.
+/// in the last bit. An algebra error shows up as a large `ulps` and exceeds
+/// the budget.
 fn report(name: &str, g: &Gap, n: usize, tol_ulps: f64) -> bool {
     let ok = g.ulps <= tol_ulps;
     println!(
@@ -180,14 +180,14 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
     let scalar = random_scalar(n, &mut rng);
     let vector = random_scalar(n * 2, &mut rng);
     let velocity = random_scalar(n * 2, &mut rng);
-    // A non-zero seed, so a kernel that wrongly writes outside the mask, or
-    // wrongly overwrites where it should accumulate, shows up as a difference.
+    // A non-zero seed makes a kernel that wrongly writes outside the mask, or
+    // wrongly overwrites where it should accumulate, show up as a difference.
     let seed_scalar = random_scalar(n, &mut rng);
     let seed_vector = random_scalar(n * 2, &mut rng);
 
     let mut all_ok = true;
 
-    // The three operators that only read and write, with no accumulation, are
+    // The three operators that only read and write without accumulating are
     // held to bit-for-bit agreement: they evaluate the same expressions in the
     // same order on the same doubles. The accumulating one gets a two-ulp
     // budget, because its compiled PTX contracts multiplies and adds; the
@@ -284,7 +284,7 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
 
     // A smooth Q, as a run produces. The random field used above is
     // the worst case for a 9-point stencil: neighbouring values are
-    // uncorrelated, so the -20/4/1 weights cancel almost entirely and the
+    // uncorrelated. The -20/4/1 weights cancel almost entirely and the
     // result lands orders of magnitude below the terms that formed it. That
     // amplifies any last-bit difference in those terms. At `K = 16384` that
     // shows as a hundred ulp on a kernel whose own Laplacian is bit for bit,
@@ -292,10 +292,9 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
     // worse than the physics does.
     // The two components have different frequencies on purpose. A single
     // phase in both makes `Q` a plane wave, and the Laplacian of a plane wave
-    // is a multiple of itself, so `H` comes out parallel to `Q` and
-    // `Pi_A = 2 (Q0 H1 - H0 Q1)` cancels to nothing. Comparing two codes on a
-    // quantity that is identically zero measures their rounding and not their
-    // agreement.
+    // is a multiple of itself. `H` then comes out parallel to `Q` and
+    // `Pi_A = 2 (Q0 H1 - H0 Q1)` cancels to nothing, and comparing two codes on
+    // a quantity that is identically zero measures only their rounding.
     let smooth: Vec<f64> = (0..n * 2)
         .map(|i| {
             let cell = i / 2;
@@ -350,8 +349,8 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
         all_ok &= report("h_s_from_q: H on a smooth Q", &g, n * 2, 4.0);
     }
     {
-        // The stresses, on the same smooth Q and the H it produces, so the
-        // cancellations are the ones a run meets.
+        // The stresses are evaluated on the same smooth Q and the H it produces,
+        // which gives the cancellations a run meets.
         let mut h_cpu = vec![0.0; n * 2];
         let mut s_cpu = vec![0.0; n * 2];
         volterra_fd::nematic::h_s_from_q(
@@ -389,7 +388,7 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
             params.lambda,
             params.zeta,
             params.k_elastic,
-            // The GPU kernel adds the Ericksen stress and 2 Tr[QH] Q, so the CPU
+            // The GPU kernel adds the Ericksen stress and 2 Tr[QH] Q. The CPU
             // reference it is measured against takes the Full model too.
             volterra_fd::StressModel::Full,
             &bnd,
@@ -408,7 +407,7 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
             n * 2,
             4.0,
         );
-        // Pi_A cancels by construction, so it is measured against the size of
+        // Pi_A cancels by construction and is measured against the size of
         // the two products it differences.
         let scale: Vec<f64> = (0..n)
             .map(|c| {
@@ -450,7 +449,7 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
             params.lambda,
             params.zeta,
             params.k_elastic,
-            // The GPU kernel adds the Ericksen stress and 2 Tr[QH] Q, so the CPU
+            // The GPU kernel adds the Ericksen stress and 2 Tr[QH] Q. The CPU
             // reference it is measured against takes the Full model too.
             volterra_fd::StressModel::Full,
             &bnd,
@@ -555,7 +554,7 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
                 params.lambda,
                 params.zeta,
                 params.k_elastic,
-                // The GPU kernel adds the Ericksen stress and 2 Tr[QH] Q, so the CPU
+                // The GPU kernel adds the Ericksen stress and 2 Tr[QH] Q. The CPU
                 // reference it is measured against takes the Full model too.
                 volterra_fd::StressModel::Full,
                 &bnd,
@@ -587,7 +586,7 @@ fn phase_validate() -> Result<(), Box<dyn std::error::Error>> {
                 &p_aux, &zero_v, &zero_v, &zero_s, &d_full, params.rho, params.eta, &p_seed,
             )?;
             // A division cannot come out bit for bit when the compiler is free
-            // to contract the multiplies feeding it, so half an ulp is the
+            // to contract the multiplies feeding it. Half an ulp is the
             // floor here, against the full condition's 18.75.
             all_ok &= report(
                 "apply_p_bc with no stress and no flow",
@@ -675,9 +674,9 @@ fn phase_step(steps: usize) -> Result<(), Box<dyn std::error::Error>> {
 
     let (q, u, p) = gpu.download(dev.stream())?;
     println!("sweep counts differed on {sweeps_differ} of {steps} steps");
-    // A whole field is compared against its own largest value, not element by
-    // element: an element near zero says nothing about whether two
-    // trajectories have parted, and the fields here span many orders.
+    // A whole field is compared against its own largest value. An element near zero
+    // says nothing about whether two trajectories have parted, and the
+    // fields here span many orders.
     let relative = |a: &[f64], b: &[f64]| -> (f64, f64) {
         let scale = a.iter().fold(0.0_f64, |m, v| m.max(v.abs())).max(1e-300);
         let worst = a
@@ -739,7 +738,7 @@ fn random_theta_ic(
 ///
 /// The CPU side is `volterra_fd` as the braid runs use it. At 100x100
 /// that is the serial path: `par_gate::PAR_THRESHOLD` is 250,000 cells and the grid
-/// is 10,000, so rayon never engages.
+/// is 10,000. Rayon never engages.
 fn phase_time(steps: usize) -> Result<(), Box<dyn std::error::Error>> {
     let dev = Device::new(0)?;
     let bnd = boundary::circular_boundary(LX, LX);
@@ -755,7 +754,7 @@ fn phase_time(steps: usize) -> Result<(), Box<dyn std::error::Error>> {
         st
     };
 
-    // Warm up both, so neither pays a first-touch cost inside the timing.
+    // Warm up both to keep first-touch cost out of the timing.
     {
         let mut w = fresh();
         for _ in 0..64 {
@@ -791,7 +790,7 @@ fn phase_time(steps: usize) -> Result<(), Box<dyn std::error::Error>> {
         for _ in 0..steps {
             dev.step(&mut gpu, &d_bnd, &sp, target)?;
         }
-        // Reading a field back forces the queue to drain, so the timing covers
+        // Reading a field back forces the queue to drain. The timing then covers
         // all the queued work.
         let _ = gpu.download(dev.stream())?;
         gpu_times.push(t1.elapsed().as_secs_f64());
@@ -824,10 +823,10 @@ fn phase_time(steps: usize) -> Result<(), Box<dyn std::error::Error>> {
 /// Many configurations at once, one stream each.
 ///
 /// This is the shape the work actually has. One 100x100 grid is 10,000 cells
-/// and leaves most of the device idle, so a single run is bound by launch
+/// and leaves most of the device idle. A single run is bound by launch
 /// latency. A sweep over `q` and seeds has as many
 /// independent runs as the sweep is wide, and they share nothing but the
-/// boundary, so they can be in flight together.
+/// boundary and can be in flight together.
 fn phase_batch(runs: usize, steps: usize) -> Result<(), Box<dyn std::error::Error>> {
     let dev = Device::new(0)?;
     let bnd = boundary::circular_boundary(LX, LX);
@@ -887,7 +886,7 @@ fn phase_batch(runs: usize, steps: usize) -> Result<(), Box<dyn std::error::Erro
     );
 
     // The comparison a sweep deserves. `volterra_fd` is single threaded at
-    // this grid size, so a sweep on the CPU runs its configurations in parallel
+    // this grid size. A sweep on the CPU runs its configurations in parallel
     // processes across the cores. Comparing a
     // batched device against one core would flatter the device by the core
     // count.
@@ -919,7 +918,7 @@ fn phase_batch(runs: usize, steps: usize) -> Result<(), Box<dyn std::error::Erro
 }
 
 /// The golden trajectory end to end on the device, writing the same frames
-/// `fd` writes, so the published braid can be extracted from them.
+/// `fd` writes, from which the published braid can be extracted.
 ///
 /// The topology is what the paper claims and what the CPU run reproduces. A
 /// device that agrees to `1e-15` for five thousand steps says nothing on its

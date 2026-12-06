@@ -2,7 +2,7 @@
 //! FIRE minimiser, both scored against open-Qmin's own residual quantity
 //! (`force_max_metric`, `sqrt(sum_i |f_i|^2) / N`), from the same kind of
 //! initial condition open-Qmin uses by default: a fully randomised director
-//! field at the analytic bulk equilibrium magnitude S0, not a small
+//! field at the analytic bulk equilibrium magnitude S0, far from a small
 //! perturbation around Q=0.
 //!
 //! This replaces the informal per-element `max|dQ/dt|` metric used in the

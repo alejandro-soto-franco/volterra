@@ -24,16 +24,16 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path.home() / ".claude/skills/comparison-panel-video"))
-# panelkit lives outside the repository, in a Claude skill directory added to
-# sys.path above at run time, so it has no fixed location a search path can
-# name across checkouts.
+# panelkit lives outside the repository, in a skill directory added to
+# sys.path above at run time. It has no fixed location a search path can name
+# across checkouts.
 from panelkit import apply_style, encode, render_frames  # noqa: E402  # pyrefly: ignore[missing-import]
 
 CHARACTER_MAP = "viridis"
 # The scalar order parameter has its own convention in this project: white where
-# the nematic is ordered, green where it melts, so a defect core reads as a green
-# spot against a white bulk. Viridis belongs to the winding character and
-# would be read as the same quantity, so this map avoids it.
+# the nematic is ordered, green where it melts: a defect core reads as a green
+# spot against a white bulk. Viridis belongs to the winding character, and
+# reusing it here would read as the same quantity.
 ORDER_LOW = "#1a9a3a"
 ORDER_HIGH = "#ffffff"
 FLOW = "#000000"
@@ -71,7 +71,7 @@ def interior(field, margin, axis_radius, fill=0.0):
     fully opaque: filling a mask with it wraps the box in an opaque shell.
     """
     out = field.copy()
-    # `out[-0:]` is the whole array, so a zero margin would blank the field.
+    # `out[-0:]` is the whole array: a zero margin would blank the field.
     if margin > 0:
         out[:margin] = out[-margin:] = fill
         out[:, :margin] = out[:, -margin:] = fill
@@ -122,8 +122,8 @@ def render_panels(frames, margin, axis_radius, stride=4, size=(1700, 1700)):
         plotter = pv.Plotter(off_screen=True, window_size=list(size))
         plotter.set_background("#ffffff")
 
-        # The nematic, rendered as a volume and not a shell, so the texture
-        # is visible everywhere. Kept faint: it is the medium the loop sits in,
+        # The nematic, rendered as a volume so the texture is visible
+        # everywhere. Kept faint: it is the medium the loop sits in,
         # and an opaque one would hide the loop entirely.
         if fr["order"] is not None:
             order = np.clip(fr["order"] / max(fr["order"].max(), 1e-12), 0.0, 1.0)
@@ -159,11 +159,10 @@ def render_panels(frames, margin, axis_radius, stride=4, size=(1700, 1700)):
                              specular=0.4, show_scalar_bar=False)
 
         # The nematic itself, as rods. A director is apolar, so the glyph is a
-        # cylinder and not an arrow, and the sign the eigensolver returns
-        # does not matter. Coloured on the house convention for S, white where
-        # the nematic is ordered and green where it melts, so a core reads as a
-        # patch of green rods. White rods stay legible against white because the
-        # lighting shades them.
+        # cylinder, and the sign the eigensolver returns is immaterial. Coloured
+        # on the house convention for S, white where the nematic is ordered and
+        # green where it melts: a core reads as a patch of green rods. White
+        # rods stay legible against white because the lighting shades them.
         if fr["director"] is not None and fr["order"] is not None:
             step = max(1, stride)
             sl = slice(margin, n - margin, step)
@@ -228,8 +227,8 @@ def series(frames):
             for key in ("length", "curvature", "reference", "displacement"):
                 out[key].append(np.nan)
             continue
-        # `ring` is set only alongside `previous` and `origin`, in the same
-        # `if loops:` branch above, so both are arrays here.
+        # Both are arrays here because `ring` is set only alongside `previous`
+        # and `origin`, in the same `if loops:` branch above.
         assert previous is not None and origin is not None
         out["length"].append(ring["length"])
         out["curvature"].append(ring["mean_curvature"])
@@ -271,9 +270,9 @@ def build(run_dir: Path, out: Path, margin: int, axis_radius: float, stride: int
     bar.set_ticks([-1, 0, 1])
     bar.set_ticklabels([r"$-1$, triradius", r"$0$, twist", r"$+1$, comet"])
     # matplotlib-stubs types Colorbar.outline as the Spines container class
-    # (a MutableMapping), not the single Spine instance matplotlib
-    # actually assigns at runtime, so its __getattr__ fallback resolves
-    # set_edgecolor to a Spine value and not the real bound method.
+    # (a MutableMapping) where matplotlib assigns a single Spine instance at
+    # runtime. Its __getattr__ fallback therefore resolves set_edgecolor to a
+    # Spine value in place of the real bound method.
     bar.outline.set_edgecolor("#000000")  # pyrefly: ignore[not-callable]
     bar_ax.set_title(r"winding character $\cos\beta$", fontsize=13, pad=6)
 
@@ -286,10 +285,9 @@ def build(run_dir: Path, out: Path, margin: int, axis_radius: float, stride: int
 
         ax_3d.imshow(images[k])
         ax_3d.set_axis_off()
-        # The colour bar names the loop's colouring. These are the other two
-        # things in the panel, and without a line saying so the grey curves are
-        # unreadable. The panel has no room for a caption and the house style does not take
-        # one, so a legend names them.
+        # The colour bar names the loop's colouring. A legend names the other
+        # two things in the panel, which the grey curves leave unreadable
+        # otherwise. The panel has no room for a caption.
         ax_3d.legend(
             handles=[
                 Patch(facecolor="#e8eaec", edgecolor="#000000",

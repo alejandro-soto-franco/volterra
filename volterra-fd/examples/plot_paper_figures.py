@@ -21,9 +21,9 @@ from pathlib import Path
 import matplotlib
 # The PDF backend loses the minus sign from every negative number while
 # `text.usetex` is on. It subsets the Type 1 Computer Modern fonts itself and
-# the subset drops the CMSY minus, so a tick at -100 sets as 100 and
+# the subset drops the CMSY minus; a tick at -100 sets as 100 and
 # a label of $-1/2$ as a gap. The PGF backend runs LaTeX over the figure
-# instead and keeps it. The Agg path was never affected, so a PNG of the same
+# and keeps the minus. The Agg path is unaffected; a PNG of the same
 # figure looks right and hides the fault.
 matplotlib.use("pgf")
 import matplotlib.pyplot as plt
@@ -116,7 +116,7 @@ def fig3(runs, out):
         frames = sorted(int(f.stem.split("_")[1]) for f in run.glob("q_*.npy"))
         if len(frames) >= 4:
             dt = cfg["params"]["dt"]
-            # One orbit period apart, so the pair shows the same field, as in
+            # One orbit period apart; the pair shows the same field, as in
             # the paper's own "two snapshots taken at the same phase of the
             # motion". A pair chosen by position in the run lands at an
             # arbitrary phase and the two look unrelated.
@@ -175,8 +175,8 @@ def fig4(runs, out):
         ax.set_title(rf"$\ell_a = {ell_a(cfg):.1f}$", fontsize=14)
 
         # The final advected curve, inset. The digits in the glob matter:
-        # `line_*.csv` also takes `line_lengths.csv`, which sorts last, and the
-        # inset drew the length table as though it were a curve.
+        # `line_*.csv` also matches `line_lengths.csv`, which sorts last and
+        # would be drawn as a curve.
         pts = sorted(run.glob("line_[0-9]*.csv"))
         if pts:
             p = np.array([[float(v) for v in l.split(",")]
@@ -184,7 +184,7 @@ def fig4(runs, out):
             axi = ax.inset_axes((0.58, 0.08, 0.38, 0.42))
             lxx, lyy = cfg["params"]["lx"], cfg["params"]["ly"]
             first = p[p[:, 0] == 0]
-            # Break the polyline where it wraps, so the seam draws no chord.
+            # Break the polyline where it wraps; the seam then draws no chord.
             cut = (np.abs(np.diff(first[:, 1])) > 0.5 * lxx) | \
                   (np.abs(np.diff(first[:, 2])) > 0.5 * lyy)
             idx = np.where(cut)[0] + 1

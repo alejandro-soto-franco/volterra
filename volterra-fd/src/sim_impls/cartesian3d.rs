@@ -91,7 +91,7 @@ pub struct WetState3D {
 ///
 /// The dry stepper solves no flow and advects nothing. This one solves the
 /// steady Stokes problem driven by the active stress `-zeta Q` at every step and
-/// hands the velocity to the Beris–Edwards right-hand side, so the texture is
+/// hands the velocity to the Beris–Edwards right-hand side. The texture is
 /// advected and sheared by a flow its own activity generates. Switching the
 /// activity off returns the dry stepper exactly, as
 /// `tests/wet_3d.rs` asserts.

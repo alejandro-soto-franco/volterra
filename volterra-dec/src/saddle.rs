@@ -1,10 +1,10 @@
 //! MINRES against a Riesz-map block preconditioner, for the symmetric
 //! indefinite saddle point of the bounded three-dimensional Stokes solver.
 //!
-//! The direct sparse LU is exact and its memory grows fastest, and that
+//! The direct sparse LU is exact and its memory grows fastest. That
 //! sets the ceiling on chamber resolution. The pressure is the slowest quantity
-//! in the validation sequence and converges in the largest cell dimension, so a
-//! thin chamber needs the in-plane mesh refined with the depth, and that is the
+//! in the validation sequence and converges in the largest cell dimension. Hence a
+//! thin chamber needs the in-plane mesh refined with the depth. That is the
 //! regime the factorisation cannot reach.
 //!
 //! # Preconditioner
@@ -12,21 +12,21 @@
 //! The saddle point is well posed in the natural norms of the de Rham complex:
 //! `H(curl)` for the vorticity, `H(div)` for the velocity and `L2` for the
 //! pressure. The Riesz map in those norms is therefore the preconditioner the
-//! formulation asks for, and it has no parameter to tune:
+//! formulation asks for. It has no parameter to tune:
 //!
 //! ```text
 //! P_w = M1 + d1^T M2 d1        P_u = M2 + d2^T M3 d2        P_p = M3
 //! ```
 //!
-//! Each block is symmetric positive definite, so each may be inverted by a
+//! Each block is symmetric positive definite. Therefore each may be inverted by a
 //! sparse Cholesky. That is far cheaper than the coupled indefinite
 //! factorisation because the blocks are smaller and definite. The diagonal of
 //! the same blocks is the cheap alternative, whose memory is linear and whose
 //! iteration count is not mesh independent. Both are offered and both are
-//! measured, so the choice rests on iteration counts.
+//! measured. Thus the choice rests on iteration counts.
 //!
 //! Replacing the block solves with multigrid is what makes the iteration count
-//! mesh independent in memory as well as in count, and it sits behind this same
+//! mesh independent in memory as well as in count. It sits behind this same
 //! interface.
 
 use faer::linalg::solvers::SolveCore;
@@ -46,7 +46,7 @@ impl SymOperator {
     /// Build from triplets.
     ///
     /// Duplicate entries are kept and add up when the operator is applied. The
-    /// assembly emits them by the thousand, so merging would cost a sort for
+    /// assembly emits them by the thousand. Hence merging would cost a sort for
     /// nothing: `apply` sums a row either way.
     pub fn from_triplets(n: usize, trip: &[(usize, usize, f64)]) -> Self {
         let mut counts = vec![0usize; n];
@@ -96,7 +96,7 @@ impl SymOperator {
 /// How the Riesz blocks are inverted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum RieszMode {
-    /// The diagonal of each block. Linear memory, and the iteration count grows
+    /// The diagonal of each block. Linear memory. The iteration count grows
     /// with the mesh.
     Jacobi,
     /// A sparse Cholesky of each block, applied exactly, with `H(curl)` on the
@@ -105,9 +105,9 @@ pub enum RieszMode {
     Exact,
     /// The same, with `L2` on the edges in place of `H(curl)`.
     ///
-    /// The `(1,1)` block of the saddle point is `-M1` exactly, so the `L2` norm
+    /// The `(1,1)` block of the saddle point is `-M1` exactly. Therefore the `L2` norm
     /// inverts it exactly. Whether that or the graph
-    /// norm gives the smaller iteration count is a measurement, and the answer
+    /// norm gives the smaller iteration count is a measurement. The answer
     /// is in `examples/stokes3d_minres.rs`.
     ExactMass,
 }
@@ -123,7 +123,7 @@ impl RieszMode {
 pub enum Riesz {
     /// Reciprocal diagonal of the whole block-diagonal operator.
     Jacobi(Vec<f64>),
-    /// Exact solves on the vorticity and velocity blocks, and the reciprocal of
+    /// Exact solves on the vorticity and velocity blocks. The reciprocal of
     /// the pressure block, already diagonal.
     Exact {
         w: faer::sparse::linalg::solvers::Llt<usize, f64>,

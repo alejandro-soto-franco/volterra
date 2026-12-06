@@ -75,7 +75,7 @@ fn main() {
         let un = m2_norm(&m2, &exact);
         let rel = m2_norm(&m2, &err) / un;
         let slip = flow.wall_slip(solver.mesh());
-        // The L2 velocity scale, as a velocity and not a flux norm.
+        // The L2 velocity scale, as a velocity norm.
         let scale = un / solver.mesh().volume().sqrt();
         let rate = prev.map_or(f64::NAN, |(h0, e0)| {
             (e0 / rel).ln() / (h0 / (1.0 / n as f64)).ln()
@@ -151,7 +151,7 @@ fn main() {
         let exact =
             mesh.flux_dofs(|x: [f64; 3]| [0.0, 0.0, duct_profile(x[0], x[1], a, b, g, veta)]);
         // The plug of equal flow rate: free slip on the side walls answers this
-        // shape and not the parabolic one.
+        // shape; the parabolic profile has a different rate.
         let mut q = 0.0;
         for (fi, e) in exact.iter().enumerate() {
             if mesh.is_boundary_face(fi) && mesh.face_centroid(fi)[2] < 1e-12 {

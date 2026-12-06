@@ -5,8 +5,7 @@ Covariant active nematics simulation on Riemannian manifolds, in Rust.
 [![crates.io](https://img.shields.io/crates/v/volterra.svg)](https://crates.io/crates/volterra)
 [![docs.rs](https://docs.rs/volterra/badge.svg)](https://docs.rs/volterra)
 
-This facade crate re-exports the volterra workspace, so downstream
-users depend on a single crate.
+This facade crate re-exports the volterra workspace as a single dependency.
 
 ## Overview
 

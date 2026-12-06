@@ -57,8 +57,8 @@ BRAID_TRACKER = FD_DIR / "braid_tracker.py"
 WINDOW = slice(80, 140)
 
 # fpg=10 makes the 60-frame window (frames 80-139) contain exactly 6 crossings, an
-# integer number of braid periods (3 for golden, 1 for silver), so each window
-# word reduces cleanly to the analytic braid.
+# integer number of braid periods (3 for golden, 1 for silver). Each window
+# word then reduces to the analytic braid.
 CONFIGS = {
     "golden": dict(n=3, codes=[-2, 1], fpg=10, periods=8),
     "silver": dict(n=4, codes=[3, 1, 2, -3, -1, -2], fpg=10, periods=3),
@@ -146,8 +146,8 @@ def circular_mask():
 
 # disk_orbit braids along the grid-y axis, the axis braid_tracker.py
 # reads (it stores X<-y, Y<-x at lines 283-286 and orders by X). volterra orders
-# by its first coordinate, so we feed it the swapped (grid-y, grid-x) so both
-# read the same braid axis with the sign taken from grid-x.
+# by its first coordinate and receives the swapped (grid-y, grid-x). Both
+# then read the same braid axis with the sign taken from grid-x.
 def write_fixture(qdir: pathlib.Path, frames_points):
     qdir.mkdir(parents=True, exist_ok=True)
     for i, pts in enumerate(frames_points):
@@ -157,7 +157,7 @@ def write_fixture(qdir: pathlib.Path, frames_points):
 
 def parse_out_txt(path: pathlib.Path):
     # braid_tracker.py writes "sigma_K" or "sigma_K^-1" (its f-string `^{-1}`
-    # evaluates the field {-1} to the integer -1, so there are no braces).
+    # evaluates the field {-1} to the integer -1 and has no braces).
     codes = []
     pat = re.compile(r"sigma_(\d+)(\^-1)?")
     for line in path.read_text().splitlines():
@@ -264,8 +264,8 @@ def compare_config(name: str, cfg: dict, mask, run_real: bool) -> int:
         fails += 1
 
     # Braiding analytics: each window word, reduced to its period, should have
-    # the analytic topological entropy (a conjugacy invariant, so a mirrored
-    # sign convention gives the same entropy).
+    # the analytic topological entropy. Entropy is a conjugacy invariant and is
+    # the same under a mirrored sign convention.
     for label, seq in (("braid_tracker.py", real_codes), ("volterra", vol_codes)):
         per = cyclic_period(seq)
         h = v2.topological_entropy(n, per) if per else 0.0

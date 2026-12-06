@@ -26,9 +26,9 @@
 //! Pe = (L / als)^2 = zeta L^2 / K        epsilon = ncl / L
 //! ```
 //!
-//! The three are the same two numbers in different units, so one set of state
+//! The three are the same two numbers in different units. Hence one set of state
 //! suffices. [`NematicParams`] stores the dimensional set, which every kernel
-//! reads, and every other form is a constructor into it or an accessor out of it.
+//! reads. Every other form is a constructor into it or an accessor out of it.
 //! Nothing is converted per step.
 //!
 //! ## Cubic-term conventions
@@ -46,9 +46,9 @@
 //! ```
 //!
 //! Two differences matter. The cubic coefficient is `2 c_landau` against
-//! the reference's `C`, so `c_landau = C / 2`. The rotor model also folds half the
-//! activity into the linear term, and the reference puts activity in the stress
-//! alone. [`NematicParams::to_rotor_convention`] performs both corrections, so a
+//! the reference's `C`. Therefore `c_landau = C / 2`. The rotor model also folds half the
+//! activity into the linear term. The reference puts activity in the stress
+//! alone. [`NematicParams::to_rotor_convention`] performs both corrections. Thus a
 //! caller cannot get them wrong by hand.
 
 use serde::{Deserialize, Serialize};
@@ -145,7 +145,7 @@ impl NematicParams {
 
     /// The nondimensional form: activity and core size against the domain.
     ///
-    /// `pe = (domain / als)^2` and `epsilon = ncl / domain`, so this is the
+    /// `pe = (domain / als)^2` and `epsilon = ncl / domain`. Hence this is the
     /// length-scale pair rescaled. The remaining constants take the values above,
     /// since the nondimensional groups do not fix them and a comparison wants them
     /// equal.
@@ -224,10 +224,10 @@ impl NematicParams {
     }
 
     /// The paper's own dimensionless lengths, both divided by the square root of
-    /// the confined area and not by the grid side.
+    /// the confined area.
     ///
     /// The plotting script behind Fig 7 uses `sqrt(A_sys) = 0.764031 L` for the
-    /// nephroid, so passing the interior cell count of the run reproduces
+    /// nephroid. Therefore passing the interior cell count of the run reproduces
     /// its axes, and passing the mesh's own area does the same for a mesh.
     pub fn paper_lengths(&self, area: f64) -> (f64, f64) {
         let s = area.sqrt();
@@ -236,9 +236,9 @@ impl NematicParams {
 
     /// The same physics with the activity removed, for a passive relaxation.
     ///
-    /// The reference does this too, by setting `consts_dict["zeta"] = 0`, and it is
-    /// the cheapest configuration to compare two discretisations in: no flow, so
-    /// no Stokes solve and no advection, and the equilibrium is set by the
+    /// The reference does this too, by setting `consts_dict["zeta"] = 0`. It is
+    /// the cheapest configuration to compare two discretisations in: no flow.
+    /// Thus no Stokes solve and no advection. The equilibrium is set by the
     /// anchoring and the elasticity alone.
     pub fn passive(&self) -> Self {
         Self { zeta: 0.0, ..*self }
@@ -246,11 +246,11 @@ impl NematicParams {
 
     /// Diffusive stability limit for an explicit step of the Q relaxation.
     ///
-    /// The elastic term relaxes at `K / gamma` per unit area, so an explicit step
+    /// The elastic term relaxes at `K / gamma` per unit area. Hence an explicit step
     /// on a mesh of smallest edge `h` needs `dt < gamma h^2 / (4 K)`. At the reference's
-    /// constants and `h = 1` that is `1.5e-3`, and its `dt = 1e-4` sits a factor of
-    /// fifteen inside it. A graded mesh has a much smaller `h` at the cusp, and
-    /// this limit decides whether the same `dt` is usable there.
+    /// constants and `h = 1` that is `1.5e-3`. Its `dt = 1e-4` sits a factor of
+    /// fifteen inside it. A graded mesh has a much smaller `h` at the cusp.
+    /// This limit decides whether the same `dt` is usable there.
     pub fn q_diffusive_dt_limit(&self, h_min: f64) -> f64 {
         self.gamma * h_min * h_min / (4.0 * self.k_frank)
     }
@@ -305,8 +305,8 @@ mod tests {
 
     #[test]
     fn nondimensional_and_length_scales_agree() {
-        // The nondimensional pair is the length-scale pair measured against the domain, so
-        // going out and back has to land on the same dimensional constants.
+        // The nondimensional pair is the length-scale pair measured against the domain.
+        // Therefore going out and back has to land on the same dimensional constants.
         let domain = 100.0;
         for (als, ncl) in [(1.0, 9.0), (1.5, 2.0), (2.8, 4.6)] {
             let a = NematicParams::from_length_scales(als, ncl, domain as usize);
@@ -365,7 +365,7 @@ mod tests {
         assert!(p.dt < p.q_diffusive_dt_limit(1.0));
         assert!(p.dt < p.viscous_dt_limit(1.0));
         // And at the cusp scale of a d = 0.99 mesh the diffusive limit is far
-        // below it, so an implicit step is needed there.
+        // below it. Thus an implicit step is needed there.
         assert!(p.q_diffusive_dt_limit(1e-3) < p.dt);
     }
 }

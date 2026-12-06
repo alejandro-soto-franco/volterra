@@ -20,6 +20,6 @@ license = { text = "MIT" }
 features = []
 manifest-path = "Cargo.toml"
 module-name = "volterra.volterra"
-# Mixed layout: the package directory ships the stubs and `py.typed` beside the
-# extension, so an installed wheel is typed.
+# Mixed layout: shipping the stubs and `py.typed` beside the extension types an
+# installed wheel.
 python-source = "python"

@@ -44,8 +44,8 @@ fn read_frame(path: &Path) -> Result<(Vec<f64>, Vec<f64>), Box<dyn Error>> {
             continue;
         };
         // Naming the file matters: pointed at a run still in flight, this hits
-        // the frame currently being written, and the failure should say so and
-        // not read as a diverged field.
+        // the frame currently being written, and the failure should say so
+        // where a diverged field would otherwise be suspected.
         let parse = |t: &str| -> Result<f64, Box<dyn Error>> {
             t.parse::<f64>()
                 .map_err(|e| format!("{}: {e} on {t:?}", path.display()).into())
@@ -107,10 +107,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     for (i, f) in frames.iter().enumerate() {
         let (qxx, qxy) = match read_frame(f) {
             Ok(v) => v,
-            // Only the newest frame is allowed to be unreadable, and only
-            // because pointing this at a run still in flight catches the frame
-            // being written. Anywhere earlier, an unreadable frame is a
-            // corrupted one and the run should be looked at, not analysed.
+            // Only the newest frame may be unreadable, because pointing this at a
+            // run still in flight catches the frame being written. An unreadable
+            // frame anywhere earlier is corrupted and the run needs inspection
+            // before any analysis.
             Err(e) if i + 1 == frames.len() => {
                 println!("  dropping the newest frame, still being written: {e}");
                 frames.pop();
@@ -185,7 +185,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     );
 
     // Where the negatives sit over the trailing half. A cusp-pinned defect
-    // barely moves, so a large spread is evidence against pinning.
+    // barely moves, and a large spread is evidence against pinning.
     let tail = &negative[negative.len() / 2..];
     let centre = (lx as f64 / 2.0 - 1.0, ly as f64 / 2.0 - 1.0);
     let radii: Vec<f64> = tail
@@ -210,9 +210,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     //
     // The default is the longest stable-count stretch past the initial
     // transient. The latest stretch can be a short tail that happens to end
-    // the run, so it is not used. Ties go to the later stretch.
+    // the run and is excluded. Ties go to the later stretch.
     //
-    // --bridge-interruptions instead keeps every post-transient frame whose
+    // --bridge-interruptions keeps every post-transient frame whose
     // count equals the modal count and drops the rest. arXiv:2503.10880 reports
     // most epitrochoid braids as interrupted, each +1/2 defect being
     // pair-annihilated at a cusp and re-emitted at the same place a moment
@@ -270,11 +270,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     report_period(window);
 
     // The braid word depends on the projection direction; the topological
-    // entropy of a genuinely pseudo-Anosov stirring does not, as long as the
+    // entropy of a pseudo-Anosov stirring does not, as long as the
     // projection is generic. A degenerate direction, one along which two
     // strands stay nearly collinear, drops crossings and reads low. Scanning
     // the angle separates the two: a real braid keeps its entropy over a range
-    // of angles, and an artefact of one projection does not.
+    // of angles, and an artefact of one projection changes with the angle.
     if args.iter().any(|a| a == "--axis-scan") {
         println!("  projection scan (angle, period length, entropy per period):");
         for k in 0..12 {
@@ -350,9 +350,9 @@ fn format_word(w: &BraidWord) -> String {
 
 /// Rotate a frame's defect positions by `theta` about the origin.
 ///
-/// `extract_braidword` projects onto the first coordinate, so rotating the
-/// positions is how the projection direction is chosen. Tracking is by distance
-/// and so is unaffected.
+/// `extract_braidword` projects onto the first coordinate, and rotating the
+/// positions chooses the projection direction. Tracking is by distance
+/// and is unaffected.
 fn rotate(frame: &[Defect], theta: f64) -> Vec<Defect> {
     let (s, c) = theta.sin_cos();
     frame
@@ -366,11 +366,11 @@ fn rotate(frame: &[Defect], theta: f64) -> Vec<Defect> {
 
 /// Report the dominant period of the defect configuration, in frames.
 ///
-/// Braid extraction is only as good as the sampling: a braid word is read from
-/// the order of the strands changing, so a run sampled at four frames per
+/// Braid extraction is only as good as the sampling. A braid word is read from
+/// the order of the strands changing, and a run sampled at four frames per
 /// period cannot resolve a period with four generators, however long the
-/// run is. This measures the period without tracking anything, so it is
-/// independent of the extraction it is there to qualify.
+/// run is. This measures the period without tracking anything and is
+/// independent of the extraction it qualifies.
 ///
 /// The observable is the mean pairwise distance among the `+1/2` defects. It is
 /// invariant under relabelling them and so needs no worldlines. Its
@@ -414,10 +414,10 @@ fn report_period(window: &[Vec<Defect>]) {
             / norm
     };
 
-    // Local maxima, not the single largest. A periodic signal autocorrelates at
+    // Local maxima of the autocorrelation. A periodic signal autocorrelates at
     // its period and at every multiple, and a fast component riding on a slow
-    // orbit can outrank the orbit itself; reporting the strongest few peaks
-    // lets the fundamental be recognised and not guessed.
+    // orbit can outrank the orbit itself. Reporting the strongest few peaks
+    // lets the fundamental be recognised.
     let mut peaks: Vec<(usize, f64)> = (3..max_lag.saturating_sub(1))
         .filter(|&lag| r_at(lag) > r_at(lag - 1) && r_at(lag) >= r_at(lag + 1))
         .map(|lag| (lag, r_at(lag)))

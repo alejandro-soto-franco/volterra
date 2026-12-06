@@ -4,7 +4,7 @@
 //! of Q points along +x, towards the tail where the director runs straight, and
 //! the rounded head lies along -x. The wet solver forces the flow with
 //! `-zeta_eff div Q`, the active stress `-zeta_eff Q` every volterra solver
-//! uses, so a positive activity drives the core towards its head, the
+//! uses. A positive activity drives the core towards its head, the
 //! extensile sense, and a negative one towards its tail, the contractile sense.
 //! Without activity the core stays where it is.
 
@@ -17,7 +17,7 @@ fn plus_half() -> QField2D {
     let mut q = vec![[0.0; 2]; N * N];
     for i in 0..N {
         for j in 0..N {
-            // Off-node, so the core sits inside one plaquette.
+            // Off-node: the core sits inside one plaquette.
             let x = i as f64 - N as f64 / 2.0 + 0.5;
             let y = j as f64 - N as f64 / 2.0 + 0.5;
             let theta = y.atan2(x) / 2.0;

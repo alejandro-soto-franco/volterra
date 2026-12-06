@@ -153,8 +153,8 @@ def test_the_run_is_deterministic():
 
 
 def test_the_two_wall_conditions_give_different_flows():
-    """The clamped wall adds dpsi/dn = 0 to the simply supported one, so the same
-    field drives a different flow through it.
+    """The clamped wall adds dpsi/dn = 0 to the simply supported one. The same
+    field therefore drives a different flow through it.
 
     The difference is what the test asserts. Which wall gives the larger mean
     speed is a property of the case and no invariant: on a nephroid at
@@ -170,7 +170,7 @@ def test_the_two_wall_conditions_give_different_flows():
 
         u_slow = np.linalg.norm(slow.velocity, axis=1)
         u_fast = np.linalg.norm(fast.velocity, axis=1)
-        # A large fraction of the flow, not a nudge.
+        # A large fraction of the flow.
         assert np.abs(u_fast - u_slow).max() > 0.1 * u_slow.max(), f"seed {seed}"
     assert run_on(m, wall="noslip").wall == "noslip"
     assert run_on(m, wall="freeslip").wall == "freeslip"
@@ -181,7 +181,7 @@ def test_a_free_slip_wall_lets_the_fluid_move_along_it():
     r = run_on(m, wall="freeslip")
     r.step(3)
     nb = m.n_boundary
-    # psi = 0 pins the normal component, so the wall vertices are still pinned.
+    # psi = 0 pins the normal component: the wall vertices are still pinned.
     # The two conditions differ in the layer of interior vertices next to the
     # wall, where the clamped form also sets the normal derivative.
     interior = np.linalg.norm(r.velocity[nb:], axis=1)
@@ -230,7 +230,7 @@ def test_a_field_can_be_set_and_read_back():
     q[m.n_boundary:] *= 0.5
     r.set_q(q)
     assert np.allclose(r.q[m.n_boundary:], q[m.n_boundary:], atol=1e-12)
-    # The wall is re-imposed and not taken from the array.
+    # The wall is re-imposed from the anchoring and overrides the array.
     assert np.allclose(r.q[:m.n_boundary],
                        m.anchoring_q(1.0, r.params()["s0"]), atol=1e-12)
 
@@ -329,7 +329,7 @@ def test_the_run_hands_back_its_own_mesh():
 
 
 def test_a_runaway_field_raises_rather_than_being_handed_back():
-    """A saturated field is a fixed point of the semi-implicit solve, so the
+    """A saturated field is a fixed point of the semi-implicit solve: the
     change per step reads zero once it has run away and finiteness alone catches
     nothing. The bound is on the order parameter against the equilibrium the
     Landau potential sets, and the error names the step and the worst vertex."""
@@ -343,8 +343,8 @@ def test_a_runaway_field_raises_rather_than_being_handed_back():
 
 
 def test_the_scheme_is_stable_across_a_wide_range_of_timestep():
-    """The Frank term is implicit, so the step is bounded by accuracy and not
-    by the smallest element. On a graded cusped mesh whose smallest element is a
+    """The Frank term is implicit: accuracy alone bounds the step.
+    On a graded cusped mesh whose smallest element is a
     fortieth of the bulk, the order parameter stays at its equilibrium scale from
     1e-3 through 0.2, where an explicit scheme would be limited by the smallest
     element. At 1e-3 to 5e-2 it has settled on the equilibrium value of 1 by 150

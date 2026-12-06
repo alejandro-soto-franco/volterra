@@ -100,8 +100,8 @@ fn random_director(q: &mut [f64], s0: f64, lx: usize, ly: usize, rng: &mut StdRn
 /// The second initial condition of Mitchell et al.'s Fig. 5, whose red curve
 /// "is the entropy resulting from a nearly uniform initial director field" and
 /// finds none of the periodic orbit the black curve does. The amplitude is in
-/// units of pi, so `1.0` is the plain random field and the paper's case is a
-/// few per cent.
+/// units of pi. The value `1.0` is the plain random field and the paper's case
+/// is a few per cent.
 fn uniform_director(q: &mut [f64], s0: f64, lx: usize, ly: usize, amp: f64, rng: &mut StdRng) {
     use std::f64::consts::PI;
     let base = PI * rng.random::<f64>();
@@ -120,10 +120,10 @@ fn uniform_director(q: &mut [f64], s0: f64, lx: usize, ly: usize, amp: f64, rng:
 ///
 /// Mitchell et al.'s Fig. 2(a) state has exactly this symmetry: its two `-1/2`
 /// defects sit at `(0, 0)` and `(L/2, L/2)` and its two `+1/2` defects at
-/// `(0, L/2)` and `(L/2, 0)`, so each species is one orbit of the translation.
+/// `(0, L/2)` and `(L/2, 0)`; each species is one orbit of the translation.
 /// Every operator in the scheme is translation-equivariant on the periodic
-/// lattice and the shift is a whole number of cells, so a field that starts
-/// with the symmetry keeps it exactly, and the run is confined to the symmetry
+/// lattice and the shift is a whole number of cells. A field that starts
+/// with the symmetry therefore keeps it exactly, and the run is confined to the symmetry
 /// class the target orbit lives in. A plain random field is not in that class
 /// and reaches the defect-free state instead.
 ///
@@ -223,7 +223,7 @@ fn main() -> std::io::Result<()> {
     let q_init = std::env::var("VP_Q_INIT").ok();
     let relax_steps: usize = env_or("VP_RELAX_STEPS", 0);
     // The one seeded-field parameter neither paper states. A `+1/2` defect
-    // self-propels along its own axis, so the far-field angle sets which way
+    // self-propels along its own axis. The far-field angle sets which way
     // each of the four starts moving and therefore which state the run reaches.
     let theta0: f64 = env_or::<f64>("VP_THETA0", 0.0) * std::f64::consts::PI;
     let uniform_amp: f64 = env_or("VP_UNIFORM_AMP", 0.05);
@@ -297,7 +297,7 @@ fn main() -> std::io::Result<()> {
         match ic.as_str() {
             // Mitchell et al. (2024) map the periodic orbit by continuation from a
             // state that already has two `+1/2` defects. A random field at the same
-            // parameters competes with a defect-free stationary state, so the orbit
+            // parameters competes with a defect-free stationary state. The orbit
             // needs a field that starts with the right defects.
             "seeded" | "fig2a" => {
                 let defects = if ic == "fig2a" {
@@ -371,7 +371,7 @@ fn main() -> std::io::Result<()> {
     for step in 0..=steps {
         if step > 0 {
             update_step_inner(&mut state, &params, &bnd, 1e-6);
-            // Only grad p enters the velocity update, so the gauge on a torus is
+            // Only grad p enters the velocity update. The gauge on a torus is
             // free; pinning the mean stops it drifting and keeps the
             // relative-change convergence test in `relax_pressure` meaningful.
             subtract_p_avg(&mut state.p, &bnd);
@@ -422,8 +422,8 @@ fn main() -> std::io::Result<()> {
         let qxx: Vec<f64> = (0..n).map(|i| state.q[i * 2]).collect();
         let qxy: Vec<f64> = (0..n).map(|i| state.q[i * 2 + 1]).collect();
         // The reference tracker's threshold scales with the Q amplitude; the
-        // Jacobian is quartic in Q, so a fixed fraction of `S_eq^4` transfers
-        // between the two `S` conventions unchanged.
+        // Jacobian is quartic in Q. A fixed fraction of `S_eq^4` therefore
+        // transfers between the two `S` conventions unchanged.
         let thresh = 0.05 * params.s0.powi(4);
         let ds: Vec<Defect> = detect_defects(&qxx, &qxy, lx, ly, thresh, &bnd.inside);
         let n_plus = ds.iter().filter(|d| d.charge > 0).count();
@@ -474,8 +474,8 @@ fn main() -> std::io::Result<()> {
         defects_out.flush()?;
         write_entropy(&out, &lines, dt, save_every, params.active_time(), false)?;
 
-        // Frames land on the observation cadence, so `VP_FRAME_EVERY` is only
-        // ever honoured at multiples of `VP_SAVE_EVERY`.
+        // Frames land on the observation cadence. `VP_FRAME_EVERY` is therefore
+        // honoured only at multiples of `VP_SAVE_EVERY`.
         if frame_every > 0 && step % frame_every == 0 {
             write_npy_2c(&out.join(format!("q_{step:08}.npy")), &state.q, lx, ly)?;
             write_npy_2c(&out.join(format!("u_{step:08}.npy")), &state.u, lx, ly)?;
@@ -526,7 +526,7 @@ fn main() -> std::io::Result<()> {
         }
     }
 
-    // The final write. Every observation already wrote one, so a run that is
+    // The final write. Every observation already wrote one; a run that is
     // stopped part way still leaves both files on disk.
     write_entropy(&out, &lines, dt, save_every, params.active_time(), true)?;
 
@@ -541,8 +541,8 @@ fn main() -> std::io::Result<()> {
 /// Read back a `(lx, ly, 2)` float64 C-order `.npy` this example wrote.
 ///
 /// Deliberately narrow: it accepts the header this file writes and refuses
-/// anything else. It does not parse the format in general, which could silently
-/// reinterpret a `f32` or a Fortran-ordered array as the state.
+/// anything else. A general parser could silently reinterpret a `f32` or a
+/// Fortran-ordered array as the state.
 fn read_npy_2c(path: &std::path::Path, lx: usize, ly: usize) -> std::io::Result<Vec<f64>> {
     use std::io::{Error, ErrorKind, Read};
     let mut f = std::io::BufReader::new(File::open(path)?);
@@ -575,11 +575,10 @@ fn read_npy_2c(path: &std::path::Path, lx: usize, ly: usize) -> std::io::Result<
 
 /// Write `line_lengths.csv` and `entropy.json` for the lines as they stand.
 ///
-/// Called at every observation, not only at the end. A material-line entropy is
-/// a fit to a history that is complete the moment the line saturates, so there
-/// is nothing to wait for, and a run that is stopped part way is exactly as
-/// informative about mixing as one that reaches its last step. Writing only on
-/// the way out threw that away.
+/// Called at every observation. A material-line entropy is a fit to a history
+/// that is complete the moment the line saturates. A run that is stopped part
+/// way is therefore as informative about mixing as one that reaches its last
+/// step.
 ///
 /// Both files are rewritten in full each time (a few thousand rows).
 fn write_entropy(

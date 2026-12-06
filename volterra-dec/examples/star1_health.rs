@@ -1,17 +1,16 @@
 //! Negative `star1` entries and obtuse triangles, per production geometry.
 //!
 //! `star1[e] = |dual edge| / |primal edge|` is the unique diagonal Hodge star on
-//! 1-forms in two dimensions, and it turns negative exactly when a triangle is
+//! 1-forms in two dimensions. It turns negative exactly when a triangle is
 //! obtuse. `cartan-mimetic`'s `local_star` is the replacement, consistent and
-//! positive definite at every degree, but `star1` is read in five files here, so
-//! swapping a diagonal `Vec<f64>` for a sparse matrix reaches far beyond the
+//! positive definite at every degree, but `star1` is read in five files here.
+//! Swapping a diagonal `Vec<f64>` for a sparse matrix reaches far beyond the
 //! Stokes solver.
 //!
 //! The spec therefore measures before it changes. A cusp is where a mesher
-//! produces an obtuse triangle, so the expectation is a positive count on the
-//! cusped families and zero on the circle. Whatever comes out goes into
-//! `2026-09-09-screened-stokes-and-mimetic-star-design.md` and decides whether
-//! the swap is needed at production resolution.
+//! produces an obtuse triangle. The expectation is a positive count on the
+//! cusped families and zero on the circle. The count decides whether the
+//! swap is needed at production resolution.
 
 use cartan_dec::Operators;
 use cartan_manifolds::euclidean::Euclidean;

@@ -6,7 +6,7 @@
 //! - A high-level [`PyBraidWord`] class (`volterra.BraidWord`) with `entropy()`,
 //!   `permutation()`, `from_frames(...)`, equality, and `repr`.
 //! - Plain-list free functions for differential testing against the reference
-//!   Python implementation (no numpy, no classes, so comparison is trivial):
+//!   Python implementation (no numpy and no classes, hence a trivial comparison):
 //!   `braid_detect_defects`, `braid_word_from_frames`, `braid_topological_entropy`.
 //!
 //! `frames` is a list of frames, each a list of `(x, y, charge)` triples; `codes`
@@ -138,8 +138,8 @@ impl PyBraidWord {
 ///
 /// `threshold` bounds the SADDLE-SPLAY quantity
 /// `d_x Qxy d_y Qxx - d_x Qxx d_y Qxy`, taken by central differences, as the
-/// reference implementation does to mark its defects. It is not an
-/// angle, and its scale follows the field's own gradients: the reference draws
+/// reference implementation does to mark its defects. Its scale follows the
+/// field's own gradients: the reference draws
 /// at `0.05 * S0`, about 0.07 for `S0 = sqrt 2`. Passing an angle such as
 /// `pi / 2` is 22 times too large and returns nothing on a smooth field while
 /// still firing on a noisy initial condition. The mistake then looks like
@@ -168,12 +168,12 @@ fn braid_detect_defects(
 
 /// Detect defects by the director's winding on an `nx * ny` grid.
 ///
-/// Sums the wrapped director increments round each contour, so a `+1/2` core
+/// Sums the wrapped director increments round each contour. A `+1/2` core
 /// returns a half turn and a `-1/2` core minus that. There is no threshold to
 /// choose: the sum is a topological quantity and takes one of a few values.
 ///
 /// **Memory layout.** `qxx[x * ny + y]` and `qxy[x * ny + y]` give the two
-/// independent components at grid cell `(x, y)`, so the flat arrays run with
+/// independent components at grid cell `(x, y)`. The flat arrays run with
 /// `x` as the slow index. A numpy array indexed `[row, column]` is transposed
 /// with respect to this: pass `numpy.ascontiguousarray(field.T).ravel()`, and
 /// `mask` in the same layout. Feeding the untransposed array returns positions
@@ -184,17 +184,15 @@ fn braid_detect_defects(
 /// of its corners are in.
 ///
 /// `dual` chooses the contour lattice. The default contours enclose the points
-/// at `(x + 1/2, y + 1/2)`, and a core sitting on a grid node then shares its
-/// singular corner between the contours around it, and reads twice the
+/// at `(x + 1/2, y + 1/2)`. A core sitting on a grid node then shares its
+/// singular corner between the contours around it and reads twice the
 /// charge. With `dual=True` the components are averaged over each 2 by 2 block
 /// first and the contours enclose the grid nodes, the setting for a
 /// field whose cores sit on grid points, such as an analytic test field. A
 /// solver's own output has cores in general position and wants the default.
 ///
 /// Returns one `(x, y, charge)` triple per detected defect, charge in half
-/// units: `+1` is a `+1/2` disclination and `+2` an integer `+1` core. Before
-/// September 2026 this returned the sign alone, so an integer core came back
-/// as a half.
+/// units: `+1` is a `+1/2` disclination and `+2` an integer `+1` core.
 #[pyfunction]
 #[pyo3(signature = (qxx, qxy, nx, ny, mask, dual = false))]
 fn braid_detect_defects_winding(

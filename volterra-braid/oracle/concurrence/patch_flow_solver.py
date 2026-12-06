@@ -49,12 +49,12 @@ PATCHES = [
     ("        run_active_nematic_sim(u, Q, p, boundary, bounds, consts_dict, runname)",
      "        np.savetxt(f'theta_ic_{runname}.txt', theta_initial)  # patched: matched IC for SP3\n"
      "        run_active_nematic_sim(u, Q, p, boundary, bounds, consts_dict, runname)"),
-    # snapshot cadence from env, so a comparison can match another solver's
+    # snapshot cadence from env: a comparison matches another solver's
     # frame spacing in place of the published 1000 steps
     ("        save_every_n_steps = 10 * jit_loops",
      "        save_every_n_steps = int(os.environ.get('FD_SAVE_EVERY', str(10 * jit_loops)))  # patched"),
     # the notebook display hook: a script run never reaches it and newer
-    # IPython no longer exports it from that module
+    # IPython does not export it from that module
     ("from IPython.core.display import display",
      "def display(*_a, **_k):  # patched: notebook display, unused in a script run\n    pass"),
     # epitrochoid geometry from env: the published sweep is per shape, and the

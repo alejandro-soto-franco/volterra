@@ -173,7 +173,7 @@ pub fn corotation_strain(
 
 /// The flow-aligning source `λ S D` of the Beris–Edwards equation, `S = 2|q|`.
 ///
-/// For an incompressible 2D flow `D = [[d_xx, d_xy], [d_xy, -d_xx]]`, so the
+/// For an incompressible 2D flow `D = [[d_xx, d_xy], [d_xy, -d_xx]]` the
 /// source is `(λ S d_xx, λ S d_xy)` in the `(q1, q2)` components. Applied only
 /// when [`ActiveNematicParams::backflow`] is set.
 pub fn strain_alignment(
@@ -348,7 +348,7 @@ fn bessel_k0(x: f64) -> f64 {
 /// ```
 ///
 /// The integral is truncated at `r_max = 6 ξ_l` (the K₀ kernel decays as
-/// `exp(-r/ξ_l)`, so the tail beyond 6ξ_l contributes < 2.5e-3 of the total).
+/// `exp(-r/ξ_l)`, and the tail beyond 6ξ_l contributes < 2.5e-3 of the total).
 /// Self-interaction (r = 0) is excluded since K₀(0) diverges: the singular
 /// part is integrable and represents the local self-energy, already
 /// captured by the Landau–de Gennes free energy. In practice this is handled
@@ -380,7 +380,7 @@ pub fn k0_convolution(q_rot: &QField2D, params: &ActiveNematicParams) -> QField2
 
             // Use half-open range -cutoff..cutoff to avoid double-counting the
             // Nyquist offset on a periodic grid (di=-N/2 and di=+N/2 are the same
-            // vertex, so using ..= would count it twice).
+            // vertex and ..= would count it twice).
             for di in -cutoff..cutoff {
                 let r_x = di as f64 * dx;
                 for dj in -cutoff..cutoff {
@@ -601,7 +601,7 @@ pub fn stokes_solve(q: &QField2D, params: &ActiveNematicParams) -> VelocityField
             }
             // Brinkman screening: with friction mu = eta / l^2 the curl of
             // eta lap u - mu u - grad p + F = 0 is eta lap^2 psi - mu lap psi =
-            // curl F, so the symbol is eta k^2 (k^2 + 1/l^2). No screening
+            // curl F. The symbol is eta k^2 (k^2 + 1/l^2). No screening
             // gives back eta k^4.
             let psi_hat = rhs / (eta * (k4 + k2 * inv_l2));
             // v̂_x = i k_y ψ̂, v̂_y = -i k_x ψ̂
@@ -1252,7 +1252,7 @@ mod tests {
     use approx::assert_abs_diff_eq;
 
     /// A transverse shear mode `q2 = A cos(k x)` gives the force `F_y = zeta A k
-    /// sin(k x)` with no pressure, so the Brinkman velocity is `u_y = zeta A k
+    /// sin(k x)` with no pressure and the Brinkman velocity is `u_y = zeta A k
     /// sin(k x) / (eta (k^2 + 1/l^2))` exactly, with and without screening.
     #[test]
     fn stokes_solve_matches_the_brinkman_symbol_on_a_shear_mode() {

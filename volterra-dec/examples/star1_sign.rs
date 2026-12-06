@@ -1,16 +1,16 @@
 //! Does `star1` lose the sign the cotangent formula gives it?
 //!
 //! The circumcentric Hodge star on 1-forms is the SIGNED dual length over the
-//! primal length, and that equals `(cot a + cot b) / 2` for the two angles
+//! primal length. That equals `(cot a + cot b) / 2` for the two angles
 //! opposite the edge. It is negative exactly when `a + b > pi`, the
 //! obtuse case. `cartan-dec` forms the dual length as `manifold.dist(c1, c2)`
-//! between the two circumcentres, and a distance is unsigned, so an obtuse edge
+//! between the two circumcentres, and a distance is unsigned. Hence an obtuse edge
 //! would come back with the right magnitude and the wrong sign.
 //!
 //! `star1_health` measured zero negative entries on meshes with 96, 80, 68 and
-//! 64 obtuse triangles, which is what that fault would produce. This compares the
-//! two formulas edge by edge and reports where they disagree in sign, so the
-//! reading is measured and not inferred from an absence.
+//! 64 obtuse triangles, the count that fault would produce. This compares the
+//! two formulas edge by edge and reports where they disagree in sign, which
+//! measures the reading directly.
 
 use cartan_dec::Operators;
 use cartan_manifolds::euclidean::Euclidean;

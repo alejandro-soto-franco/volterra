@@ -3,12 +3,11 @@
 //! Euler time stepper already computes (`beris_edwards_rhs_3d_par_dry`).
 //!
 //! Ported step for step from open-Qmin's reference implementation
-//! (`src/updaters/energyMinimizerFIRE.{h,cpp}`, `velocityVerlet.cpp`), so the
+//! (`src/updaters/energyMinimizerFIRE.{h,cpp}`, `velocityVerlet.cpp`). The
 //! two codes are measured against the same stopping quantity. In particular
-//! `force_max` is **not** an elementwise maximum despite the name inherited
-//! from open-Qmin's `getMaxForce()`: it is `sqrt(sum_i |f_i|^2) / N`, the
-//! root-sum-square of the per-site force vector divided by the site count.
-//! A literal per-site max would not match; using this norm exactly keeps
+//! `force_max` keeps the name inherited from open-Qmin's `getMaxForce()` but
+//! is `sqrt(sum_i |f_i|^2) / N`, the root-sum-square of the per-site force
+//! vector divided by the site count. Using this norm exactly keeps
 //! the "time to reach 1e-3" comparison in `BENCHMARKS.md` like for like.
 //!
 //! ## Algorithm
@@ -101,12 +100,12 @@ impl FireParams {
     /// Retuned for volterra's own bulk/elastic constants, which differ from
     /// open-Qmin's (see `BENCHMARKS.md`'s "Scale mismatch" caveat): open-Qmin
     /// tuned `delta_t_inc`, `alpha_dec` and `n_min` for its own energy
-    /// landscape, and there is no reason those values are optimal for a
+    /// landscape, and those values need not be optimal for a
     /// different one. A sweep over these three constants
-    /// (`volterra-solver/examples/sweep_fire_params.rs`), with the
-    /// initial condition and every other parameter fixed, cuts the
+    /// (`volterra-solver/examples/sweep_fire_params.rs`) at fixed
+    /// initial condition and every other parameter cuts the
     /// scale-matched-target step count at N=100 from 43 to 19 (56%),
-    /// consistently across four random seeds (not tuned to one IC). Grows
+    /// consistently across four random seeds. Grows
     /// the adaptive timestep faster (`delta_t_inc`), decays `alpha` faster on
     /// a good run (`alpha_dec`), and drops the run-up delay before adapting
     /// at all (`n_min = 0`).
@@ -123,7 +122,7 @@ impl FireParams {
     /// c_landau, k_r` set to open-Qmin's own defaults under the mapping in
     /// `mol_field_3d.rs`'s module header): `volterra_tuned` above was tuned
     /// on volterra's pre-cubic-term landscape, a different energy surface,
-    /// so there is no reason it stays optimal on this one. The identical
+    /// so it need not stay optimal on this one. The identical
     /// sweep procedure (`examples/sweep_fire_params_matched.rs`), pushed as
     /// far past its own swept ranges as the matching open-Qmin sweep was,
     /// found the CPU
@@ -131,11 +130,11 @@ impl FireParams {
     /// at the literal `1e-3` target). Every point with `alpha_dec` pushed
     /// up near open-Qmin's own `alpha_start=0.99` (`2.2` through `3.5`) sits
     /// close enough to a chaotic bifurcation in FIRE's own adaptive
-    /// timestep rule, since `alpha` barely decaying keeps the dynamics
-    /// inertia-dominated, i.e. closer to conservative MD, far longer, and
-    /// conservative MD is exponentially sensitive to rounding -- that the
-    /// GPU reduction's run-to-run atomic accumulation order (not fixed on
-    /// real hardware) flips the outcome of the N=8 tight-tolerance
+    /// timestep rule: `alpha` barely decaying keeps the dynamics
+    /// inertia-dominated, closer to conservative MD for far longer, and
+    /// conservative MD is exponentially sensitive to rounding. The
+    /// GPU reduction's run-to-run atomic accumulation order (unfixed on
+    /// real hardware) therefore flips the outcome of the N=8 tight-tolerance
     /// GPU-vs-CPU correctness check between repeated runs of the *same*
     /// binary (`2.2` passed on one run, failed the next five, CPU/GPU
     /// iteration counts one apart either way, 2-4e-9 against the 1e-9
@@ -235,9 +234,9 @@ pub fn fire_step_3d_par(
 
     // velocity-Verlet step (mass = 1), against the old force.
     // The position update and the first half-kick read the same `v` and `f`
-    // and write `q` and `v`, so they run as one pass in place. Collecting a
-    // fresh `q` here instead, as an earlier version did, allocated 40 MB per
-    // iteration at N=100 and faulted the pages in again each time.
+    // and write `q` and `v` and run as one pass in place. Collecting a
+    // fresh `q` would allocate 40 MB per iteration at N=100 and fault the
+    // pages in again each time.
     let half_dt = 0.5 * dt;
     let half_dt2 = half_dt * dt;
     let (mix_v, mix_f) = (state.mix_v, state.mix_f);
@@ -261,8 +260,8 @@ pub fn fire_step_3d_par(
     beris_edwards_rhs_3d_par_dry_into(q, p, t, f);
 
     // second half-kick and the FIRE reductions, in one pass.
-    // The reduction reads exactly the `f` and `v` the half-kick just touched,
-    // so running them separately reads both fields twice.
+    // The reduction reads exactly the `f` and `v` the half-kick just touched.
+    // Running them separately reads both fields twice.
     let (force_norm, velocity_norm, power) = state
         .v
         .q
@@ -359,7 +358,7 @@ mod tests {
     #[test]
     fn fire_reduces_uniform_bulk_force_below_cutoff() {
         // Uniform director along z, S offset from equilibrium: purely bulk
-        // dynamics (Laplacian is exactly zero on a uniform field), so this
+        // dynamics (Laplacian is exactly zero on a uniform field). This
         // exercises the FIRE machinery without depending on the elastic term.
         let mut p = ActiveNematicParams3D::default_test();
         p.nx = 4;

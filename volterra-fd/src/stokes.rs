@@ -241,12 +241,12 @@ pub fn relax_pressure_inner_loop(p: &mut [f64], p_aux: &[f64], rhs: &[f64], boun
 /// 4. Jacobi loop:
 ///    - copy `p → p_aux`
 ///    - [`relax_pressure_inner_loop`]
-///    - BC stub (no-op for now)
+///    - BC stub (no-op)
 ///    - `rel_change = Σ|p_aux−p| / |1e-7 + Σp_aux|`
 ///    - stop when the iteration cap is reached
 ///      (`max_p_iters >= 0 && p_iters >= max_p_iters`)
 ///      OR the sweep has converged (`p_iters > 0 && rel_change <= target_rel_change`);
-///      `max_p_iters < 0` disables the cap, leaving convergence as the only exit.
+///      `max_p_iters < 0` disables the cap and convergence is the only exit.
 ///
 /// # Convergence-test convention (exact Python match)
 ///

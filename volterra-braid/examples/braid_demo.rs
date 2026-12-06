@@ -1,5 +1,5 @@
 //! Demo: extract braid words from synthetic golden/silver orbits and report the
-//! topological entropy, checking against the analytic values.
+//! topological entropy, which is checked against the analytic values.
 //!
 //! Run with: `cargo run --release --example braid_demo -p volterra-braid`
 

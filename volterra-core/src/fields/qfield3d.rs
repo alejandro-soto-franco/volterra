@@ -85,7 +85,7 @@ impl QField3D {
     /// work to do. This is a materially harder starting point than
     /// [`random_perturbation`](Self::random_perturbation), whose small
     /// amplitude leaves the field close to the (also near-Q=0) unstable
-    /// state and not at the true equilibrium magnitude.
+    /// state, well below the true equilibrium magnitude.
     pub fn random_director_field(
         nx: usize,
         ny: usize,
@@ -355,8 +355,8 @@ mod tests {
 
     #[test]
     fn test_random_director_field_is_disordered() {
-        // Neighbouring sites should NOT generally agree (unlike a uniform
-        // texture); check the field is not constant.
+        // Neighbouring sites should generally disagree; the field is not
+        // constant.
         let q = QField3D::random_director_field(4, 4, 4, 1.0, 0.53, 7);
         let first = q.q[0];
         let any_different = q.q.iter().any(|c| {
@@ -420,7 +420,7 @@ mod tests {
         let q = QField3D::zeros(4, 4, 4, 1.0);
         let s = q.scalar_order_s();
         assert_eq!(s.len(), 64);
-        // For zero Q-tensor, all eigenvalues are zero, so S = 0.
+        // A zero Q-tensor has all eigenvalues zero, hence S = 0.
         for &val in &s {
             assert_abs_diff_eq!(val, 0.0, epsilon = 1e-14);
         }

@@ -315,7 +315,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     // The two fields a renderer needs, from the same density tensor the
-    // detector used, so the surface drawn is the surface measured.
+    // detector used; the surface drawn is the surface measured.
     let s = disclination_magnitude(&evolved.q, n, n, n, p.dx);
     let beta = cos_beta_field(&evolved.q, n, n, n, p.dx);
     write_npy(&out.join("density.npy"), &s, n)?;
@@ -353,7 +353,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         out.display()
     );
 
-    // The same three products for every frame the runner wrote, so a film reads
+    // The same three products for every frame the runner wrote; a film reads
     // the measured quantities per frame.
     if snap < steps {
         let mut frames: Vec<_> = std::fs::read_dir(out)?
@@ -376,7 +376,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let b = cos_beta_field(&qf, n, n, n, p.dx);
             write_npy(&out.join(format!("density_{k:04}.npy")), &s, n)?;
             // The nematic itself, for a volume rendering: `S` is high in the
-            // ordered bulk and melts at a core, so it shows the texture
+            // ordered bulk and melts at a core and thus shows the texture
             // everywhere, including away from the isosurface.
             let mut frame_q = QField3D::zeros(n, n, n, p.dx);
             frame_q.q = qf.clone();
@@ -385,9 +385,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 &frame_q.scalar_order_s(),
                 n,
             )?;
-            // The director, for rod glyphs. A nematic rod is apolar, so only the
-            // axis matters and the sign the eigensolver happens to return does
-            // not.
+            // The director, for rod glyphs. A nematic rod is apolar: only the
+            // axis matters and the sign the eigensolver returns is arbitrary.
             write_vector_npy(
                 &out.join(format!("director_{k:04}.npy")),
                 &frame_q.director(),

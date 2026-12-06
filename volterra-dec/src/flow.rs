@@ -11,8 +11,8 @@
 //!
 //! ## Explicit stepping
 //!
-//! `grad E` is fourth order in position, so an explicit step is limited to
-//! `dt ~ eta h^4 / kappa`, and the division by `A_v ~ h^2` costs another two
+//! `grad E` is fourth order in position. Hence an explicit step is limited to
+//! `dt ~ eta h^4 / kappa`. The division by `A_v ~ h^2` costs another two
 //! orders. Halving the edge length then costs a factor of 64 in step count on
 //! top of the factor of 4 in vertex count.
 //!
@@ -28,18 +28,18 @@
 //! x^{n+1} = x^n + dx
 //! ```
 //!
-//! `L` and `M` are lagged at `x^n`, so each step costs one linear solve. Two
+//! `L` and `M` are lagged at `x^n`. Therefore each step costs one linear solve. Two
 //! properties follow. The operator is symmetric positive definite, since
 //! `eta M` is positive diagonal and `L M^-1 L` and `L` are positive
-//! semi-definite, so conjugate gradients apply. And a discrete equilibrium is
-//! preserved exactly: `grad E = 0` gives `dx = 0` whatever `dt` is, so the
+//! semi-definite. Thus conjugate gradients apply. And a discrete equilibrium is
+//! preserved exactly: `grad E = 0` gives `dx = 0` whatever `dt` is. Hence the
 //! stabilising operator adds no bias to the steady state.
 //!
 //! The tension term contributes `sigma L`, of second order. Folding it in
 //! removes the `h^2` limit it would otherwise impose.
 //!
-//! The operator is applied matrix-free from the edge list, and the cotangent
-//! weights are built by the same formula the energy uses, so the implicit
+//! The operator is applied matrix-free from the edge list. The cotangent
+//! weights are built by the same formula the energy uses. Therefore the implicit
 //! operator and the energy share one discretisation.
 
 use crate::bending::{BendingParams, bending_gradient};
@@ -143,8 +143,8 @@ impl<'a> StepOperator<'a> {
         dt_kappa: f64,
         dt_sigma: f64,
     ) -> Self {
-        // diag(L)_ii = sum_j w_ij and L_ij = -w_ij, so
-        // diag(L M^-1 L)_ii = L_ii^2 / A_i + sum_j w_ij^2 / A_j.
+        // diag(L)_ii = sum_j w_ij and L_ij = -w_ij.
+        // Thus diag(L M^-1 L)_ii = L_ii^2 / A_i + sum_j w_ij^2 / A_j.
         let n = areas.len();
         let mut l_diag = vec![0.0; n];
         for &(i, j, w) in edges {
@@ -222,7 +222,7 @@ fn pcg(op: &StepOperator, b: &[f64], x: &mut [f64], tol: f64, max_iter: usize) -
         op.apply(&p, &mut s1, &mut s2, &mut ap);
         let pap: f64 = p.iter().zip(&ap).map(|(a, b)| a * b).sum();
         if pap <= 0.0 {
-            // The operator is SPD by construction, so this only fires on a
+            // The operator is SPD by construction. Hence this only fires on a
             // degenerate mesh. Stop before dividing by a non-positive pivot.
             let rn = r.iter().map(|v| v * v).sum::<f64>().sqrt();
             return (it, rn / bnorm);
@@ -255,8 +255,8 @@ fn pcg(op: &StepOperator, b: &[f64], x: &mut [f64], tol: f64, max_iter: usize) -
 /// Solves `(eta M + dt (kappa L M^-1 L + sigma L)) dx = -dt grad E(x^n)` and
 /// applies the increment. See the module documentation for the derivation.
 ///
-/// The three coordinates decouple, since the operator is scalar valued, so
-/// this performs three independent conjugate-gradient solves.
+/// The three coordinates decouple, since the operator is scalar valued.
+/// Therefore this performs three independent conjugate-gradient solves.
 ///
 /// # Panics
 ///

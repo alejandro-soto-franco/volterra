@@ -2,7 +2,7 @@
 //! kernel arithmetic (`volterra-cuda/src/kernels.rs`) against the trusted
 //! CPU reference, `beris_edwards_rhs_3d_par_dry`.
 //!
-//! Lives in `volterra-solver`, not `volterra-cuda`, on purpose: a `#[kernel]`
+//! Lives in `volterra-solver` on purpose: a `#[kernel]`
 //! function's body is a device-only stub (see `cartan-cuda`'s own README),
 //! so this cannot call the GPU kernel directly either way, and gains nothing
 //! from building against the CUDA toolchain's pinned nightly. It
@@ -23,8 +23,8 @@ use volterra_core::QField3D;
 use volterra_fd::beris_edwards_rhs_3d_par_dry;
 
 /// Exactly the arithmetic `force_fused_aos` performs, transcribed from
-/// `kernels.rs` (same order of operations, so agreement should be exact to
-/// several ULPs, not merely close).
+/// `kernels.rs` (same order of operations; agreement should be exact to
+/// several ULPs).
 fn force_fused_aos_reference(
     q: &[f64],
     nx: usize,
@@ -107,10 +107,10 @@ fn fused_aos_formula_matches_cpu_reference() {
     p.noise_amp = 0.0;
     // Nonzero, exercising the cubic bulk term the fused kernel must also
     // include; the initial field below is still built from the b=0 magnitude
-    // (an arbitrary off-equilibrium state for a formula check, not an
+    // (an arbitrary off-equilibrium state for a formula check and not an
     // equilibrium claim).
     p.b_landau = -1.5;
-    // chi_a = 0 in default_test, so the magnetic torque term the reference
+    // chi_a = 0 in default_test. The magnetic torque term the reference
     // also includes is exactly zero and the fused kernel's simpler formula
     // (no magnetic term at all, matching the existing split force/trq2
     // kernels) is a fair comparison.

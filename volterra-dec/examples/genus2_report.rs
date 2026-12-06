@@ -7,9 +7,9 @@
 //!
 //! The measure is the shape period: the autocorrelation of the sorted pairwise
 //! separations. It is invariant under relabelling and under any rigid
-//! motion, so a configuration that precesses while repeating its shape still
-//! registers. Separations are straight-line distances, not angles at
-//! the origin, since the defects do not lie on a sphere.
+//! motion. A configuration that precesses while repeating its shape still
+//! registers. Separations are straight-line distances; the defects do not lie on a
+//! sphere. Angles at the origin carry no meaning.
 //!
 //!     cargo run --release -p volterra-dec --example genus2_report -- <run-dir> [--from=F]
 

@@ -12,7 +12,7 @@
 //! - `Gamma_r` is the rotational viscosity (from ActiveNematicParams3D)
 //!
 //! Noise injection (`Q += noise_amp * sqrt(dt) * W`) is applied by the
-//! integrators, not in the RHS, matching the 2D convention.
+//! integrators and is absent from the RHS, matching the 2D convention.
 
 use crate::mol_field_3d::{co_rotation_3d, molecular_field_3d, molecular_field_3d_par};
 use rayon::prelude::*;
@@ -115,7 +115,7 @@ impl EulerIntegrator3D {
 /// `VelocityField3D` (e.g. from a Stokes solve at the start of the time step),
 /// the velocity is kept constant across all four RK4 stages. This is an
 /// operator-splitting approximation; the Stokes field should be updated between
-/// outer time steps, not within a single RK4 call.
+/// outer time steps and stays fixed within a single RK4 call.
 ///
 /// Noise injection is NOT performed here; apply separately if needed.
 pub struct RK4Integrator3D;
@@ -168,7 +168,7 @@ fn add_scaled(q: &QField3D, dq: &QField3D, scale: f64) -> QField3D {
 /// the Laplacian stencil and bulk LdG terms in a single parallel pass.
 /// For the wet case (with flow), use [`beris_edwards_rhs_3d`] which handles
 /// advection and co-rotation.
-/// The dry right-hand side written into an existing buffer, allocating nothing.
+/// The dry right-hand side written into an existing buffer without allocating.
 ///
 /// `gamma_r * H` in a single pass. [`beris_edwards_rhs_3d_par_dry`] allocates
 /// twice for the same result, once for the molecular field and once more to

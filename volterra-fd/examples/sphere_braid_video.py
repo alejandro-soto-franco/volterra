@@ -30,13 +30,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
 # scipy.spatial imports its compiled _ckdtree extension under its own
-# `# type: ignore`, so no stub set resolves the name here either.
+# `# type: ignore`; no stub set resolves the name here either.
 from scipy.spatial import cKDTree  # pyrefly: ignore[missing-module-attribute]
 
 # The standing film style, the same block the CGPO videos use. usetex is NOT
-# set here: it comes from ~/.config/matplotlib/matplotlibrc, so every frame goes
-# through LaTeX and sets in Latin Modern. Setting it False falls back to the
-# DejaVu face, which differs from the house serif.
+# set here: it comes from ~/.config/matplotlib/matplotlibrc and sends every
+# frame through LaTeX in Latin Modern. Setting it False falls back to the
+# DejaVu face, unlike the house serif.
 plt.rcParams.update({
     "font.family": "serif", "mathtext.fontset": "cm", "axes.grid": False,
     "text.latex.preamble": r"\usepackage{amsmath}\usepackage{amssymb}"
@@ -97,7 +97,7 @@ def main():
     out = args.out or run / "braid.mp4"
 
     # The sphere raster and the glyph count follow the output resolution, or a
-    # 4K frame carries an upscaled sphere and the same sparse rods.
+    # 4K frame shows an upscaled sphere with the same sparse rods.
     scale = args.dpi / BASE_DPI
     raster = int(round(PX * scale))
     n_glyph = int(round(N_GLYPH * scale ** 1.5))
@@ -126,7 +126,7 @@ def main():
         k = min(snaps, key=lambda s: abs(step_of[s] - t))
         snap_for.append(k)
 
-    # Camera: look along the chart's deleted point, so the strands spread across
+    # Camera: look along the chart's deleted point; the strands then spread across
     # the visible face and stay clear of the puncture.
     d = unit(-pole)                      # eye -> origin
     tmp = np.array([0.0, 0.0, 1.0]) if abs(d[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
@@ -144,7 +144,7 @@ def main():
     idx = np.zeros(X.shape, int)
     idx[disc] = tree.query(P[disc])[1]
 
-    # Lambertian shading from over the viewer's shoulder, so the rim reads as a
+    # Lambertian shading from over the viewer's shoulder; the rim then reads as a
     # sphere.
     light = unit(np.array([-0.4, 0.5, -1.0]) @ np.stack([u, v, d]))
     shade = np.clip((P * light).sum(-1), 0.0, 1.0) ** 0.6
@@ -200,9 +200,9 @@ def main():
         ej = json.loads(etec_path.read_text())
         conv = np.asarray(ej.get("convergence", []), dtype=float)
         # The opening tenth is the band finding the unstable direction, and its
-        # rate is meaningless. Drop it from the curve so the
-        # y-limits do not clip it, so the line starts where the measurement does and
-        # runs to the end of the window.
+        # rate is meaningless. Dropping it keeps the
+        # y-limits from clipping the curve, which starts where the measurement does
+        # and runs to the end of the window.
         k = len(conv) // 10
         AS.plot(conv[k:, 0] + times[0], conv[k:, 1], color="#1a1a1a", lw=1.4,
                 zorder=3)
@@ -224,8 +224,8 @@ def main():
     AS.spines[["top", "right"]].set_visible(False)
     cursor2 = AS.axvline(times[0], color="k", lw=1.4)
 
-    # The `--pe` flag is not the Peclet number the run reaches; `stats.csv`
-    # records the measured one, and that is what a title should carry.
+    # The `--pe` flag sets a target; `stats.csv` records the Peclet number the
+    # run reaches, and a title should use that one.
     pe = float("nan")
     stats = run / "stats.csv"
     if stats.exists():

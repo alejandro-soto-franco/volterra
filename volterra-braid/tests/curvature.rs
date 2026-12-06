@@ -5,7 +5,7 @@
 //! against a shape whose answer is known in closed form: a circle and a helix
 //! for the line, a sphere and a cylinder for the surface.
 //!
-//! The line curvature is a second derivative, so it is only as good as the
+//! The line curvature is a second derivative and is as good as the
 //! positions it differentiates. Supra-threshold voxels form a tube several
 //! voxels across and a walk through them zigzags at the lattice scale. The
 //! sites are therefore thinned to the ridge and refined to sub-voxel accuracy
@@ -79,7 +79,7 @@ fn helix(a: f64, b: f64, n: usize) -> Vec<[f64; 3]> {
 }
 
 /// Worst curvature and torsion error over the interior, where the window is
-/// centred and not one-sided.
+/// centred.
 fn helix_error(a: f64, b: f64, n: usize) -> (f64, f64) {
     let f = frenet(&helix(a, b, n), false);
     let (kappa, tau) = (a / (a * a + b * b), b / (a * a + b * b));
@@ -105,7 +105,7 @@ fn a_helix_returns_its_analytic_curvature_and_torsion() {
 #[test]
 fn the_helixs_error_is_truncation_of_the_fit_and_refines_at_second_order() {
     // The residual at a given sampling is the cubic's truncation over its own
-    // window, which is second order in the spacing for both quantities: a
+    // window, which is second order in the spacing for both quantities. A
     // cubic reproduces three derivatives exactly and the quartic term it drops
     // enters the second derivative at h^2. A method error would sit at the same
     // size on both grids, and the comparison separates the two.
@@ -177,8 +177,8 @@ fn a_sphere_reads_mean_curvature_one_over_r_and_gaussian_one_over_r_squared() {
 #[test]
 fn a_cylinder_reads_half_the_spheres_mean_curvature_and_no_gaussian_curvature() {
     // The level sets of x^2 + y^2 are cylinders: one principal curvature 1/r,
-    // the other zero, so the mean is 1/(2r) and the Gaussian vanishes. This is
-    // the shape of the tube around a straight disclination.
+    // the other zero. The mean curvature is 1/(2r) and the Gaussian
+    // curvature vanishes. This is the shape of the tube around a straight disclination.
     let (n, dx) = (65, 0.25);
     let field = sample(n, dx, |x, y, _| x * x + y * y);
     let c = (n - 1) / 2;
@@ -259,7 +259,7 @@ fn loop_field(n: usize, r: f64) -> Vec<[f64; 5]> {
 
 /// The peak of `s` away from the faces, and a fraction of it.
 ///
-/// The derivative stencil wraps, so the box faces read a seam that has nothing
+/// The derivative stencil wraps, and the box faces read a seam that has nothing
 /// to do with a disclination. Every threshold below is taken from the interior
 /// peak for that reason, as a real run sets one.
 fn interior_threshold(q: &[[f64; 5]], n: usize, frac: f64) -> f64 {
@@ -282,8 +282,8 @@ fn interior_threshold(q: &[[f64; 5]], n: usize, frac: f64) -> f64 {
 #[test]
 fn a_core_placed_between_voxels_is_found_between_voxels() {
     // The core sits at x = 9.37, which no voxel index can represent. Every site
-    // on the ridge should land within a quarter of a voxel of it; the raw index
-    // can only ever answer 9 or 10.
+    // on the ridge should land within a quarter of a voxel of it, where the raw
+    // index can only answer 9 or 10.
     let n = 32;
     let (cx, cy) = (9.37_f64, 15.5_f64);
     let q = wedge_at(n, cx, cy);
@@ -366,7 +366,7 @@ fn a_disclination_loop_closes_and_reads_the_curvature_of_its_radius() {
 #[test]
 fn the_tube_around_a_loop_is_curved_across_it_and_along_it() {
     // The `s` isosurface around a loop is a torus. Across the tube it curves on
-    // the tube radius, far tighter than the loop radius, so the mean
+    // the tube radius, far tighter than the loop radius, and the mean
     // curvature of the surface is much the larger of the two numbers.
     let (n, r) = (48, 12.0);
     let q = loop_field(n, r);
@@ -388,16 +388,16 @@ fn the_tube_around_a_loop_is_curved_across_it_and_along_it() {
 
 #[test]
 fn the_tube_around_a_straight_line_reads_one_over_twice_its_radius() {
-    // Around a straight disclination the isosurface is a cylinder, so its mean
-    // curvature is 1/(2R) at the tube radius R. The sign is positive, since `s`
-    // increases towards the core and the surface normal follows the gradient
-    // inward: the tube curves away from the direction the normal points.
+    // Around a straight disclination the isosurface is a cylinder with mean
+    // curvature 1/(2R) at the tube radius R. The sign is positive: `s`
+    // increases towards the core, the surface normal follows the gradient
+    // inward, and the tube curves away from the direction the normal points.
     let n = 40;
     let (cx, cy) = (19.5_f64, 19.5_f64);
     let q = wedge_at(n, cx, cy);
     let cut = interior_threshold(&q, n, 0.25);
 
-    // The tube radius, measured and not assumed: the mean distance from the
+    // The tube radius is measured: the mean distance from the
     // core of the voxels making up the threshold's inner shell.
     let s = disclination_magnitude(&q, n, n, n, 1.0);
     let at = |i: usize, j: usize, l: usize| s[((i * n) + j) * n + l];
@@ -446,7 +446,7 @@ fn ordered_with_noise(n: usize, noise: f64) -> Vec<[f64; 5]> {
     let mut q = vec![[0.0; 5]; n * n * n];
     let mut state = 0x2545F491_4F6CDD1Du64;
     for qk in q.iter_mut() {
-        // xorshift, so the noise is reproducible without a dependency
+        // xorshift: reproducible noise without a dependency
         state ^= state << 13;
         state ^= state >> 7;
         state ^= state << 17;
@@ -461,7 +461,7 @@ fn ordered_with_noise(n: usize, noise: f64) -> Vec<[f64; 5]> {
 #[test]
 fn a_relative_threshold_alone_finds_lines_in_an_ordered_field() {
     // The failure a floor exists to stop. `s` has a largest value wherever the
-    // field is, defects or none, so a threshold taken purely as a fraction of it
+    // field is, defects or none, and a threshold taken as a fraction of it
     // reports lines in the noise of a field that has none. A run reads this as a
     // threshold collapsing by orders of magnitude while the order parameter sits
     // at its equilibrium.
@@ -511,10 +511,10 @@ fn a_floor_below_the_peak_leaves_a_real_line_alone() {
 #[test]
 fn the_density_at_a_resolved_core_scales_as_the_order_over_the_spacing_squared() {
     // What makes a threshold transferable. `s` is quadratic in a Q gradient, and
-    // a `+1/2` core turns the director through `pi/2` over a lattice spacing, so
-    // the density at a resolved core is a fixed multiple of `(q/dx)^2` whatever
-    // the spacing is. A floor written in those units therefore means the same
-    // thing on every grid, where a bare number does not.
+    // a `+1/2` core turns the director through `pi/2` over a lattice spacing.
+    // The density at a resolved core is a fixed multiple of `(q/dx)^2` whatever
+    // the spacing is. A floor written in those units means the same
+    // thing on every grid, where a bare number changes meaning.
     let (n, q_mag) = (40, 0.556_f64);
     let mut ratios = Vec::new();
     for dx in [0.5_f64, 1.0, 2.0] {

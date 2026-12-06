@@ -1,7 +1,7 @@
 //! How the wall of a chain splits into no-slip wall and prescribed port.
 //!
 //! The boundary of a through-flow chamber is one loop whose wall segments are
-//! each a streamline, so `psi` is constant on each of them, and whose ports
+//! each a streamline. Hence `psi` is constant on each of them, and whose ports
 //! ramp `psi` from one wall's value to the other's. The total change round the
 //! loop is zero: what enters leaves.
 
@@ -150,9 +150,9 @@ fn the_ramp_across_a_port_spans_the_unit_flux_monotonically() {
                 "port {k} reverses inside its own span"
             );
         }
-        // The wall vertices either side bracket the run, and the values they
+        // The wall vertices either side bracket the run. The values they
         // sit at differ by exactly one unit of flux. The inlet's run ends at
-        // the parameter origin, so the circuit is walked modulo its length.
+        // the parameter origin. Therefore the circuit is walked modulo its length.
         let before = psi[(p[0] + n - 1) % n];
         let after = psi[(p[p.len() - 1] + 1) % n];
         assert_eq!(
@@ -171,7 +171,7 @@ fn the_prescribed_profile_vanishes_at_the_port_corners() {
     for k in 0..2 {
         let mut p = positions(&r, k);
         p.sort_unstable();
-        // The corner itself is a wall vertex, so the run is extended to the
+        // The corner itself is a wall vertex. Thus the run is extended to the
         // bracketing wall vertex at each end before the rate is read.
         let mut walk = vec![(p[0] + n - 1) % n];
         walk.extend_from_slice(&p);

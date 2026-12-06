@@ -2,21 +2,21 @@
 //!
 //! `cartan-dec` builds two incidence matrices from a `Mesh<M, K, B>`; at
 //! `K = 4` these are the face-to-vertex incidence and the tet-to-face incidence.
-//! Neither is `d1`, and edges never enter that type at all, so the complex a
+//! Neither is `d1`, and edges never enter that type at all. The complex a
 //! three-dimensional Hodge Laplacian needs is built here.
 //!
 //! # Canonical ascending indexing
 //!
 //! Every tetrahedron is stored as an ascending quadruple of global vertex
 //! indices, every face as an ascending triple, every edge as an ascending pair.
-//! Omitting the `k`-th entry of an ascending list leaves an ascending list, so
-//! the boundary coefficient is `(-1)^k` with no permutation parity anywhere,
+//! Omitting the `k`-th entry of an ascending list leaves an ascending list.
+//! The boundary coefficient is `(-1)^k` with no permutation parity anywhere,
 //! `d1 d0 = 0` and `d2 d1 = 0` are combinatorial identities, and a local mimetic
 //! star built on a tetrahedron's own vertex order needs no permutation to reach
 //! its global rows.
 //!
 //! Geometry enters once. A tetrahedron ascending by index may be negatively
-//! oriented, so `d2[t, f_k] = (-1)^k * orient(t)`. Scaling a row of `d2` by a
+//! oriented. `d2[t, f_k] = (-1)^k * orient(t)`. Scaling a row of `d2` by a
 //! sign leaves `d2 d1 = 0` untouched and makes `(d2 u)_t` the net outflux with
 //! the sign the divergence theorem asks for.
 
@@ -55,9 +55,9 @@ pub struct TetComplex {
 impl TetComplex {
     /// Build the complex from vertex positions and tetrahedra.
     ///
-    /// Each tetrahedron is sorted ascending on entry, so a caller may supply any
+    /// Each tetrahedron is sorted ascending on entry. A caller may supply any
     /// vertex order. A degenerate tetrahedron, one whose four vertices are
-    /// coplanar or repeated, is rejected and not assembled: its orientation
+    /// coplanar or repeated, is rejected without assembly: its orientation
     /// sign is undefined and every mass matrix built on it is singular.
     pub fn new(vertices: Vec<[f64; 3]>, tets: Vec<[usize; 4]>) -> Result<Self, TetMeshError> {
         let nv = vertices.len();
@@ -186,7 +186,7 @@ impl TetComplex {
         self.face_valence[f] == 1
     }
 
-    /// Whether an edge lies on the boundary, meaning it belongs to at least one
+    /// Whether an edge lies on the boundary: it belongs to at least one
     /// boundary face.
     pub fn boundary_edges(&self) -> Vec<bool> {
         let mut flag = vec![false; self.n_edges()];
@@ -227,7 +227,7 @@ impl TetComplex {
     /// face omitting the tetrahedron's `k`-th vertex.
     ///
     /// The orientation factor is what makes `(d2 u)_t` the net outflux of the
-    /// face fluxes, so a positive entry means the canonically oriented face
+    /// face fluxes. A positive entry means the canonically oriented face
     /// normal points out of the cell.
     pub fn d2(&self) -> CsMat<f64> {
         let mut t = TriMat::new((self.n_tets(), self.n_faces()));
@@ -386,13 +386,13 @@ fn norm(a: [f64; 3]) -> f64 {
 ///
 /// Each of the three quadrilateral side faces then takes its diagonal from the
 /// lower-indexed vertex at the bottom to the higher-indexed vertex at the top.
-/// That rule reads only the two global indices, so the two prisms sharing a
+/// That rule reads only the two global indices. The two prisms sharing a
 /// quadrilateral choose the same diagonal and the result is conforming. A split
 /// chosen per prism instead leaves a pair of triangles crossing each other on
 /// the shared quadrilateral. That builds a face of valence one where the mesh
 /// is interior, and no assembled operator afterwards is meaningful.
 ///
-/// Vertices are laid out layer by layer, so the copy of planar vertex `i` in
+/// Vertices are laid out layer by layer. The copy of planar vertex `i` in
 /// layer `j` is at `j * n + i`.
 pub fn prism_extrude(
     planar: &[[f64; 2]],
@@ -497,8 +497,8 @@ impl TetComplex {
 /// A box meshed by [`box_mesh`], kept alongside its own dimensions so a point
 /// can be located in constant time.
 ///
-/// The mesh is structured, so the cell a point falls in is arithmetic rather
-/// than a search: `box_mesh` lays the rectangle's triangles out as
+/// The mesh is structured. The cell a point falls in is arithmetic
+/// with no search: `box_mesh` lays the rectangle's triangles out as
 /// `2 (j nx + i) + s` with `s` naming the lower or upper triangle, and
 /// `prism_extrude` lays the tetrahedra out as `tri (3 layers) + layer * 3 + k`.
 /// A tree over a hundred thousand cells buys nothing against that.
@@ -591,11 +591,11 @@ impl StructuredBox {
 /// Extrude a `cartan-dec` planar triangulation into a chamber.
 ///
 /// This is the path a chip footprint takes: `confined_mesh` triangulates an
-/// arbitrary region bounded by a `PlaneCurve`, and the extrusion gives it a
+/// arbitrary region bounded by a `PlaneCurve`. The extrusion gives it a
 /// uniform depth. Single-layer soft lithography moulds exactly that shape, a
-/// planar footprint at one depth, so the prism restriction is the fabrication
+/// planar footprint at one depth. The prism restriction is the fabrication
 /// process. A chamber whose depth varies
-/// needs a constrained tetrahedraliser, and it also needs a second lithography
+/// needs a constrained tetrahedraliser. It also needs a second lithography
 /// layer.
 pub fn prism_extrude_flat(
     planar: &cartan_dec::mesh::FlatMesh,
@@ -612,10 +612,10 @@ pub fn prism_extrude_flat(
 ///
 /// Extruded, this is a chamber with a pillar through it, whose first Betti
 /// number is one. That is the topology the bounded Stokes solver's pressure
-/// pinning does not by itself account for, so it is what the harmonic
+/// pinning does not by itself account for. It is what the harmonic
 /// measurement runs on.
 ///
-/// The grid closes in `theta`, so the ring of quadrilaterals is conforming and
+/// The grid closes in `theta`. The ring of quadrilaterals is conforming and
 /// the inner and outer circles are the only boundaries in the plane.
 pub fn annulus_triangulation(
     n_theta: usize,
@@ -666,9 +666,9 @@ pub fn pillar_mesh(
 /// barycentric coordinates with weights summing to one.
 ///
 /// The manufactured source of the validation suite is a degree-eleven
-/// polynomial, so the quadrature error on a cell of diameter `h` is `O(h^6)`
+/// polynomial. The quadrature error on a cell of diameter `h` is `O(h^6)`
 /// against a degree of freedom of size `O(h^2)`. That is six orders below the
-/// first-order convergence the method itself has, so the rule never enters the
+/// first-order convergence the method itself has. The rule never enters the
 /// measured rate.
 pub fn triangle_rule() -> [(f64, f64, f64, f64); 7] {
     let r = 15.0_f64.sqrt();
@@ -736,7 +736,7 @@ mod tests {
         &a * &b
     }
 
-    /// Dense mat-vec, so a test reads a plain slice.
+    /// Dense mat-vec. A test reads a plain slice.
     fn matvec(m: &CsMat<f64>, x: &[f64]) -> Vec<f64> {
         let mut y = vec![0.0; m.rows()];
         for (v, (r, c)) in m.iter() {
@@ -778,7 +778,8 @@ mod tests {
         // A per-prism split, chosen without reference to the global vertex
         // order, leaves the two prisms sharing a quadrilateral disagreeing on
         // its diagonal. Every such quadrilateral then contributes four
-        // valence-one faces instead of none, and the boundary area overshoots.
+        // valence-one faces where a conforming split gives none. The boundary area
+        // overshoots.
         let (lx, ly, lz) = (1.0, 0.7, 0.4);
         let m = box_mesh(3, 2, 2, lx, ly, lz).unwrap();
         let area: f64 = (0..m.n_faces())
@@ -825,7 +826,7 @@ mod tests {
 
     /// The divergence theorem on every cell, for the linear field `v = x`.
     /// The centroid rule is exact for the flux of a linear field through a
-    /// planar triangle, so the identity is exact up to rounding and it pins the
+    /// planar triangle. The identity is exact up to rounding and it pins the
     /// sign of every entry of `d2` at once.
     #[test]
     fn the_divergence_theorem_is_exact_cell_by_cell_for_a_linear_field() {

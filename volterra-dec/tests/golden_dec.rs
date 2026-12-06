@@ -6,7 +6,7 @@
 //! initial Q field). They capture the final `q1`/`q2` vectors and the
 //! per-snapshot `mean_s` trajectory as raw IEEE-754 bit patterns
 //! (`f64::to_bits`) so that any drift in the refactored runners is caught
-//! exactly, not within a tolerance.
+//! exactly, with no tolerance.
 //!
 //! The fixture is `FlatMesh::unit_square_grid` + `Euclidean<2>` +
 //! `Operators::from_mesh`, the smallest fully deterministic DEC setup (no Sphere
@@ -14,7 +14,7 @@
 //! generation), at grid resolution 4 (25 vertices) with 4 steps, snap_every 2.
 //! The wet constants pin the flow-direction sign (derived in
 //! `compute_vorticity_source_from_stress`), the curl recovered by
-//! `velocity_from_psi`, and the directional derivative in `advect_q`, each
+//! `velocity_from_psi`. The directional derivative in `advect_q`, each
 //! checked separately against exact solutions. `DRY_*` has no flow and does not
 //! depend on them.
 
@@ -57,7 +57,7 @@ const SNAP_EVERY: usize = 2;
 ///
 /// The WET and CONF constants depend on the Poisson preconditioner, a complete
 /// sparse factorisation of a nearby definite operator. A preconditioner changes
-/// the sequence of conjugate-gradient iterates, so a bit-exact oracle moves even
+/// the sequence of conjugate-gradient iterates. Hence a bit-exact oracle moves even
 /// though the converged answer does not; a change shifts values by about 2 ULP,
 /// a relative `3.0e-16`. DRY has no Stokes solve and does not move.
 #[allow(dead_code)]
@@ -312,7 +312,7 @@ fn golden_confined_dec() {
     params.dt = 0.00005;
     // A small, fixed set of boundary vertices for the Dirichlet stream-function
     // constraint. On the flat 4x4 grid these are valid vertex indices; the test
-    // only pins the runner output, not a physical no-slip property.
+    // only pins the runner output.
     let boundary_vertices: Vec<usize> = vec![0, 1, 2, 3, 4];
     let (q_fin, stats) = run_wet_active_nematic_dec_confined(
         &q0,

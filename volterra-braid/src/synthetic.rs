@@ -1,7 +1,7 @@
 //! Synthetic defect trajectories that realise a given braid word.
 //!
 //! Used to test the extraction pipeline: a braid word is turned into a
-//! continuous, well-separated point motion sampled into frames, so that feeding
+//! continuous, well-separated point motion sampled into frames. Feeding
 //! the frames back through [`track`](crate::track) and
 //! [`extract_braidword`](crate::extract_braidword) recovers exactly that word.
 
@@ -37,8 +37,8 @@ pub fn realize_braid(word: &BraidWord, opts: &RealizeOpts) -> Vec<Vec<Defect>> {
     let n = word.n_strands;
     let m = opts.frames_per_gen.max(2);
     // Distinct, tiny static baseline y per strand so rest frames are never
-    // crossing-degenerate; the swing amplitude h dominates at a crossing so the
-    // emitted generator's sign is set by the swap, not the baseline.
+    // crossing-degenerate. The swing amplitude h dominates at a crossing, and the
+    // emitted generator's sign is set by the swap.
     const EPS: f64 = 1e-3;
     const H: f64 = 2.0;
     let baseline = |s: usize| s as f64 * EPS;

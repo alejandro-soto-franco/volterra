@@ -18,10 +18,10 @@
 //!   the spread.
 //! - `kernels`: `force_fused_aos` and `force_soa` timed back-to-back against
 //!   the split `trq2`+`force` pipeline, same conditions, N=100.
-//!   `fire_minimize` itself now uses `force_fused_aos` directly
+//!   `fire_minimize` itself uses `force_fused_aos` directly
 //!   (`BENCHMARKS.md`'s "the cheap volterra gains").
 //! - `matched`: volterra's bulk/elastic constants set to open-Qmin's own
-//!   defaults (`setup_matched`), so `1e-3` is the literal target with no
+//!   defaults (`setup_matched`); `1e-3` is then the literal target with no
 //!   scale-matching construction. Validates (N=8 to convergence, N=100 at
 //!   the literal target, both presets) then times `volterra_tuned` at
 //!   N=100, six repeats across two batches.
@@ -60,8 +60,8 @@ fn max_abs_diff(a: &[f64], b: &[f64]) -> f64 {
         .fold(0.0_f64, f64::max)
 }
 
-/// A named pair of CPU/GPU FIRE parameter builders, so the same driver code
-/// below validates and times both presets identically.
+/// A named pair of CPU/GPU FIRE parameter builders. The driver code below
+/// validates and times both presets identically through it.
 struct Preset {
     name: &'static str,
     cpu: fn(f64, f64, usize) -> CpuFireParams,
@@ -83,8 +83,8 @@ const PRESETS: [Preset; 2] = [
 
 /// The matched-physics preset (`FireParams::matched_tuned`), validated and
 /// timed separately from `PRESETS`: it targets the matched landscape's
-/// energy surface, not volterra's own default one `volterra_tuned` was
-/// swept on.
+/// energy surface and differs from volterra's own default one, on which
+/// `volterra_tuned` was swept.
 const MATCHED_TUNED_PRESET: Preset = Preset {
     name: "matched_tuned",
     cpu: CpuFireParams::matched_tuned,
@@ -128,12 +128,12 @@ fn setup_matched(n: usize) -> (ActiveNematicParams3D, LdgParams) {
     const C_OQ: f64 = 1.73;
     const L1_OQ: f64 = 4.64;
 
-    // open-Qmin's own `-e`/`deltaT` default is 0.0005, not volterra's usual
-    // 0.005 (`openQmin.cpp`): with `k_r` now matched to `L1=4.64` (4.64x
+    // open-Qmin's own `-e`/`deltaT` default is 0.0005 where volterra's usual is
+    // 0.005 (`openQmin.cpp`). With `k_r` matched to `L1=4.64` (4.64x
     // volterra's usual `k_r=1`) the elastic term is proportionally stiffer,
     // and 0.005 is unstable against it (diverges to NaN within a handful of
-    // N=8 iterations). Using open-Qmin's own default timestep for its own
-    // elastic constant is the matched choice, not merely a stability patch.
+    // N=8 iterations). Open-Qmin's own default timestep for its own
+    // elastic constant is the matched choice and also stabilises the run.
     let mut p = ActiveNematicParams3D::default_test();
     p.nx = n;
     p.ny = n;
@@ -523,7 +523,7 @@ fn phase_roofline(dev: &Device) -> Result<(), Box<dyn std::error::Error>> {
     );
 
     // Bytes moved per FIRE iteration at N=100 (derived from the kernel
-    // bodies in kernels.rs, not estimated): position_update 160n, two
+    // bodies in kernels.rs): position_update 160n, two
     // half-kicks 240n total, trq2 48n, force 360n, reduce_fire 80n, fire_mix
     // 120n = 1008n bytes on a non-reset iteration (n = n_sites).
     let bytes_no_reset = 1008.0 * n_sites as f64;
@@ -605,8 +605,8 @@ fn phase_time_tuned(dev: &Device) -> Result<(), Box<dyn std::error::Error>> {
 /// Time the fused bookkeeping path against the split one on the matched-physics
 /// configuration the comparison with open-Qmin leads with.
 ///
-/// Both paths run the same arithmetic in the same order, so the step count must
-/// come out identical; the phase fails if it does not, since a differing step
+/// Both paths run the same arithmetic in the same order and the step count must
+/// come out identical. The phase fails otherwise, because a differing step
 /// count would mean the two are not the same minimiser and their times are not
 /// comparable. The converged fields are compared as well.
 fn phase_bookkeeping(dev: &Device) -> Result<(), Box<dyn std::error::Error>> {

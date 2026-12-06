@@ -1,7 +1,7 @@
 """Figure 5 of Mitchell et al. (2024), reproduced.
 
 Dimensionless topological entropy against the active length, with the bands the
-paper shades by how many `+1/2` defects survive: red where none or one remain,
+paper shades by how many `+1/2` defects remain: red where none or one remain,
 blue where two do, green where three or more. The blue curve is the braid
 prediction `log(phi + sqrt phi) / (T_tilde / 4)`, which needs the measured
 period and is drawn only where a period was found.
@@ -23,9 +23,9 @@ from pathlib import Path
 import matplotlib
 # The PDF backend loses the minus sign from every negative number while
 # `text.usetex` is on. It subsets the Type 1 Computer Modern fonts itself and
-# the subset drops the CMSY minus, so a tick at -100 sets as 100 and
+# the subset drops the CMSY minus; a tick at -100 sets as 100 and
 # a label of $-1/2$ as a gap. The PGF backend runs LaTeX over the figure
-# instead and keeps it. The Agg path was never affected, so a PNG of the same
+# and keeps the minus. The Agg path is unaffected; a PNG of the same
 # figure looks right and hides the fault.
 matplotlib.use("pgf")
 import matplotlib.pyplot as plt
@@ -66,8 +66,8 @@ def series(sweep, prefix):
         bf = d / "braid.json"
         if bf.exists():
             b = json.loads(bf.read_text())
-            # Only where the strands actually return: the period now comes
-            # from the worldlines, so the recurrence quality is what says
+            # Only where the strands actually return: the period comes
+            # from the worldlines and the recurrence quality says
             # whether there is an orbit to predict from. A prediction built on
             # a lag the strands never came back to is not a prediction, and
             # above the band it reads several times too large.
@@ -131,7 +131,7 @@ def main():
     for txt in leg.get_texts():
         txt.set_color("#000000")
 
-    # The bands, named once in the corner, with no second legend.
+    # The bands are named once in the corner; there is no second legend.
     ax.text(0.02, 0.98,
             "shading: red 0 or 1 defect, blue 2, green 3 or more",
             transform=ax.transAxes, va="top", ha="left", fontsize=9)

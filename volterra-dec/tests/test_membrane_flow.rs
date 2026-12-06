@@ -1,10 +1,10 @@
 //! Stability of the semi-implicit Helfrich step against explicit Euler.
 //!
-//! Overdamped Helfrich flow is fourth order in position, so an explicit step is
+//! Overdamped Helfrich flow is fourth order in position. An explicit step is
 //! limited to `dt ~ eta h^4 / kappa`. Treating the leading operator implicitly
 //! is what makes the solver usable at a resolution where the physics lives.
 //!
-//! Both integrators descend the SAME discrete energy, so "stable" here means
+//! Both integrators descend the SAME discrete energy. Here "stable" means
 //! what it means for a gradient flow: every iterate finite, and the energy
 //! never above where it started.
 
@@ -113,7 +113,7 @@ fn semi_implicit_stable_timestep_exceeds_explicit_by_100x() {
 
 #[test]
 fn semi_implicit_agrees_with_explicit_at_small_timestep() {
-    // Both discretise the same flow, so at a step well inside the explicit
+    // Both discretise the same flow. At a step well inside the explicit
     // stability limit they must produce the same displacement to leading order.
     let (verts0, tris) = perturbed_sphere(2, 0.05);
     let p = params(verts0.len());
@@ -163,9 +163,9 @@ fn roundness(v: &[Vector3<f64>]) -> f64 {
 /// descent should respect.
 ///
 /// Willmore's theorem gives `int H^2 dA >= 4 pi` for every closed immersed
-/// surface, so `E >= 2 pi kappa` in the continuum. The cotangent discretisation
+/// surface, hence `E >= 2 pi kappa` in the continuum. The cotangent discretisation
 /// approaches that from BELOW at second order, measured as -6.86, -1.76, -0.445,
-/// -0.112, -0.028 percent over icosphere levels 1 to 5, so the continuum number
+/// -0.112, -0.028 percent over icosphere levels 1 to 5. The continuum number
 /// is not a valid acceptance test on a discrete run. The discrete sphere energy at the
 /// working resolution is.
 fn discrete_sphere_energy(level: usize) -> f64 {
@@ -219,7 +219,7 @@ fn semi_implicit_relaxes_a_perturbed_sphere() {
     // KNOWN-BUG ORACLE asserting CORRECT behaviour. Willmore flow drives a
     // perturbed sphere to a round one, and no closed surface can sit below the
     // Willmore bound. Both fail today, because the L2 gradient flow moves
-    // vertices tangentially with nothing to redistribute them, so the
+    // vertices tangentially with nothing to redistribute them. The
     // triangulation degrades and the discrete energy stops representing the
     // surface. Measured over 300 steps at dt = 1e-2, level 3, eps = 0.06:
     //

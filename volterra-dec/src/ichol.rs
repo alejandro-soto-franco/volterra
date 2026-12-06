@@ -1,21 +1,21 @@
 //! Incomplete Cholesky preconditioner for the DEC Poisson stiffness.
 //!
-//! The confined Stokes solve is a biharmonic, so two Poisson solves per step. On
+//! The confined Stokes solve is a biharmonic. Hence two Poisson solves per step. On
 //! the lattice-matched nephroid those two took 415 seconds of a 416 second run.
 //! Jacobi is the weakest preconditioner available, and on a cotan stiffness the
 //! iteration count then scales with the mesh diameter.
 //!
 //! `IChol` is the zero-fill factorisation `A ~ L L^T` restricted to the sparsity
 //! of `tril(A)`. It costs one factorisation for the whole run, since the mesh
-//! never moves and the Dirichlet set never changes, and one pair of triangular
+//! never moves and the Dirichlet set never changes. One pair of triangular
 //! solves per iteration thereafter.
 //!
 //! Zero fill-in is not unconditionally stable: a cotan stiffness with obtuse
-//! triangles has positive off-diagonal entries, and the factorisation can
+//! triangles has positive off-diagonal entries. The factorisation can
 //! reach a non-positive pivot even though `A` is positive definite. The remedy
 //! is the standard one, factor `A + alpha diag(A)` and raise `alpha` until it
 //! completes. A shifted factorisation is still a symmetric positive definite
-//! preconditioner, so the conjugate gradient it drives is still the conjugate
+//! preconditioner. Therefore the conjugate gradient it drives is still the conjugate
 //! gradient; only the clustering of the spectrum is weaker.
 
 /// Zero-fill incomplete Cholesky factor, lower triangle in compressed rows.
@@ -40,7 +40,7 @@ impl IChol {
     /// `(row, col, value)` triples, raising the diagonal shift until the
     /// factorisation completes.
     ///
-    /// Entries with `col > row` are ignored, so either triangle or the full
+    /// Entries with `col > row` are ignored. Thus either triangle or the full
     /// matrix may be passed. Returns `None` if no shift up to `2^20` succeeds,
     /// which would mean the matrix is not positive definite at all.
     pub fn factor(n: usize, triples: impl Fn(&mut dyn FnMut(usize, usize, f64))) -> Option<Self> {
@@ -73,8 +73,8 @@ impl IChol {
                 }
             }
             // A row with no diagonal entry cannot be factored; supply a zero one
-            // so the shift has something to act on and the failure is reported
-            // through the pivot test and not through a missing index.
+            // so the shift has something to act on and the pivot test reports
+            // the failure.
             if cols[*row_start.last().unwrap()..].last() != Some(&i) {
                 cols.push(i);
                 vals.push(0.0);
@@ -135,7 +135,7 @@ impl IChol {
                     }
                 }
                 if j == i {
-                    // NaN must take this branch, so the negated comparison
+                    // NaN must take this branch. Hence the negated comparison
                     // stays; `partial_cmp` would need the same special case.
                     #[allow(clippy::neg_cmp_op_on_partial_ord)]
                     if !(s > 0.0) || !s.is_finite() {
@@ -183,8 +183,8 @@ impl IChol {
 mod tests {
     use super::*;
 
-    /// 1D Laplacian with Dirichlet ends: tridiagonal, SPD, and its zero-fill
-    /// factorisation is exact, so `apply` has to invert it to round-off.
+    /// 1D Laplacian with Dirichlet ends: tridiagonal, SPD. Its zero-fill
+    /// factorisation is exact. Therefore `apply` has to invert it to round-off.
     #[test]
     fn a_tridiagonal_factorisation_is_exact() {
         let n = 64;
@@ -211,7 +211,7 @@ mod tests {
     /// The preconditioner has to be symmetric positive definite, or the
     /// conjugate gradient it drives is not a conjugate gradient. Test it on a
     /// matrix with positive off-diagonals. An obtuse triangle puts these
-    /// into a cotan stiffness, and they make zero fill-in break down.
+    /// into a cotan stiffness. They make zero fill-in break down.
     #[test]
     fn the_preconditioner_stays_symmetric_and_positive() {
         let n = 40;
@@ -265,8 +265,7 @@ mod tests {
     }
 
     /// An indefinite matrix has no Cholesky factor at any shift of the sign the
-    /// shift can reach, so the escalation has to give up and not return a
-    /// factor that is not one.
+    /// shift can reach. Thus the escalation has to give up.
     #[test]
     fn a_negative_diagonal_is_refused() {
         let n = 4;

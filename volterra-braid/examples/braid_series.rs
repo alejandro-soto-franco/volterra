@@ -1,7 +1,7 @@
 //! Braid reading of a defect worldline series, windowed and swept over axes.
 //!
-//! `analyse_run` reads Q fields from text dumps, so its braid analysis depends
-//! on the bulkiest and least reusable part of a run. The braid needs only the
+//! `analyse_run` reads Q fields from text dumps, which ties its braid analysis to
+//! the bulkiest and least reusable part of a run. The braid needs only the
 //! defect positions. This program takes those directly and the fields can be
 //! deleted.
 //!
@@ -10,10 +10,11 @@
 //!
 //!   * the projection axis, since the word depends on the direction the strands
 //!     are ordered along, and a real braid keeps its value over a range of them;
-//!   * the window length, which is set in physical time and not in frames;
+//!   * the window length, which is set in physical time and measured in frames only
+//!     after conversion;
 //!   * whether the window contains a whole period, since `entropy_per_period`
-//!     returns the whole word's entropy when it cannot factor, and that climbs
-//!     with the window while looking stable.
+//!     returns the whole word's entropy when it cannot factor, and that entropy
+//!     climbs with the window while looking stable.
 //!
 //! The output is therefore per window: every axis reading, the modal value, and
 //! how many axes agree on it.
@@ -137,7 +138,7 @@ struct AxisRead {
     /// of radius 49 and reading zero entropy at every axis. Reporting the
     /// permutation separates "did not braid" from "the window was wrong".
     identity_permutation: bool,
-    /// Length of the longest cycle, so a partial exchange is visible.
+    /// Length of the longest cycle, which makes a partial exchange visible.
     longest_cycle: usize,
 }
 
@@ -157,16 +158,16 @@ fn read_window(frames: &[Vec<Defect>], axes: usize, core: Option<f64>) -> Option
     let mut steps = 0usize;
     for i in 0..axes {
         // Axes over a half turn: ordering along theta and along theta + pi give
-        // the same braid read backwards, so a full turn would double every
+        // the same braid read backwards. A full turn would double every
         // reading.
         let theta = std::f64::consts::PI * i as f64 / axes as f64;
         let rot = rotate(frames, theta);
         // The core is extracted per axis because the rotation is applied to the
         // frames and the tracker is run on the rotated copy. A rotation is an
-        // isometry, so the nearest-neighbour matching and the step bound are
-        // unchanged by it and every axis recovers the same core. Running the
-        // extraction inside the loop makes that an outcome that is checked, and
-        // the strand count is asserted equal across axes below.
+        // isometry and leaves the nearest-neighbour matching and the step bound
+        // unchanged, so every axis recovers the same core. Running the
+        // extraction inside the loop checks that outcome, and the strand count
+        // is asserted equal across axes below.
         let word = match core {
             None => BraidWord::from_frames(&rot),
             Some(max_step) => {
@@ -218,18 +219,19 @@ fn self_test(axes: usize) -> i32 {
     let silver = (3.0 + 2.0 * 2.0_f64.sqrt()).ln();
     let mut bad = 0;
 
-    // Windows are built in whole periods, because the number of periods is what
-    // decides whether the reading is trustworthy, and in both of the two shapes
-    // a window can take: cut on a period boundary, and cut with a part-period
-    // tail. A sliding window over a real run does not know the period, so the
-    // tail case is the one that matters, and it is where a short window fails.
+    // Windows are built in whole periods, because the number of periods decides
+    // whether the reading is trustworthy, and in both shapes a window can take:
+    // cut on a period boundary, and cut with a part-period tail. A sliding
+    // window over a real run does not know the period. The tail case is the
+    // one that matters, and a short window fails there.
     //
     // Four is the measured threshold. The golden braid reads correctly at three
     // periods in both shapes and fails at two whole ones. The silver reads
     // correctly at three cut on a boundary but gives 5.823037 at three plus a
     // half-period tail. That is 3.3 times the true value and is a word that
-    // never factored, where an accumulated one would be a multiple. Anything below four periods is therefore untrustworthy
-    // for the silver, and the silver is the braid this study is chasing.
+    // never factored, where an accumulated one would be a multiple. Anything
+    // below four periods is therefore untrustworthy for the silver, the braid
+    // this study is chasing.
     const REQUIRED_PERIODS: usize = 4;
     for (name, orbit, want) in [
         (
@@ -252,10 +254,10 @@ fn self_test(axes: usize) -> i32 {
                 let per = frames.len() / (periods + 1);
                 let window = (per * periods + tail * (per / 2)).min(frames.len());
                 // Both readers are put through the same orbits. On a clean
-                // synthetic series every frame has the same defects, so the
-                // persistent core is the whole configuration and the two must
-                // agree; a core reader that changed the answer here would be
-                // changing it on the runs too.
+                // synthetic series every frame has the same defects, the
+                // persistent core is the whole configuration, and the two must
+                // agree. A core reader that changed the answer here would change
+                // it on the runs too.
                 for core in [None, Some(5.0f64)] {
                     let reads = read_window(&frames[..window], axes, core)
                         .expect("a reading")
@@ -318,10 +320,10 @@ fn main() {
     let charge: i8 = arg("--charge", "1").parse().expect("charge");
     let axes = arg_usize("--axes", 12);
     let min_strands = arg_usize("--min-strands", 3);
-    // Read the persistent core, not the first frame's configuration. A
-    // confined active nematic nucleates and annihilates pairs around a braided
-    // core, so the first frame's count is not the number of strands that braid,
-    // and `--max-step` bounds how far a core strand may be matched in one frame.
+    // Read the persistent core of the window. A confined active nematic
+    // nucleates and annihilates pairs around a braided core. The first
+    // frame's count differs from the number of strands that braid, and `--max-step`
+    // bounds how far a core strand may be matched in one frame.
     let core = if std::env::args().any(|a| a == "--core") {
         Some(arg("--max-step", "12").parse::<f64>().expect("max-step"))
     } else {
@@ -349,8 +351,8 @@ fn main() {
 
         // Which count has to be large enough depends on the reader. The default
         // reader fixes the strand number at the first frame and cannot extend a
-        // worldline into a frame with fewer defects, so a window whose count
-        // drops is not a braid on a fixed number of strands and is reported and
+        // worldline into a frame with fewer defects. A window whose count
+        // drops is no braid on a fixed number of strands and is reported and
         // skipped, never silently truncated. The core reader takes the
         // persistent strands, whose number is the window's minimum count, and a
         // drop is then an annihilation among the transients and gives no reason
@@ -436,11 +438,11 @@ fn main() {
             .collect();
         let word: Vec<String> = at_mode.word.iter().map(|c| c.to_string()).collect();
         // The period in frames turns an entropy per period into an entropy per
-        // unit time and so makes it comparable with a Lyapunov exponent. The
-        // word has `gens` generators over `window` frames and
-        // repeats every `period` of them, so the period lasts
-        // window * period / gens frames. Read off the modal axis, since that is
-        // the axis whose reading is being quoted.
+        // unit time and makes it comparable with a Lyapunov exponent. The
+        // word has `gens` generators over `window` frames and repeats every
+        // `period` of them, which makes the period last window * period / gens
+        // frames. The value is read off the modal axis, the axis whose reading
+        // is quoted.
         let period_frames = if at_mode.gens > 0 {
             window as f64 * at_mode.period as f64 / at_mode.gens as f64
         } else {

@@ -11,20 +11,19 @@
 //!
 //! # Refinement
 //!
-//! A curve stretched exponentially loses resolution exponentially, so a segment
-//! longer than `max_segment` is halved, repeatedly, at every step. The paper's
-//! own note that this becomes exponentially expensive in time is the
-//! same cost, and it is why they move to the E-tec ensemble algorithm for the
-//! parameter sweep: [`MaterialLine::points`] grows like `exp(h t)`. [`MaterialLine`]
-//! stops refining at `max_points` and records the step it stopped at in
-//! [`MaterialLine::saturated_at`], so a fit can be restricted to the interval
-//! where the curve was still resolved.
+//! A curve stretched exponentially loses resolution exponentially; a segment
+//! longer than `max_segment` is halved, repeatedly, at every step. The paper
+//! notes that this becomes exponentially expensive in time and moves to the
+//! E-tec ensemble algorithm for the parameter sweep: [`MaterialLine::points`]
+//! grows like `exp(h t)`. [`MaterialLine`] stops refining at `max_points` and
+//! records the step it stopped at in [`MaterialLine::saturated_at`]. A fit can
+//! then be restricted to the interval where the curve was still resolved.
 //!
 //! # Domain
 //!
-//! Periodic in both directions, with unit lattice spacing, matching
+//! Periodic in both directions with unit lattice spacing, matching
 //! [`crate::boundary::periodic_boundary`]. Segment lengths use the minimum
-//! image, so a segment that crosses the seam is measured across it.
+//! image and a segment that crosses the seam is measured across it.
 
 use crate::index::vi;
 
@@ -115,14 +114,14 @@ impl MaterialLine {
     ///
     /// `u` is the two-component velocity field of
     /// [`crate::step::State`], sampled bilinearly. The field is kept fixed
-    /// across the step, so the integrator is fourth order in space and inherits
+    /// across the step. The integrator is fourth order in space and inherits
     /// the solver's own first-order treatment of the field in time; at the
-    /// timestep an explicit Beris–Edwards run needs, that is the smaller error.
+    /// timestep an explicit Beris–Edwards run needs, the time error is the smaller.
     pub fn advect(&mut self, u: &[f64], ly_cells: usize, dt: f64, step: usize, t: f64) {
-        // Once refinement has stopped the curve is no longer resolved, so its
-        // length is a lower bound that drifts further off with every step and no
-        // fit may use it. Freezing here also bounds the cost, which would
-        // otherwise sit at `max_points` samples per step for the rest of a run.
+        // Once refinement has stopped the curve is unresolved. Its length is a
+        // lower bound that drifts further off with every step and no fit may
+        // use it. Freezing here also bounds the cost, which would otherwise
+        // sit at `max_points` samples per step for the rest of a run.
         if self.saturated_at.is_some() {
             return;
         }
@@ -216,7 +215,7 @@ pub struct StretchFit {
     pub n: usize,
 }
 
-/// Ordinary least squares of `y` on `x`, with the standard error of the slope.
+/// Ordinary least squares of `y` on `x`, returning the standard error of the slope.
 pub fn least_squares(pts: &[(f64, f64)]) -> Option<StretchFit> {
     let n = pts.len();
     if n < 3 {
@@ -304,7 +303,7 @@ mod tests {
         let mut u = vec![0.0; lx * ly * 2];
         for x in 0..lx {
             for y in 0..ly {
-                // Linear in y only, so the periodic seam in x does not enter.
+                // Linear in y only; the periodic seam in x does not enter.
                 u[vi(x, y, ly, 0)] = 3.0 * y as f64;
                 u[vi(x, y, ly, 1)] = 0.0;
             }
@@ -334,7 +333,7 @@ mod tests {
 
     /// A pure shear stretches a transverse segment at a rate the fit must
     /// recover. `u = (a y, 0)` maps a vertical segment of length `L` onto one of
-    /// length `L sqrt(1 + (a t)^2)`, which is not exponential, so the test uses the
+    /// length `L sqrt(1 + (a t)^2)`, which is not exponential. The test uses the
     /// uniform-strain field `u = (a x, -a y)`: a segment along `x`
     /// stretches as `exp(a t)` exactly.
     #[test]

@@ -1,7 +1,7 @@
 //! The conforming mesh against the lattice, on the quantity that decides the physics.
 //!
 //! The anchoring fixes the total defect charge inside the domain: the director
-//! winds `q` times round the wall, so the charge is `q`, and every defect count in
+//! winds `q` times round the wall. The charge is `q`, and every defect count in
 //! the reproduction is checked against it. A discrete boundary imposes a discrete
 //! winding, and the lattice's is wrong wherever the wall's tip is finer than a
 //! cell. Measured on the reference's own boundaries by
@@ -22,7 +22,7 @@
 //! closer to the tip where the normal turns fastest. Refinement does not fix it.
 //!
 //! This runs the same measurement on `confined::confined_mesh` and prints the mesh
-//! quality beside it, so the two discretisations are compared on the same number.
+//! quality beside it. The two discretisations are compared on the same number.
 //!
 //!     cargo run --release -p volterra-dec --example confined_vs_lattice
 
@@ -62,7 +62,7 @@ fn main() {
                 boundary_frac: 0.25,
                 smooth_passes: 6,
                 seed: 0,
-                // Every d here is below 1, so the curve is smooth at the cusp.
+                // Every d here is below 1. The curve is smooth at the cusp.
                 cusp_edge: 0.0,
             };
             let m = confined_mesh(curve, opts);

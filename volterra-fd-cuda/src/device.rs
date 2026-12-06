@@ -1,5 +1,5 @@
 //! `Device`: an open CUDA context and the field buffers one 2D grid
-//! needs, with one method per operator so each can be checked against its CPU
+//! needs. It has one method per operator, each checked against its CPU
 //! counterpart on the same input before anything is composed out of them.
 
 use std::sync::Arc;
@@ -21,9 +21,9 @@ pub struct DeviceBoundary {
     /// The two boundary layers and their per-cell unit normals.
     ///
     /// The CPU resolves a cell's layer by asking for the inner layer first and
-    /// the outer second, and writes through whichever answers, so a cell in
-    /// both would take the outer. They are disjoint by construction, and the
-    /// kernels test outer first for that reason.
+    /// the outer second, and writes through whichever answers. A cell in
+    /// both would take the outer. The layers are disjoint by construction, and the
+    /// kernels test outer first to match.
     pub is_inner: DeviceBuffer<u8>,
     pub is_outer: DeviceBuffer<u8>,
     pub inner_normals: DeviceBuffer<f64>,
@@ -104,7 +104,7 @@ impl Device {
     /// A stream of this context's own.
     ///
     /// Work queued on separate streams may overlap. One 100x100 grid is 10,000
-    /// cells and leaves most of this device idle, so a parameter sweep runs its
+    /// cells and leaves most of this device idle. A parameter sweep runs its
     /// configurations on a stream each in parallel.
     pub fn new_stream(&self) -> Result<Arc<CudaStream>, CudaError> {
         Ok(self._ctx.new_stream()?)
@@ -118,7 +118,7 @@ impl Device {
     /// 9-point Laplacian of a scalar field.
     ///
     /// `out` is read back with the cells outside the mask left as they were on
-    /// the device, matching the CPU, so the caller seeds it with whatever the
+    /// the device, matching the CPU. The caller seeds it with whatever the
     /// CPU would have had there.
     pub fn laplacian_scalar(
         &self,
@@ -295,7 +295,7 @@ impl Device {
         let stream = &self.stream;
         let d_h = DeviceBuffer::from_host(stream, h)?;
         let d_q = DeviceBuffer::from_host(stream, q)?;
-        // Both outputs are written at every cell, so neither needs a seed.
+        // Both outputs are written at every cell and need no seed.
         let mut d_pi_s = DeviceBuffer::<f64>::zeroed(stream, n * 2)?
             .cast_chunks::<[f64; 2]>()
             .unwrap_or_else(|_| panic!("pi_s must reinterpret as [f64;2]"));
@@ -608,7 +608,7 @@ impl Device {
         let d_h = DeviceBuffer::from_host(stream, h)?;
         let d_s = DeviceBuffer::from_host(stream, s)?;
         let d_u = DeviceBuffer::from_host(stream, u)?;
-        // Written at every cell, so no seed is needed.
+        // The kernel writes every cell and needs no seed.
         let mut d_dq = DeviceBuffer::<f64>::zeroed(stream, n * 2)?
             .cast_chunks::<[f64; 2]>()
             .unwrap_or_else(|_| panic!("dq must reinterpret as [f64;2]"));

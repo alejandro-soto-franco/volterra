@@ -1,11 +1,11 @@
 //! Transport of a composition field, in flux form.
 //!
-//! Nucleation is driven by a local supersaturation, so a chemistry model needs
+//! Nucleation is driven by a local supersaturation. A chemistry model needs
 //! concentrations moved by the same flow that moves the director. Two properties
 //! decide the scheme.
 //!
 //! **Conservation is exact.** Every interior face contributes its flux to one
-//! cell and takes it from the other, so the total is conserved to round-off. Solute a scheme loses is nucleation the model
+//! cell and takes it from the other. The total is conserved to round-off. Solute a scheme loses is nucleation the model
 //! loses, silently, and a drift is worst where gradients are sharp, and
 //! nucleation happens there.
 //!
@@ -138,7 +138,7 @@ pub fn species_step_limit(diffusivity: &[f64], max_speed: f64, dx: f64) -> f64 {
 ///
 /// `eta / sqrt(Sc)`, with `eta` the Kolmogorov scale. At a liquid's Schmidt
 /// number of order a thousand this is some thirty times below the flow's own
-/// finest scale, so a grid that resolves the velocity does not resolve the
+/// finest scale. A grid that resolves the velocity does not resolve the
 /// concentration, and the mixing rate a run reports is the scheme's
 /// until a sub-grid model says otherwise.
 pub fn batchelor_scale(kolmogorov: f64, schmidt: f64) -> f64 {

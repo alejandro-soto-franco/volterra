@@ -10,10 +10,10 @@
 //! ```
 //!
 //! Both derivatives vanish at `s = 0`, where `dx/ds` goes as `s^2` and `dy/ds`
-//! as `s`, so the tangent approaches the vertical from one side and leaves it
+//! as `s`. The tangent approaches the vertical from one side and leaves it
 //! on the other. That is a true cusp, and it is one for every `h > y_tip`.
 //!
-//! The lower wall is the mirror image, so each junction between lobes has two
+//! The lower wall is the mirror image. Each junction between lobes has two
 //! cusps facing each other across the channel. `y_tip` is the only thing
 //! setting how far apart their tips are.
 //!
@@ -27,14 +27,14 @@
 //!
 //! # Charge
 //!
-//! `n` lobes give `n - 1` interior cusps on each wall, so `k = 2(n - 1)`, and a
+//! `n` lobes give `n - 1` interior cusps on each wall. `k = 2(n - 1)`, and a
 //! closed curve with `k` cusps imposes `1 + k/2`, that is `n`. The count is
 //! independent of the neck by construction, and `tests/lobe_chain.rs` measures
 //! that.
 //!
 //! The four junctions where the train meets the two end walls are C1: the
 //! train's tangent is vertical at each end of its span and the end walls are
-//! vertical, so they contribute no cusp and no corner. That matters. A corner
+//! vertical. They contribute no cusp and no corner. That matters. A corner
 //! of exactly a right angle puts `2 (theta_{i+1} - theta_i)` at `pi`, the
 //! branch point of the wrap in `imposed_charge`, and a variant of this curve
 //! with a straight lower wall reads exactly one less than its cusp count for
@@ -51,7 +51,7 @@ const F_END: f64 = 0.05;
 
 /// A chain of `n` lobes in a line, closed by an end wall at each end.
 ///
-/// The end walls span the neck gap, so a port cut into one of them is the
+/// The end walls span the neck gap. A port cut into one of them is the
 /// width of a neck.
 #[derive(Debug, Clone, Copy)]
 pub struct LobeChain {
@@ -59,7 +59,7 @@ pub struct LobeChain {
     pub n: usize,
     /// Half-height of a lobe at its widest.
     pub h: f64,
-    /// Height of a cusp tip above the axis, so the gap between opposing tips
+    /// Height of a cusp tip above the axis. The gap between opposing tips
     /// is `2 y_tip`. Must be below `h` for the cusps to exist.
     pub y_tip: f64,
     /// Length scale of one lobe along the channel; a lobe spans `2 pi a`.

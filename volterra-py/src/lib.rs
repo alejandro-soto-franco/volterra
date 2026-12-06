@@ -93,10 +93,9 @@ impl PyActiveNematicParams {
             b_ch,
             m_l,
             zeta_field: None,
-            // The Python constructor takes no chamber depth, so a run driven
-            // from it is the unbounded-depth two-dimensional fluid it always
-            // was. Exposing the depth is a binding change this task does not
-            // make.
+            // The Python constructor takes no chamber depth: a run driven from
+            // it is the unbounded-depth two-dimensional fluid. Exposing the
+            // depth is a separate binding change.
             screening: Screening::None,
             // No magnetic drive from the Python constructor either: with all
             // three zero, field_term returns zeros and the run is unchanged.

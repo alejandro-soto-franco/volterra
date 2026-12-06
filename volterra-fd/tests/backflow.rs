@@ -223,7 +223,7 @@ fn wavenumber(i: usize) -> f64 {
 fn the_solve_is_exact_stokes_for_the_whole_passive_force() {
     // For the spectral Stokes solve, Σ_k v̂*·F̂ = η Σ_k k² |v̂|² holds to
     // rounding when F is the force the solver used. The force here is built
-    // independently, so a force the solver omits or gets the sign of wrong
+    // independently; a force the solver omits or gets the sign of wrong
     // breaks the identity however small that force is. The tolerance allows
     // for the Nyquist mode, which the solver's real-part inversion drops and
     // defect cores excite; that costs 6e-7 here, and the smallest force a

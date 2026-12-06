@@ -32,7 +32,7 @@ fn main() {
     let c_landau = 4.5;
     let gamma_r = 1.0;
 
-    println!("=== 3D Beris-Edwards via Fiber Bundle Framework ===");
+    println!("=== 3D Beris–Edwards via Fiber Bundle Framework ===");
     println!("  grid: {nx}x{ny}x{nz} = {n} vertices");
     println!("  K = {k_frank}, a_eff = {a_eff}, c = {c_landau}");
     println!("  dt = {dt}, steps = {n_steps}");
@@ -99,7 +99,7 @@ fn main() {
 
                 let lap_v = lap.at(i);
                 for c in 0..5 {
-                    // H = -K*lap + bulk*Q (DEC lap is positive-semidef, so -K*lap smooths)
+                    // H = -K*lap + bulk*Q (DEC lap is positive-semidef and -K*lap smooths)
                     let h_c = -k_frank * lap_v[c] + bulk * q_row[c];
                     q_row[c] += dt * gamma_r * h_c;
                 }

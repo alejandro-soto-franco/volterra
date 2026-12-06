@@ -5,7 +5,7 @@
 //! (arXiv:2607.10234) confine their active nematic in: a liquid-crystal double
 //! emulsion, where a scalar phase field `phi` marks the interior of a cylinder
 //! and the nematic lives where `phi = phi_0`. The confining surface is a level
-//! set of `phi`, with no meshed boundary, so a curved wall needs no
+//! set of `phi`. No boundary is meshed, so a curved wall needs no
 //! boundary geometry at all, and anchoring on it is a term in the free energy:
 //!
 //! ```text
@@ -264,11 +264,11 @@ impl Default for ConfinedLdg {
 /// The molecular field of a nematic confined by a phase field.
 ///
 /// `H = kappa lap Q - 2a Q - 4c Tr(Q^2) Q - 3b [Q^2 - Tr(Q^2)/3 I] + H_anchor`,
-/// with `(a, b, c)` evaluated per site from the local `chi(phi)`, so the
+/// with `(a, b, c)` evaluated per site from the local `chi(phi)`. The
 /// exterior sits below `chi_cr` and relaxes to `Q = 0` while the interior orders.
 /// The bulk terms are the same ones [`crate::mol_field_3d`] has, written
-/// against its `f = a Tr(Q^2) + b Tr(Q^3) + c (Tr Q^2)^2` convention, with the
-/// coefficients allowed to vary in space and are not fixed for the field.
+/// against its `f = a Tr(Q^2) + b Tr(Q^3) + c (Tr Q^2)^2` convention, and
+/// the coefficients vary in space.
 ///
 /// `Gamma` is not applied here, matching `mol_field_3d`'s own split.
 pub fn molecular_field_confined_3d(
@@ -363,15 +363,15 @@ mod confinement_tests {
         // chi_0 = 2.4, chi_s = 0.4, phi = phi_0 = 2 gives chi = 3.2.
         assert!((LdgFromChi::chi(2.4, 0.4, PHI_0) - 3.2).abs() < 1e-12);
         // Outside, phi = 0 leaves chi = 2.4, below the chi_cr = 2.7 the
-        // reference gives for the isotropic-to-nematic transition, so the
-        // exterior is isotropic.
+        // reference gives for the isotropic-to-nematic transition. The
+        // exterior is therefore isotropic.
         assert!(LdgFromChi::chi(2.4, 0.4, 0.0) < 2.7);
     }
 
     #[test]
     fn isotropic_exterior_has_no_ordered_equilibrium() {
         // Below chi_cr the quadratic coefficient is positive and q = 0 is the
-        // only minimum, so the mapping must not report an ordered state there.
+        // only minimum. The mapping must not report an ordered state there.
         let outside = LdgFromChi::new(A0, 2.4);
         assert!(outside.a_landau > 0.0, "exterior should be isotropic");
     }
@@ -384,15 +384,15 @@ mod confinement_tests {
         assert!((sigma - (8.0 * A_PHI * K_PHI / 9.0).sqrt()).abs() < 1e-12);
     }
 
-    // An odd grid puts the box centre on a lattice point, so the cylinder axis
-    // and the +x wall midpoint are sites.
+    // An odd grid puts the box centre on a lattice point. The
+    // cylinder axis and the +x wall midpoint are then sites.
     const N: usize = 49;
     const C: usize = 24;
 
     #[test]
     fn cylinder_is_full_inside_and_empty_outside() {
         let f = PhaseField3D::capped_cylinder(N, N, N, 1.0, 10.0, 24.0, PHI_0, 2.0);
-        // The interface is diffuse, so the interior approaches phi_0 as tanh
+        // The interface is diffuse. The interior approaches phi_0 as tanh
         // and stops short of it: at five interface widths from the wall the
         // shortfall is 1 - tanh(5), about 9e-5.
         let centre = f.phi[f.idx(C, C, C)];
@@ -401,8 +401,8 @@ mod confinement_tests {
             "centre reads {centre}, expected phi_0 to within the tanh tail"
         );
         assert!(f.phi[f.idx(1, 1, 1)] < 1e-6, "a far corner is not empty");
-        // At the wall itself the distance is zero and tanh with it, so phi sits
-        // at exactly half its interior value.
+        // At the wall itself the distance is zero and tanh with it. Phi sits
+        // at exactly half its interior value there.
         let wall = f.phi[f.idx(C + 10, C, C)];
         assert!(
             (wall - 0.5 * PHI_0).abs() < 1e-12,
@@ -423,7 +423,7 @@ mod confinement_tests {
     fn the_gradient_points_out_of_the_cylinder() {
         let f = PhaseField3D::capped_cylinder(N, N, N, 1.0, 10.0, 24.0, PHI_0, 2.0);
         let g = f.gradient();
-        // On the +x wall, phi falls with x, so the gradient points in -x, and
+        // On the +x wall phi falls with x. The gradient points in -x and
         // the other two components vanish by symmetry.
         let wall = g[f.idx(C + 10, C, C)];
         assert!(wall[0] < 0.0, "gradient {wall:?} does not fall outward");
@@ -460,7 +460,7 @@ mod confinement_tests {
         let mag = |k: usize| h.q[k].iter().fold(0.0_f64, |m, v| m.max(v.abs()));
         let bulk = mag(f.idx(C, C, C));
         let wall = mag(f.idx(C + 10, C, C));
-        // The anchoring field goes as |grad phi|^2, so the tanh tail leaves it
+        // The anchoring field goes as |grad phi|^2. The tanh tail leaves it
         // nonzero in the bulk but many orders below its value at the wall.
         assert!(wall > 0.0, "no anchoring at the wall");
         assert!(
@@ -471,7 +471,7 @@ mod confinement_tests {
 
     #[test]
     fn anchoring_drives_the_director_tangential() {
-        // On the +x wall of a cylinder the surface normal is x, so the
+        // On the +x wall of a cylinder the surface normal is x. The
         // anchoring energy must prefer a director in the yz plane. Compare the
         // energy density W (grad phi) . Q . (grad phi) for a director along the
         // normal against one along the axis.

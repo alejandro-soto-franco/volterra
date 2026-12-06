@@ -161,8 +161,8 @@ def test_the_braid_is_the_silver_braid():
 @pytest.mark.parametrize("seed", [0, 1, 2, 3, 4])
 def test_every_seed_reaches_the_same_invariant(seed):
     """The orbit is reproducible in the topological invariant, the
-    claim that matters: the field is chaotic, so two seeds agree on the braid
-    and not on the trajectory."""
+    claim that matters: the field is chaotic, and two seeds agree on the braid
+    and differ on the trajectory."""
     m = nephroid_mesh()
     frames, settled, counts = orbit(m, seed=seed)
     assert settled is not None, f"seed {seed} never settled; last {counts[-5:]}"
@@ -175,7 +175,7 @@ def test_every_seed_reaches_the_same_invariant(seed):
 
 
 def test_the_same_seed_gives_the_same_worldlines():
-    """Reproducible in the trajectory too, not only in the invariant."""
+    """Reproducible in the trajectory as well as in the invariant."""
     m = nephroid_mesh()
     a, sa, _ = orbit(m, seed=0, steps=4000)
     b, sb, _ = orbit(m, seed=0, steps=4000)

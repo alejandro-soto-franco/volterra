@@ -1,7 +1,7 @@
 //! The magnetic and electric couplings in the 3D molecular field.
 //!
 //! Both are quadratic in an external field and both contribute a traceless
-//! rank-two term, so they are tested the same way: the term must vanish when the
+//! rank-two term and are tested the same way: the term must vanish when the
 //! amplitude is zero, must scale as the square of the amplitude, must be
 //! traceless, and must push the director the way the sign of the anisotropy
 //! says.
@@ -20,7 +20,7 @@ fn params() -> ActiveNematicParams3D {
     p
 }
 
-/// A uniform field, so the elastic term is exactly zero and what remains is the
+/// A uniform field: the elastic term is exactly zero and what remains is the
 /// bulk plus whatever the external fields contribute.
 fn uniform(p: &ActiveNematicParams3D) -> QField3D {
     QField3D::uniform(p.nx, p.ny, p.nz, p.dx, [0.2, 0.05, 0.0, -0.1, 0.0])
@@ -90,7 +90,7 @@ fn the_electric_term_scales_as_the_square_of_the_field() {
 
 #[test]
 fn magnetic_and_electric_add() {
-    // They enter through one term, so a run with both must equal the sum of the
+    // They enter through one term; a run with both must equal the sum of the
     // two contributions taken separately.
     let q = uniform(&params());
     let base = {
@@ -146,7 +146,7 @@ fn a_static_field_lies_along_x_and_a_rotating_one_does_not() {
         let without = molecular_field_3d(&q, &off, t);
         with.q[0][1] - without.q[0][1]
     };
-    // Static: the direction is x, so the xy component of `d (x) d` vanishes.
+    // Static: the direction is x and the xy component of `d (x) d` vanishes.
     assert!(
         off_diagonal(0.0, 2.4).abs() < 1e-15,
         "a static field is not along x"

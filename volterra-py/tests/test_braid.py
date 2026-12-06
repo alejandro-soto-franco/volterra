@@ -79,7 +79,7 @@ def _core(n, m, cx, cy, s0=math.sqrt(2.0)):
 
 @pytest.mark.parametrize("m,charge", [(0.5, 1), (-0.5, -1)])
 def test_the_winding_detector_reads_a_core_at_a_plaquette_centre(m, charge):
-    """The winding is a topological quantity, so it takes no threshold."""
+    """The winding is a topological quantity and takes no threshold."""
     n = 64
     qxx, qxy = _core(n, m, 32.5, 32.5)
     found = volterra.braid_detect_defects_winding(qxx, qxy, n, n, [True] * (n * n))
@@ -135,15 +135,15 @@ def test_a_core_on_a_lattice_site_needs_the_dual_contour():
 
 
 def test_the_saddle_splay_detector_is_a_marker_rather_than_a_census():
-    """`braid_detect_defects` thresholds the saddle-splay density, not an angle.
+    """`braid_detect_defects` thresholds the saddle-splay density.
 
     At the scale the reference plots with, about `0.05 * S0`, a single `+1/2`
-    core fragments into several components of both signs, so the count means
-    nothing. The threshold is also on the field's own gradients, so the same
+    core fragments into several components of both signs and the count means
+    nothing. The threshold is also on the field's own gradients, and the same
     number behaves differently on a sharp synthetic core and on a relaxed solver
-    field: `pi / 2` finds this core and finds nothing at all on a settled run,
-    so the result reads as a field with no defect and gives no sign of a misused parameter.
-    Use the winding detector for a census."""
+    field: `pi / 2` finds this core and finds nothing at all on a settled run.
+    The result then reads as a field with no defect and gives no sign of a
+    misused parameter. Use the winding detector for a census."""
     n = 64
     qxx, qxy = _core(n, 0.5, 32.5, 32.5)
     mask = [True] * (n * n)
@@ -155,8 +155,8 @@ def test_the_saddle_splay_detector_is_a_marker_rather_than_a_census():
     # The winding detector reads the one core that is actually there.
     assert len(volterra.braid_detect_defects_winding(qxx, qxy, n, n, mask)) == 1
 
-    # And the saddle-splay count moves with the threshold, and a topological
-    # count would not.
+    # The saddle-splay count moves with the threshold. A topological count
+    # would stay fixed.
     counts = [len(volterra.braid_detect_defects(qxx, qxy, n, n, t, mask))
               for t in (0.01, 0.05, 0.5)]
     assert len(set(counts)) > 1, counts

@@ -113,7 +113,7 @@ impl QField2D {
         index::periodic_idx2(i, j, self.nx, self.ny)
     }
 
-    /// Linear index with signed (possibly negative) coordinates, using periodic BCs.
+    /// Linear index with signed (possibly negative) coordinates under periodic BCs.
     #[inline]
     pub fn idx_i(&self, i: i64, j: i64) -> usize {
         index::periodic_idx2_signed(i, j, self.nx, self.ny)
@@ -385,7 +385,7 @@ impl ScalarField2D {
         index::periodic_idx2(i, j, self.nx, self.ny)
     }
 
-    /// Linear index with signed (possibly negative) coordinates, using periodic BCs.
+    /// Linear index with signed (possibly negative) coordinates under periodic BCs.
     #[inline]
     pub fn idx_i(&self, i: i64, j: i64) -> usize {
         index::periodic_idx2_signed(i, j, self.nx, self.ny)

@@ -15,11 +15,11 @@
 //! - **Forward Laplace–Beltrami** (`apply_laplace_beltrami(Y_lm) -> l(l+1) Y_lm`) converges
 //!   at ~1.15 in the area-weighted L2 norm (errors 4.98e-2 -> 2.17e-2 -> 1.02e-2 over levels
 //!   2..4); restricting to the valence-6 bulk lifts it to ~1.49. The 1-to-4 icosphere is not
-//!   a well-centred Delaunay mesh, so the raw operator's DEC consistency error does not
+//!   a well-centred Delaunay mesh. Hence the raw operator's DEC consistency error does not
 //!   reach O(h^2). That test certifies monotone first-order-or-better, and still fails hard
 //!   on a broken stencil. (The Poisson SOLVE reaches full O(h^2) because the stiffness solve
 //!   is exact for the discrete operator; the ~1.15 is a property of the pointwise operator's
-//!   consistency, not of the solve.)
+//!   consistency.)
 //!
 //! Each test prints the (h, error) sequence and the least-squares order before asserting.
 
@@ -45,7 +45,7 @@ fn report(name: &str, hs: &[f64], errs: &[f64]) -> f64 {
 #[test]
 #[ignore = "slow refinement sweep; run with --ignored --release"]
 fn laplace_beltrami_second_order_spectrum() {
-    // Forward operator: apply_laplace_beltrami implements -Delta, so on Y_lm it returns
+    // Forward operator: apply_laplace_beltrami implements -Delta. Therefore on Y_lm it returns
     // +l(l+1) Y_lm, converging at O(h^2).
     let (l, m) = (2usize, 0usize); // 3 z^2 - 1, eigenvalue 6
     let mut hs = Vec::new();
@@ -118,7 +118,7 @@ fn poisson_solve_second_order() {
 fn surface_stokes_mms_second_order() {
     // Manufactured solution for the full two-Poisson stream-function chain.
     //
-    // The chain solves `(Delta + 2K) Delta psi = Er * source`, so with
+    // The chain solves `(Delta + 2K) Delta psi = Er * source`. Thus with
     // `psi = Y_lm` on the unit sphere, where `Delta Y = -mu Y` and `K = 1`,
     // the source that returns it is `mu (mu - 2) / Er * Y_lm`.
     //

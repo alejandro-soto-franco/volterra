@@ -65,7 +65,7 @@ fn from_dimensionless_reproduces_the_reference_constants() {
     );
 }
 
-/// Mitchell et al. (2024) take `C = -A`, so the same groups give `S_eq = sqrt 2`.
+/// Mitchell et al. (2024) take `C = -A`. The same groups give `S_eq = sqrt 2`.
 #[test]
 fn the_two_papers_differ_only_in_the_order_parameter_normalisation() {
     let a = Params::from_dimensionless(
@@ -166,10 +166,10 @@ fn the_switch_changes_the_step_only_when_it_is_on() {
 /// collapse the *median* fracturing rate while leaving the advective rate alone.
 ///
 /// The reference reports median `|omega_F|` falling from `0.0687` to
-/// `7.14e-7`, five orders of magnitude, with median `|omega_A|` essentially
+/// `7.14e-7`, five orders of magnitude. Median `|omega_A|` is essentially
 /// unchanged at `0.149` against `0.168`. This test asserts the direction and
-/// the scale of the collapse on a grid small enough to run in a unit test, not
-/// the reference's own numbers; those need its `200 x 200` domain and a
+/// the scale of the collapse on a grid small enough to run in a unit test.
+/// The reference's own numbers need its `200 x 200` domain and a
 /// developed turbulent state.
 #[test]
 fn enhanced_locking_collapses_the_median_fracturing_rate() {

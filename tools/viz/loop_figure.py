@@ -24,7 +24,7 @@ INK = "#000000"
 PAPER = "#ffffff"
 RULE = "#4a4a4a"
 # The flow is drawn in a neutral grey. Colour is reserved for the winding
-# character, so a second scale would compete with the thing the figure is about.
+# character because a second scale would compete with the loop.
 FLOW = "#6f7378"
 # The winding character runs on viridis, dark purple at a triradius through teal
 # at a twist to yellow at a comet.
@@ -51,7 +51,7 @@ def interior(field: np.ndarray, margin: int, axis_radius: float = 0.0) -> np.nda
     initial condition and not from the solver, and the caption states both.
     """
     out = field.copy()
-    # `out[-0:]` is the whole array, so a zero margin would blank the field.
+    # `out[-0:]` is the whole array: a zero margin would blank the field.
     if margin > 0:
         out[:margin] = out[-margin:] = 0.0
         out[:, :margin] = out[:, -margin:] = 0.0
@@ -130,9 +130,8 @@ def render_volume(meta, density, character, flow, margin, axis_radius, size=(160
         # active stress of the texture actually drives the fluid.
         grid.point_data["flow"] = flow.reshape(-1, 3, order="F")
         centre = (n - 1) * dx / 2.0
-        # Few seeds and short traces. A dense streamline set is a picture of the
-        # integrator and not of the flow, and it hides the loop the figure
-        # is about.
+        # Few seeds and short traces. A dense streamline set pictures the
+        # integrator and hides the loop.
         seed = pv.Sphere(radius=0.30 * n * dx, center=(centre, centre, centre),
                          theta_resolution=6, phi_resolution=5)
         try:
@@ -153,8 +152,8 @@ def render_volume(meta, density, character, flow, margin, axis_radius, size=(160
             )
 
     plotter.add_mesh(grid.outline(), color=RULE, line_width=1.5)
-    # One fixed viewpoint. A film never orbits and neither does a still, so the
-    # geometry is read from the same angle every time this is regenerated.
+    # One fixed viewpoint: a film never orbits, and a still reads the geometry
+    # from the same angle on every regeneration.
     plotter.camera_position = [
         (2.4 * n * dx, -1.9 * n * dx, 1.7 * n * dx),
         (n * dx / 2, n * dx / 2, n * dx / 2),
@@ -228,9 +227,9 @@ def compose(meta, panel, out_path: Path, has_flow: bool):
     ])
     bar.ax.tick_params(labelsize=10)
     # matplotlib-stubs types Colorbar.outline as the Spines container class
-    # (a MutableMapping), not the single Spine instance matplotlib
-    # actually assigns at runtime, so its __getattr__ fallback resolves
-    # set_edgecolor to a Spine value and not the real bound method.
+    # (a MutableMapping) where matplotlib assigns a single Spine instance at
+    # runtime. Its __getattr__ fallback therefore resolves set_edgecolor to a
+    # Spine value in place of the real bound method.
     bar.outline.set_edgecolor(INK)  # pyrefly: ignore[not-callable]
     cax.set_title(
         r"winding character $\cos\beta = \hat{\Omega}\cdot\hat{T}$",
@@ -264,9 +263,8 @@ def compose(meta, panel, out_path: Path, has_flow: bool):
         r"than from the solver."
     )
 
-    # Wrap by hand: matplotlib's own wrapping does not respect a text box that
-    # was never given a width, and a caption running off the page is worse than
-    # one that is a line longer.
+    # Wrap by hand: matplotlib's own wrapping ignores a text box that was never
+    # given a width, and a caption running off the page is worse than a longer one.
     y = 0.175
     for note in notes:
         for line in textwrap.wrap(note, width=112):

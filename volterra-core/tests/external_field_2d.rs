@@ -72,9 +72,9 @@ fn a_rotating_drive_turns_the_term_without_changing_its_size() {
 
 #[test]
 fn a_static_drive_points_the_term_along_x() {
-    // omega_b = 0 leaves the field along x, and a director along x is
-    // (Q_xx, Q_xy) = (+S/2, 0), so a positive anisotropy gives a positive
-    // first component and a vanishing second.
+    // omega_b = 0 leaves the field along x. A director along x is
+    // (Q_xx, Q_xy) = (+S/2, 0). A positive anisotropy therefore gives a
+    // positive first component and a vanishing second.
     let mut p = params();
     p.chi_a = 0.9;
     p.b0 = 1.0;
@@ -92,8 +92,8 @@ fn a_static_drive_points_the_term_along_x() {
 
 #[test]
 fn the_phase_advances_at_twice_the_drive_rate() {
-    // Q transforms in the spin-2 representation, so a field turned by a right angle
-    // returns a term of the opposite sign, not an orthogonal one.
+    // Q transforms in the spin-2 representation: a field turned by a right angle
+    // returns a term of the opposite sign.
     let mut p = params();
     p.chi_a = 0.9;
     p.b0 = 1.0;

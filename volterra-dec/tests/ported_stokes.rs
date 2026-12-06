@@ -1,14 +1,14 @@
 //! Stokes with through-flow: what the lift adds, and what it leaves alone.
 //!
-//! Stokes is linear, so the stream function splits as `psi = flux * psi_unit +
+//! Stokes is linear. The stream function splits as `psi = flux * psi_unit +
 //! psi_0`, with `psi_unit` solving the port data alone against a zero source
 //! and `psi_0` the homogeneous solve the active stress already drove. The lift
 //! is therefore solved once per geometry and a whole sweep over flux reuses it.
 //!
 //! Two traps this codebase has already paid for once. `clamped_condition()` is
-//! rank deficient by construction, so it is reported and never asserted on.
-//! Velocity is force-zeroed at the no-slip set, so asserting that it vanishes
-//! there tests the zeroing and not the wall treatment; the wall is measured
+//! rank deficient by construction. It is reported and never asserted on.
+//! Velocity is force-zeroed at the no-slip set. Asserting that it vanishes
+//! there tests the zeroing alone; the wall is measured
 //! through `dpsi/dn`, against the simply supported solve, which is what
 //! the clamp changes.
 
@@ -45,7 +45,7 @@ fn port_spans() -> [PortSpan; 2] {
     ]
 }
 
-/// A straight channel, traversed in the same leg order as [`LobeChain`], so one
+/// A straight channel, traversed in the same leg order as [`LobeChain`]. One
 /// pair of port spans serves both.
 #[derive(Debug, Clone, Copy)]
 struct Channel {
@@ -151,7 +151,7 @@ fn ported(r: &Rig, flux: f64) -> SurfaceStokes {
         .expect("the ports match the boundary the solver was built on")
 }
 
-/// A source with structure, so the homogeneous part is not trivially zero.
+/// A source with structure. The homogeneous part is not trivially zero.
 fn source(r: &Rig) -> DVector<f64> {
     let n = r.cm.mesh.n_vertices();
     DVector::from_iterator(
@@ -312,7 +312,7 @@ fn the_clamp_flattens_the_wall_gradient_and_the_free_wall_does_not() {
     let (_, psi_held) = ported(&r, 1.0).stream_and_velocity(&zero, &r.cm.mesh);
 
     // dpsi/dn at a wall vertex, read from its interior neighbours. psi is
-    // constant along the wall, so the whole of the difference is normal.
+    // constant along the wall. The whole of the difference is normal.
     let on_boundary: Vec<bool> = {
         let mut m = vec![false; r.cm.mesh.n_vertices()];
         for &b in &r.cm.boundary_vertices {
@@ -320,9 +320,9 @@ fn the_clamp_flattens_the_wall_gradient_and_the_free_wall_does_not() {
         }
         m
     };
-    // The statistic is the median over the wall, not the maximum. The cusp
+    // The statistic is the median over the wall; the maximum would be misleading. The cusp
     // tips are meshed an order of magnitude finer than the bulk and psi turns
-    // through a right angle across them, so a maximum reports the tips of a
+    // through a right angle across them. A maximum reports the tips of a
     // chain whatever the wall treatment is.
     let slope = |psi: &[f64]| -> (f64, f64) {
         let mut all: Vec<f64> = r
@@ -357,7 +357,7 @@ fn the_clamp_flattens_the_wall_gradient_and_the_free_wall_does_not() {
         "dpsi/dn at the wall: clamped median {held:.4e} max {held_max:.4e}, \
          simply supported median {freed:.4e} max {freed_max:.4e}"
     );
-    // Rank deficient by construction, so this is reported and never asserted on.
+    // Rank deficient by construction. This is reported and never asserted on.
     println!(
         "clamped condition: {:?}",
         ported(&r, 1.0).clamped_condition()

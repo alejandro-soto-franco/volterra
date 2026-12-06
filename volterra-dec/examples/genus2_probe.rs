@@ -1,19 +1,19 @@
 //! Does the curved Stokes operator behave where the Euler characteristic is
 //! negative?
 //!
-//! The sphere forces four `+1/2` defects and has three Killing fields, so the
+//! The sphere forces four `+1/2` defects and has three Killing fields. Hence the
 //! shifted operator `Delta + 2K` annihilates three directions there. A genus-2
 //! surface has `chi = -2`, forcing a net charge of `-2`, and has no continuous
-//! isometry at all, so the same operator should annihilate nothing. Neither
+//! isometry at all. Therefore the same operator should annihilate nothing. Neither
 //! statement can be checked on a sphere. This probe checks both.
 //!
 //! Three numbers a geometry cannot fake:
 //!
 //!   1. `V - E + F`, equal to `chi` and so fixing the genus.
-//!   2. The angle defect summed over vertices, which discrete Gauss–Bonnet
-//!      makes exactly `2 pi chi`.
+//!   2. The angle defect summed over vertices, equal to `2 pi chi` exactly by
+//!      discrete Gauss–Bonnet.
 //!   3. The number of eigenvalues of `Delta + 2K` at zero, taken from the
-//!      SPECTRUM, not from the solver's three-candidate heuristic.
+//!      SPECTRUM and independent of the solver's three-candidate heuristic.
 //!
 //!     cargo run --release -p volterra-dec --example genus2_probe
 
@@ -28,9 +28,9 @@ use volterra_dec::stokes::{extract_coords, gaussian_curvature};
 /// A tube around the Bernoulli lemniscate.
 ///
 /// The lemniscate `L = 0` is a figure eight, and a regular neighbourhood of a
-/// figure eight is a genus-2 handlebody, so the boundary of the tube is a
+/// figure eight is a genus-2 handlebody. Thus the boundary of the tube is a
 /// genus-2 surface. Nothing here depends on that being true: the Euler
-/// characteristic is measured, not assumed.
+/// characteristic is measured.
 fn genus2(p: [f64; 3], r: f64) -> f64 {
     let (x, y, z) = (p[0], p[1], p[2]);
     let q = x * x + y * y;
@@ -41,7 +41,7 @@ fn genus2(p: [f64; 3], r: f64) -> f64 {
 /// Marching tetrahedra on a regular grid.
 ///
 /// Each cube splits into six tetrahedra sharing the main diagonal, and a
-/// tetrahedron has three sign patterns up to symmetry, so there is no
+/// tetrahedron has three sign patterns up to symmetry. Hence there is no
 /// ambiguous case to resolve and the output is watertight by construction.
 /// Marching cubes would need its 256-entry table and still leave the ambiguous
 /// faces to a convention.
@@ -68,7 +68,7 @@ fn marching_tets(
             }
         }
     }
-    // A grid value at exactly zero puts the cut on a corner, so two cuts on
+    // A grid value at exactly zero puts the cut on a corner. Therefore two cuts on
     // different edges land on the same point and the triangle between them has
     // no area. Twenty such triangles appeared at one resolution and broke the
     // angle-defect identity while leaving V - E + F correct. Only Gauss–Bonnet
@@ -84,7 +84,7 @@ fn marching_tets(
 
     let mut verts: Vec<[f64; 3]> = Vec::new();
     let mut tris: Vec<[usize; 3]> = Vec::new();
-    // One vertex per crossed grid EDGE, keyed by its endpoints, so the two
+    // One vertex per crossed grid EDGE, keyed by its endpoints. Thus the two
     // tetrahedra either side of a face place the same vertex and the surface
     // closes.
     let mut on_edge: HashMap<(usize, usize), usize> = HashMap::new();
@@ -190,7 +190,7 @@ fn marching_tets(
 /// Move a point onto `f = 0` by Newton steps along the gradient.
 ///
 /// Marching tetrahedra place a vertex by linear interpolation along a grid
-/// edge, which is first order only, and the smoothing below moves vertices off
+/// edge, a first-order placement. The smoothing below moves vertices off
 /// the surface. Both are corrected here.
 fn project(f: &dyn Fn([f64; 3]) -> f64, mut p: [f64; 3], h: f64) -> [f64; 3] {
     for _ in 0..4 {
@@ -215,7 +215,7 @@ fn project(f: &dyn Fn([f64; 3]) -> f64, mut p: [f64; 3], h: f64) -> [f64; 3] {
 /// Marching output has slivers because a cut can land arbitrarily close to a
 /// grid corner. Moving each vertex toward its neighbours' centroid spreads them
 /// out, and reprojection stops that from shrinking the surface. Topology is
-/// untouched, so `chi` cannot change.
+/// untouched. Hence `chi` cannot change.
 fn smooth(
     f: &dyn Fn([f64; 3]) -> f64,
     verts: &mut [[f64; 3]],
@@ -347,7 +347,7 @@ fn spectrum(solver: &PoissonSolver, n: usize) -> Vec<f64> {
     ev
 }
 
-/// The six smallest eigenvalues by magnitude, and the mesh scale they are
+/// The six smallest eigenvalues by magnitude. The mesh scale they are
 /// judged against.
 fn low_spectrum(solver: &PoissonSolver, n: usize) -> Vec<f64> {
     spectrum(solver, n).into_iter().take(6).collect()
@@ -387,7 +387,7 @@ fn probe<M: cartan_core::Manifold>(
         .collect();
     let k = gaussian_curvature(n, tris, coords, &star0);
 
-    // Discrete Gauss–Bonnet: the angle defects sum to 2 pi chi exactly, so this
+    // Discrete Gauss–Bonnet: the angle defects sum to 2 pi chi exactly. Therefore this
     // reads back the topology from the geometry.
     let total: f64 = k.iter().zip(&star0).map(|(a, b)| a * b).sum();
     let want = 2.0 * std::f64::consts::PI * chi as f64;
@@ -396,7 +396,7 @@ fn probe<M: cartan_core::Manifold>(
     // nothing to the dual areas. Comparing it against the integral above
     // separates a mesh whose connectivity is wrong from one whose triangles are
     // merely bad: `gaussian_curvature` returns zero wherever a dual area is not
-    // positive, so a sliver silently drops its defect from the integral.
+    // positive. Thus a sliver silently drops its defect from the integral.
     let mut angle_sum = vec![0.0f64; n];
     for t in tris {
         for a in 0..3 {
@@ -487,8 +487,8 @@ fn probe<M: cartan_core::Manifold>(
 
     // Reproduce the heuristic's own numbers. It divides the response of a
     // linear coordinate by the response of a PSEUDO-RANDOM probe. A random
-    // vector is all high frequency, so its response grows like h^-2 while a
-    // smooth field's does not, and the ratio falls under any fixed threshold
+    // vector is all high frequency. Hence its response grows like h^-2 while a
+    // smooth field's does not. The ratio falls under any fixed threshold
     // once the mesh is fine enough, kernel or no kernel.
     let m = a.mass();
     let mdot = |x: &[f64], y: &[f64]| -> f64 {
@@ -515,7 +515,7 @@ fn probe<M: cartan_core::Manifold>(
 
     // The proposed replacement: the SAME field's Rayleigh quotient under the
     // shifted operator against its quotient under the plain one. Both are
-    // smooth-field quantities at the same frequency, so the ratio vanishes like
+    // smooth-field quantities at the same frequency. Therefore the ratio vanishes like
     // h^2 for a Killing direction and stays O(1) for anything else.
     print!("  proposed:  |rho_shift| / rho_plain per axis");
     for axis in 0..3 {

@@ -196,7 +196,7 @@ fn gaussian_curvature_integrates_to_4pi() {
 #[test]
 fn shape_velocity_sphere_with_tension() {
     // A sphere with surface tension and no bending rigidity: v_n = tension * H / eta.
-    // On a unit sphere, H ~ 1, so v_n ~ tension / eta.
+    // On a unit sphere, H ~ 1. Hence v_n ~ tension / eta.
     let mesh = icosphere(3);
     let nv = mesh.n_vertices();
     let mut ed = EvolvingDomain::new(mesh, Sphere::<3>).unwrap();

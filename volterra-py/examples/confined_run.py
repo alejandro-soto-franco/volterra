@@ -37,7 +37,7 @@ MESH = v.confined_mesh(CURVE, h_bulk=1.4, h_min=0.35, seed=0)
 # The two lengths that set the physics, in lattice units. `active_length` is
 # sqrt(K / zeta) and `coherence_length` is sqrt(K / C), the defect core size.
 # The core has to sit above about twice the bulk element for a defect count to
-# mean anything, so 4.0 against h_bulk 1.4 is comfortable.
+# mean anything, and 4.0 against h_bulk 1.4 clears that.
 PHYSICS = dict(active_length=3.5, coherence_length=4.0, resolution=80)
 
 STEPS = 4000
@@ -62,9 +62,9 @@ for wall in ("noslip", "freeslip"):
           f"{r.elastic_mask_vertices} with the elastic stress suppressed")
     print(f"  dt {r.dt:.1e}, explicit diffusive limit {r.diffusive_dt_limit:.2e}")
 
-    # A short passive settle, so the active run starts from an ordered field
-    # and not from noise. Both walls settle the same way, since the flow is
-    # off; it is the active phase that separates them.
+    # A short passive settle gives the active run an ordered starting field.
+    # Both walls settle the same way because the flow is off. The active
+    # phase separates them.
     n, last = r.relax(SETTLE)
     print(f"  settled in {n} passive steps, last change {last:.2e}")
 
@@ -79,7 +79,7 @@ for wall in ("noslip", "freeslip"):
           f"Courant {s['courant']:.3f}")
     runs[wall] = r
 
-# The wall changes the flow it drives, and the defect state it settles into.
+# The wall changes the flow it drives and the defect state it settles into.
 u = {w: np.linalg.norm(r.velocity, axis=1) for w, r in runs.items()}
 print(f"\nmean speed: no-slip {u['noslip'].mean():.4f}, "
       f"free slip {u['freeslip'].mean():.4f}")
@@ -118,7 +118,7 @@ def figure(path):
         s = r.order_parameter
         theta = r.director_angle
 
-        # Order parameter as the ground, so a defect core reads as a dip.
+        # Order parameter as the ground: a defect core reads as a dip.
         ax.tripcolor(xy[:, 0], xy[:, 1], r.mesh.triangles, s,
                      cmap="Greys_r", vmin=0.0, vmax=1.0, shading="gouraud")
 

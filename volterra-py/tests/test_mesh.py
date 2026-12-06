@@ -103,7 +103,7 @@ def test_normal_points_into_the_domain():
     for k in range(0, 64, 7):
         x, y = c.point(float(k))
         nx, ny = c.inward_normal(float(k))
-        # The centre lies inside, so the normal has a positive component
+        # The centre lies inside: the normal has a positive component
         # along the vector from the wall towards it.
         assert (3.0 - x) * nx + (0.0 - y) * ny > 0.0
 
@@ -173,8 +173,8 @@ def test_a_tabulated_wall_meshes_like_the_analytic_one():
     assert mt.n_triangles == pytest.approx(ma.n_triangles, rel=0.25)
 
     # Declaring the cusp is what closes the quality gap. The analytic curve
-    # reports its cusp parameters, so the sampler grades towards them and the
-    # size field follows; a bare table of the same points is treated as smooth
+    # reports its cusp parameters and the sampler grades towards them, with the
+    # size field following; a bare table of the same points is treated as smooth
     # and measures about half the minimum angle, 10.6 degrees against 22.1.
     # Naming the same points as features recovers it.
     marked = v.PlaneCurve.from_points(
@@ -310,13 +310,13 @@ def test_planar_anchoring_is_the_wall_tangent():
     d = m.anchoring_director(1.0)
     for k in range(0, m.n_boundary, 9):
         t = np.array(c.tangent(m.boundary_params[k]))
-        # A director is headless, so the two agree up to sign.
+        # A director is headless: the two agree up to sign.
         assert abs(abs(float(np.dot(d[k], t))) - 1.0) < 1e-9
 
 
 def test_anchoring_amplitude_matches_the_reference_convention():
-    """With `Q = s0 (m m - I/2)` the invariant is `Tr(Q^2) = s0^2 / 2`, so the
-    reference's own `S = sqrt(Tr(Q^2))` diagnostic reads `s0 / sqrt(2)`."""
+    """With `Q = s0 (m m - I/2)` the invariant is `Tr(Q^2) = s0^2 / 2`. The
+    reference's own `S = sqrt(Tr(Q^2))` diagnostic therefore reads `s0 / sqrt(2)`."""
     c = v.PlaneCurve.epitrochoid(q=2.0, d=0.85, r=30.0)
     m = v.confined_mesh(c, h_bulk=1.0, h_min=0.3)
     s0 = 1.4
@@ -368,7 +368,7 @@ def _nephroid_points(n=900, d=0.85):
 
 def test_auto_finds_nothing_on_a_circle():
     """Every sample sits at the circle-equivalent radius, the case that
-    shows the scale is right and not merely consistent."""
+    shows the scale is right as well as consistent."""
     c = v.PlaneCurve.from_points(
         _sampled(600, lambda u: (30 * math.cos(u), 30 * math.sin(u))), features="auto"
     )
@@ -399,8 +399,8 @@ def test_auto_recovers_the_mesh_that_declaring_nothing_loses():
     auto = v.confined_mesh(v.PlaneCurve.from_points(pts, features="auto"), **opts)
     assert bare.min_angle_deg < 10.0
     assert auto.min_angle_deg > 15.0
-    # The charge reads the boundary and not the elements, so it is right
-    # either way. Quality is what the declaration buys.
+    # The charge reads the boundary and is right either way. Quality
+    # is what the declaration changes.
     assert bare.imposed_charge(1.0)[0] == pytest.approx(1.0, abs=1e-9)
     assert auto.imposed_charge(1.0)[0] == pytest.approx(1.0, abs=1e-9)
 
@@ -426,9 +426,9 @@ def test_from_callable_takes_auto_in_its_own_parameter():
 
 
 def test_a_wrong_word_is_rejected_by_name():
-    """The stub rejects these two statically as well, so they are
-    ignored here: the test is that the run time rejects them too, for a caller
-    who never ran a type checker."""
+    """The stub rejects these two statically as well and they are
+    ignored there. This test checks that the run time rejects them too, for a
+    caller who never ran a type checker."""
     with pytest.raises(ValueError, match='"auto"'):
         v.PlaneCurve.from_points(_nephroid_points(), features="Auto")  # type: ignore
 

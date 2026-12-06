@@ -42,7 +42,7 @@ pub struct SnapStats3D {
     pub biaxiality_p: f64,
     /// The disclination density the lines were read off at this snapshot.
     ///
-    /// Set as a fraction of the field's own interior peak, so it moves with the
+    /// Set as a fraction of the field's own interior peak and moves with the
     /// field. Read the counts below against it: a snapshot whose threshold has
     /// fallen by orders of magnitude has no disclination left, whatever it
     /// reports finding.
@@ -154,7 +154,7 @@ pub fn run_dry_active_nematic_3d(
     for step in 0..n_steps {
         // Advance physics (fused Euler step + Langevin noise).
         // Pass t=0.0; Cartesian3DDry computes t from its internal step_idx before
-        // incrementing, so the correct t = step * dt is used each call.
+        // incrementing. The correct t = step * dt is used each call.
         physics.step(&mut q, 0.0);
 
         // Snapshot trigger: when (step+1) % snap_every == 0.
@@ -200,13 +200,13 @@ pub fn run_dry_active_nematic_3d(
 /// Run the **wet** 3D active nematic: Beris–Edwards coupled to Stokes flow.
 ///
 /// Each step solves the steady incompressible Stokes problem driven by the
-/// active stress `-zeta Q`, then advances `Q` in that flow, so a disclination
+/// active stress `-zeta Q`, then advances `Q` in that flow. A disclination
 /// line is advected and sheared by hydrodynamics its own texture generates. The
 /// dry runner solves no flow at all, and with the activity switched off this one
 /// reproduces it exactly.
 ///
 /// Writes `.npy` snapshots of `Q` and of the velocity, and a `stats.json` whose
-/// records now report the flow as well as the lines.
+/// records report the flow as well as the lines.
 ///
 /// # Returns
 ///
@@ -415,7 +415,7 @@ pub fn run_bech_3d(
 
 /// The aggregates both runners report over a set of disclination lines.
 ///
-/// Every mean is weighted by contour length, so a line that runs the depth of
+/// Every mean is weighted by contour length. A line that runs the depth of
 /// the box counts for more than a two-voxel fragment beside it.
 struct LineGeometry {
     n_lines: usize,

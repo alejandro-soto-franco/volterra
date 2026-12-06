@@ -2,7 +2,7 @@
 
 use super::stats::StepStats;
 
-/// One operator-split advance of a field by `dt`, returning per-step diagnostics.
+/// One operator-split advance of a field by `dt` that yields per-step diagnostics.
 pub trait PhysicsStep {
     /// The mutable simulation state this physics advances.
     type Field;
@@ -106,8 +106,9 @@ mod tests {
         // Snapshots at steps 0,2,4 -> 3 snapshots; field advanced exactly 4 times.
         assert_eq!(field, 4);
         assert_eq!(sink.snapshots.len(), 3);
-        // Step 0 snapshot uses last = StepStats::default(), so order_param is None
-        // (Counter has not stepped yet; the field has not been observed by physics).
+        // order_param is None in the step 0 snapshot, which uses last =
+        // StepStats::default() (Counter has not stepped yet; the field has not
+        // been observed by physics).
         assert_eq!(sink.snapshots[0].order_param, None);
         // Step 2 snapshot: Counter has stepped twice, field==2, reported at step 2.
         assert_eq!(sink.snapshots[1].order_param, Some(2.0));

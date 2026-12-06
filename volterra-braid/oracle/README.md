@@ -5,7 +5,7 @@ Python reimplementation of the CGPO reference braid tracker.
 
 ## Files
 
-- `braid_tracker_v2.py`: cleaned, documented reimplementation of
+- `braid_tracker_v2.py`: documented reimplementation of
   `Chaos-Generating-Periodic-Orbits/braid_tracker.py` (defect detection,
   tracking, braid-word extraction, topological entropy). The in-file docstring
   lists every deliberate deviation from the original. Library + self-test.
@@ -30,7 +30,7 @@ uv, no setup:
 uv run braid_tracker_v2.py
 ```
 
-The cross-check imports the compiled `volterra` extension, so build it first:
+The cross-check imports the compiled `volterra` extension. Build it first:
 
 ```bash
 cd <workspace root>            # ~/volterra

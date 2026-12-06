@@ -4,7 +4,7 @@
 //! periodic box: strands live in the plane, separations are minimum images, and
 //! a pass is a close approach modulo the lattice. On a sphere none of that
 //! applies. Strands are unit vectors, separation is a geodesic angle, and there
-//! is no lattice, so this module defines its own geometry and hands the result
+//! is no lattice. This module defines its own geometry and hands the result
 //! to the braid-word and entropy machinery the crate already has.
 //!
 //! # What a braid on a sphere is, and what is read here
@@ -13,8 +13,8 @@
 //! sphere, and that loop is an element of the sphere braid group `B_n(S^2)`.
 //! The group is a
 //! quotient of the disc braid group `B_n(D^2)`: it adds the relation that
-//! sweeping one strand all the way round the others is trivial. That is
-//! possible on a sphere and not in a disc.
+//! sweeping one strand all the way round the others is trivial. That move
+//! exists on a sphere and has no counterpart in a disc.
 //!
 //! A word is read here by deleting one point of the sphere and flattening what
 //! remains. [`SphereWorldlines::project`] does that by stereographic
@@ -26,8 +26,8 @@
 //! above**, since removing a puncture cannot make a mapping class more complex.
 //! The two agree when the pole sits somewhere the flow itself keeps fixed.
 //!
-//! Choosing the pole is not a free parameter either. Stereographic projection
-//! diverges at the pole, so a pole that any strand approaches produces
+//! The pole is a constrained choice. Stereographic projection
+//! diverges at the pole, and a pole that any strand approaches produces
 //! arbitrarily large coordinates and an ordering that flips on rounding.
 //! [`SphereWorldlines::far_pole`] picks the direction furthest from every
 //! strand over the whole run.
@@ -37,7 +37,7 @@
 //! [`crate::topological_entropy`] is the spectral radius of the unreduced Burau
 //! representation at `t = -1`. It equals the dilatation while Burau is
 //! faithful, that is through four strands. Poincaré–Hopf puts four `+1/2`
-//! defects on a sphere when every defect is a half charge, so the standard
+//! defects on a sphere when every defect is a half charge. The standard
 //! configuration sits inside the exact regime while a five-defect one sits
 //! outside it.
 //! [`crate::is_exact_regime`] is the branch to take.
@@ -81,7 +81,7 @@ pub struct EntropyScan {
     pub sd: f64,
     /// Median over the pool.
     pub median: f64,
-    /// Fraction of readings that are not zero, so a mixing braid.
+    /// Fraction of readings that are nonzero, which marks a mixing braid.
     pub mixing: f64,
     /// Number of projection axes pooled.
     pub n_axes: usize,
@@ -179,9 +179,9 @@ pub fn geodesic(a: [f64; 3], b: [f64; 3]) -> f64 {
 /// Track defects across frames on the sphere.
 ///
 /// The cast is fixed by the first frame. Each later frame is matched to it
-/// closest pair first, so a crossing pair is not assigned by scan order, and a
-/// frame with MORE defects than the cast is kept with the extras unassigned:
-/// a short-lived pair beside a persistent orbit should not end the track. A
+/// closest pair first, which keeps a crossing pair independent of scan order, and a
+/// frame with MORE defects than the cast is kept with the extras unassigned,
+/// since a short-lived pair beside a persistent orbit should not end the track. A
 /// frame that leaves any strand unmatched does end it.
 ///
 /// `max_disp` is in radians, the furthest a defect may move between frames.
@@ -283,7 +283,7 @@ impl SphereWorldlines {
     /// sphere has four `+1/2` defects and a genus-2 surface four `-1/2`.
     /// A measure that reads only the positive ones therefore sees nothing at
     /// all on any surface of negative Euler characteristic. Ties fall to the
-    /// positive strands, so a sphere's answer is unchanged.
+    /// positive strands and a sphere's answer is unchanged.
     pub fn dominant(&self) -> Vec<usize> {
         let pos: Vec<usize> = (0..self.n_strands())
             .filter(|&s| self.charge[s] > 0)
@@ -296,7 +296,7 @@ impl SphereWorldlines {
 
     /// The direction furthest from every strand over the whole run.
     ///
-    /// Stereographic projection diverges at the pole, so a pole any strand
+    /// Stereographic projection diverges at the pole, and a pole any strand
     /// approaches gives coordinates that grow without bound and an ordering
     /// that flips on rounding. The search is over a Fibonacci lattice, which
     /// spreads directions evenly without a pole of its own, unlike a
@@ -321,10 +321,10 @@ impl SphereWorldlines {
             }
         }
         // The lattice only locates the best cap to within its own spacing,
-        // about `sqrt(4 pi / m)` radians, so on a run whose strands leave a
+        // about `sqrt(4 pi / m)` radians, and on a run whose strands leave a
         // wide gap it throws away most of the clearance. Walk downhill from there
-        // with a step that halves, so the answer is the cap's centre
-        // and not the nearest sample to it.
+        // with a step that halves, which lands on the cap's centre
+        // in place of the nearest sample to it.
         let clearance = |p: [f64; 3]| {
             self.pts
                 .iter()
@@ -367,7 +367,7 @@ impl SphereWorldlines {
 
     /// Stereographic projection from `pole`, as plane worldlines.
     ///
-    /// The frame is built from the pole itself, so the projection is a
+    /// The frame is built from the pole itself. The projection is a
     /// conformal chart of the sphere minus that point and no separate rotation
     /// convention enters. Only the strand ORDER matters downstream, and any
     /// orientation-preserving chart gives the same order.
@@ -411,14 +411,14 @@ impl SphereWorldlines {
     /// Recurrence period of a strand: the lag at which it returns to where it
     /// was, and how deeply.
     ///
-    /// Measured from the worldline and not from a flow diagnostic, because
-    /// the two differ by however many passes a revolution makes: a diagnostic
+    /// Measured from the worldline because a flow diagnostic differs from it
+    /// by however many passes a revolution makes: a diagnostic
     /// that peaks at every pass cycles a multiple of the orbit frequency, and
     /// reading it as the period divides the period by that multiple.
     ///
-    /// The deepest return is taken, not the first. A closed orbit on a
+    /// The deepest return is taken. A closed orbit on a
     /// sphere generally comes part of the way back at some fraction of its
-    /// period: a shallow dip and not a recurrence.
+    /// period, a shallow dip that is no recurrence.
     pub fn recurrence_period(&self, strand: usize) -> (f64, f64) {
         let n = self.n_frames();
         if n < 16 || strand >= self.n_strands() {
@@ -475,19 +475,19 @@ impl SphereWorldlines {
     /// separations of the positive strands.
     ///
     /// A geodesic separation is unchanged by any rotation of the whole sphere,
-    /// and sorting removes the labelling, so the signature sees the shape the
-    /// defects form and nothing about where that shape sits or which defect is
+    /// and sorting removes the labelling. The signature sees the shape the
+    /// defects form and is blind to where that shape sits and which defect is
     /// which.
     ///
     /// This is what makes a precessing orbit legible. A configuration that
     /// turns as it repeats never brings a defect back to its own earlier
-    /// position, so a measure built on a strand returning to itself reports no
+    /// position, and a measure built on a strand returning to itself reports no
     /// period however cleanly the motion repeats. The shape does return.
     ///
-    /// A reflection preserves every separation, so a configuration and its
+    /// A reflection preserves every separation, and a configuration and its
     /// mirror image share a signature. Motion that passes through its own
-    /// mirror halfway round therefore reads at half its period, the
-    /// shape's period and not the motion's.
+    /// mirror halfway round therefore reads at half its period, which is
+    /// the shape's period.
     pub fn shape_signature(&self, frame: usize) -> Vec<f64> {
         self.shape_signature_with(frame, Separation::Geodesic)
     }
@@ -497,7 +497,7 @@ impl SphereWorldlines {
     /// [`Separation::Geodesic`] is the angle the pair subtends at the origin,
     /// which is the great-circle distance when the points lie on a unit sphere
     /// and is meaningless when they do not: two defects along one ray read as
-    /// coincident however far apart they are. A surface that is not a sphere
+    /// coincident however far apart they are. Any other surface
     /// wants [`Separation::Chord`].
     pub fn shape_signature_with(&self, frame: usize, sep: Separation) -> Vec<f64> {
         let pos = self.dominant();
@@ -527,8 +527,8 @@ impl SphereWorldlines {
     /// and an uncorrelated one gives 0.
     ///
     /// The first sign change is skipped because the autocorrelation of any
-    /// smooth signal starts at 1 and descends, so its own maximum at zero lag
-    /// is not a period.
+    /// smooth signal starts at 1 and descends, and its own maximum at zero lag
+    /// is no period.
     pub fn shape_period(&self) -> (f64, f64) {
         self.shape_period_with(Separation::Geodesic)
     }
@@ -545,7 +545,7 @@ impl SphereWorldlines {
         if m == 0 {
             return (f64::NAN, 0.0);
         }
-        // Mean-removed components, so the autocorrelation measures repetition
+        // Mean-removed components: the autocorrelation then measures repetition
         // and ignores the average separation.
         let mut comp = vec![vec![0.0_f64; n]; m];
         for (j, c) in comp.iter_mut().enumerate() {
@@ -591,8 +591,8 @@ impl SphereWorldlines {
     /// The topological entropy per unit time, and how well that rate is
     /// defined.
     ///
-    /// The entropy of a braid WORD is not a property of the flow: a longer
-    /// window writes a longer word and a larger number, so quoting one is
+    /// The entropy of a braid WORD depends on the window: a longer
+    /// window writes a longer word and a larger number, and quoting one is
     /// quoting the window. The rate `h(T) / T` is the invariant, and it means
     /// something only when it settles.
     ///
@@ -649,10 +649,10 @@ impl SphereWorldlines {
 
     /// A windowed, multi-axis entropy scan.
     ///
-    /// A single reading is not a number the run hands you. The word depends on
-    /// the direction the strands are ordered along, so one axis can differ
-    /// from another by a factor of two on the same data, and it depends on the
-    /// window, so a cumulative reading grows with however long it was watched.
+    /// A single reading depends on the choices made to take it. The word depends on
+    /// the direction the strands are ordered along, and one axis can differ
+    /// from another by a factor of two on the same data. It also depends on the
+    /// window, and a cumulative reading grows with however long it was watched.
     ///
     /// The scan fixes both. A window of `window` in PHYSICAL time slides along
     /// the record in quarter-window steps, every window is read at `n_axes`
@@ -661,7 +661,7 @@ impl SphereWorldlines {
     /// spread saying whether the axes and windows agree.
     ///
     /// A window shorter than the motion's period reads a sub-braid and returns
-    /// a value that climbs with the window, so pass the shape period.
+    /// a value that climbs with the window. Pass the shape period.
     pub fn entropy_scan(&self, window: f64, n_axes: usize) -> EntropyScan {
         let n = self.n_frames();
         if n < 8 || !window.is_finite() || window <= 0.0 {
@@ -720,8 +720,8 @@ impl SphereWorldlines {
     ///
     /// The braid word is read from the start of the record to each of `points`
     /// times in turn, and the entropy of each prefix returned with the time it
-    /// ended at. The slope is the entropy rate, so the shape of this curve is
-    /// the whole question of whether a flow mixes steadily: a straight line is
+    /// ended at. The slope is the entropy rate, and the shape of this curve
+    /// answers whether a flow mixes steadily: a straight line is
     /// a sustained braid, and a staircase is a sequence of rearrangements with
     /// quiet stretches between that no single number distinguishes from it.
     pub fn entropy_curve(&self, pole: [f64; 3], points: usize) -> Vec<(f64, f64)> {
@@ -755,8 +755,8 @@ impl SphereWorldlines {
     /// `refractory`.
     ///
     /// A pass is a local minimum of the geodesic separation below `close`, in
-    /// radians. Detected positions are quantised by whatever produced them, so
-    /// one approach plateaus and every frame of the plateau reads as a pass
+    /// radians. Detected positions are quantised by whatever produced them.
+    /// One approach plateaus, and every frame of the plateau reads as a pass
     /// without the refractory window.
     pub fn passes(&self, close: f64, refractory: f64) -> Vec<SpherePass> {
         let pos = self.positive();
@@ -817,7 +817,7 @@ fn tangent(a: [f64; 3], b: [f64; 3], at: [f64; 3]) -> [f64; 3] {
 
 /// Four points turning as a rigid tetrahedron about an axis.
 ///
-/// The strands stay mutually equidistant, so nothing ever passes anything: a
+/// The strands stay mutually equidistant and nothing ever passes anything. A
 /// braid read from this is trivial and its entropy is zero. It is the negative
 /// control: a tracker that mislabels strands and a projection with the pole in
 /// the wrong place both invent crossings, and this is the configuration where
@@ -855,7 +855,7 @@ mod tests {
     /// The shape period does not depend on the sign of the charge.
     ///
     /// A sphere is forced to have four `+1/2` defects and a genus-2 surface
-    /// four `-1/2`, so a measure that reads only the positive ones sees an
+    /// four `-1/2`. A measure that reads only the positive ones sees an
     /// empty configuration on every surface of negative Euler characteristic
     /// and reports no period at all. The same precessing, breathing motion is
     /// used here with the charge reversed, and must give the same answer.
@@ -902,9 +902,9 @@ mod tests {
         );
     }
 
-    /// This is the case the old self-recurrence measure could not see. The
-    /// configuration precesses, so no defect ever returns to its own earlier
-    /// position and a strand-to-itself measure reports nothing; the shape
+    /// A strand-to-itself recurrence measure cannot see this case. The
+    /// configuration precesses, no defect ever returns to its own earlier
+    /// position, and such a measure reports nothing. The shape
     /// repeats exactly once a period.
     #[test]
     fn a_precessing_configuration_reads_as_periodic() {
@@ -923,9 +923,9 @@ mod tests {
             // A precession that never repeats on its own, and a breathing that
             // repeats every `period`.
             let spin = 0.031 * t;
-            // One-signed, so the deformation at `+b` is never the mirror of
+            // One-signed: the deformation at `+b` is never the mirror of
             // one at `-b`. A sine would make the shape repeat twice a period,
-            // correctly, since a mirrored configuration has the same
+            // since a mirrored configuration has the same
             // separations.
             let breathe = 0.2 * (1.0 - (std::f64::consts::TAU * t / period).cos());
             let pts: Vec<([f64; 3], i32)> = base
@@ -952,8 +952,8 @@ mod tests {
             "a clean repeat should score high, got {q_shape}"
         );
 
-        // The control: no defect returns to its own position, so the
-        // measure had to be built on the shape.
+        // The control: no defect returns to its own position, which is why the
+        // measure is built on the shape.
         let (p_self, _) = w.orbit_period();
         assert!(
             !p_self.is_finite() || (p_self - period).abs() > 0.3 * period,
@@ -1043,10 +1043,10 @@ mod tests {
             .flat_map(|f| f.iter().map(|q| geodesic(p, *q)))
             .fold(f64::INFINITY, f64::min);
         // A tetrahedron turning about its own axis sweeps two circles of
-        // latitude at polar angle `arccos(1/sqrt 3) = 0.9553`, so the widest
+        // latitude at polar angle `arccos(1/sqrt 3) = 0.9553`. The widest
         // empty cap is centred on the axis and has exactly that radius. The
-        // refined search should land on it and not on the nearest lattice
-        // sample, a tenth of a radian short.
+        // refined search should land on it, where the nearest lattice
+        // sample falls a tenth of a radian short.
         let optimum = (1.0_f64 / 3.0_f64.sqrt()).acos();
         assert!(
             worst > optimum - 1e-3,

@@ -30,7 +30,7 @@ pub fn coords_of<M: cartan_core::Manifold>(domain: &DecDomain<M>) -> Vec<[f64; 3
 
 /// The Laplace–Beltrami eigenvalue magnitude `l(l+1)` for degree `l`.
 ///
-/// On the unit sphere `-Delta Y_lm = l(l+1) Y_lm`, so `Delta Y_lm = -l(l+1) Y_lm`.
+/// On the unit sphere `-Delta Y_lm = l(l+1) Y_lm`. Hence `Delta Y_lm = -l(l+1) Y_lm`.
 pub fn sph_eigenvalue(l: usize) -> f64 {
     (l * (l + 1)) as f64
 }
@@ -60,7 +60,7 @@ pub fn sph_harmonic(coords: &[[f64; 3]], l: usize, m: usize) -> DVector<f64> {
 /// Subtract the (unweighted) mean, projecting out the constant kernel.
 ///
 /// The Poisson solver returns zero-mean solutions and the continuum harmonics
-/// (l >= 1) are zero-mean, so comparisons are done on the zero-mean projection.
+/// (l >= 1) are zero-mean. Therefore comparisons are done on the zero-mean projection.
 pub fn zero_mean(v: &DVector<f64>) -> DVector<f64> {
     let mean = v.sum() / v.len() as f64;
     v.map(|x| x - mean)

@@ -4,7 +4,7 @@
 //!
 //! # The principle
 //!
-//! A microtubule bundle is an extended object, so steric interaction stops any
+//! Steric interaction between extended microtubule bundles stops any
 //! one bundle rotating unless its whole neighbourhood rotates with it. A
 //! director field with that property is *locked* to the flow: an integral curve
 //! of the director, advected as a passive material line, stays an integral
@@ -14,7 +14,7 @@
 //!
 //! # Where the standard model breaks it
 //!
-//! In two dimensions `H` is symmetric and traceless, so it is spanned by
+//! In two dimensions `H` is symmetric and traceless and is spanned by
 //!
 //! ```text
 //! Q = S (n (x) n - I/2),      U = J Q = S (n (x) n_perp + n_perp (x) n)/2,
@@ -28,15 +28,15 @@
 //!
 //! The `Q` part changes only `S` and preserves locking. The `U` part rotates
 //! `n` at the *fracturing* rate `omega_F = Tr(H U) / (gamma S^2)` and is the
-//! only term that breaks it. Fracturing is what creates and annihilates defect
-//! pairs, so it cannot be removed; the reference's measurement is that standard
+//! only term that breaks it. Fracturing creates and annihilates defect
+//! pairs and cannot be removed. The reference measures that standard
 //! Beris–Edwards applies it everywhere, at an RMS about 60 per cent of the
-//! advective rotation rate, including where the bundles are dense.
+//! advective rotation rate, also where the bundles are dense.
 //!
 //! # The modification
 //!
 //! Multiply the mobility of the `U` term by a switch on `S`, read as a proxy
-//! for density, so fracturing turns on only where `S` has fallen:
+//! for density. Fracturing then turns on only where `S` has fallen:
 //!
 //! ```text
 //! H / gamma  ->  (2 / (gamma S^2)) [ Tr(H Q) Q + f(S) Tr(H U) U ],
@@ -50,10 +50,10 @@
 //! dQ/dt  +=  (1/gamma) (2 (f(S) - 1) / S^2) Tr(H U) U.
 //! ```
 //!
-//! `H` itself is unchanged, so the Navier–Stokes side of the solver sees the
-//! same molecular field and the same stress; the reference states this
-//! explicitly, and it is why the modification is one term added after
-//! [`crate::step::get_q_update`], with [`crate::nematic::h_s_from_q`] unchanged.
+//! `H` itself is unchanged and the Navier–Stokes side of the solver sees the
+//! same molecular field and the same stress, as the reference states
+//! explicitly. The modification is therefore one term added after
+//! [`crate::step::get_q_update`], and [`crate::nematic::h_s_from_q`] is unchanged.
 //!
 //! The reference requires `lambda = 1` for the rest of the transport equation
 //! to preserve locking. `flow-solver.py` and every reproduction in this crate
@@ -130,7 +130,7 @@ fn expm1_neg_over(u: f64) -> f64 {
 #[inline]
 pub fn switch_prefactor(r2: f64, sigma_eff: f64) -> f64 {
     let sig2 = sigma_eff * sigma_eff;
-    // S^2 = 4 r2, so u = S^2 / (2 sigma_eff^2) = 2 r2 / sigma_eff^2.
+    // With S^2 = 4 r2: u = S^2 / (2 sigma_eff^2) = 2 r2 / sigma_eff^2.
     let u = 2.0 * r2 / sig2;
     (2.0 / sig2) * expm1_neg_over(u)
 }
@@ -146,8 +146,8 @@ pub fn switch(r2: f64, sigma_eff: f64) -> f64 {
 
 /// Accumulate the enhanced-locking correction onto an already-computed `dQ/dt`.
 ///
-/// Call after [`crate::step::get_q_update`], with the same `H` that function
-/// was given. `sigma` is in units of `s_eq`; see the module documentation.
+/// Call after [`crate::step::get_q_update`], passing the same `H` that function
+/// received. `sigma` is in units of `s_eq`; see the module documentation.
 ///
 /// Adds, at every interior cell,
 ///
@@ -168,7 +168,7 @@ pub fn add_fracture_switch(
     let inv_gamma = 1.0 / gamma;
     let sigma_eff = sigma * s_eq;
 
-    // The two increments at one cell, as a pair, so neither path needs two
+    // The two increments at one cell, as a pair; neither path then needs two
     // mutable borrows into the same row.
     let cell = |x: usize, y: usize| -> [f64; 2] {
         let q0 = q[vi(x, y, ly, 0)];
@@ -245,7 +245,7 @@ pub struct RotationRates {
 /// [`crate::nematic::h_s_from_q`] wrote for this `q`.
 ///
 /// At a defect core `S` reaches zero and `omega_F` diverges; the reference
-/// reports the distribution of `omega_F` including that tail, so the value is
+/// reports the distribution of `omega_F` including that tail. The value is
 /// left as computed and only an exactly zero `Q` returns zero.
 pub fn rotation_rates(
     u: &[f64],
@@ -360,7 +360,7 @@ mod tests {
         assert!((r1 - h1).abs() < 1e-12, "xy: {r1} vs {h1}");
     }
 
-    /// At equilibrium the switch is off, so the correction must cancel the `U`
+    /// At equilibrium the switch is off and the correction must cancel the `U`
     /// part of `H / gamma` to within the switch value itself.
     #[test]
     fn correction_cancels_u_part_at_equilibrium() {
@@ -387,7 +387,7 @@ mod tests {
         ];
         let f = switch(r2, sigma_eff);
         for c in 0..2 {
-            // dq = -(1 - f) * u_part, so dq + u_part = f * u_part.
+            // With dq = -(1 - f) * u_part: dq + u_part = f * u_part.
             let residual = dq[c] + u_part[c];
             assert!(
                 (residual - f * u_part[c]).abs() < 1e-12,
@@ -399,7 +399,7 @@ mod tests {
         assert!(f < 1e-5, "switch at equilibrium is {f}");
     }
 
-    /// At a defect core the switch is fully on, so the correction vanishes.
+    /// At a defect core the switch is fully on and the correction vanishes.
     #[test]
     fn correction_vanishes_at_a_defect_core() {
         let bnd = periodic_boundary(1, 1);

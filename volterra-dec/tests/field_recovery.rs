@@ -1,13 +1,13 @@
 //! Pressure and vorticity recovered from a stream-function Stokes solve.
 //!
-//! Steady Stokes is solved for `psi` alone, so the pressure is eliminated and
+//! Steady Stokes is solved for `psi` alone. The pressure is eliminated and
 //! the velocity is a discrete curl. Two quantities have to be recovered
-//! afterwards, and each has a sign and a scaling that nothing else pins:
+//! afterwards. Each has a sign and a scaling that nothing else pins:
 //!
 //!   * `p` from `Delta p = div f` with `dp/dn = f.n`. A force that IS a
-//!     gradient has a known potential, so the solve has to return it.
+//!     gradient has a known potential. The solve has to return it.
 //!   * `omega = Delta psi`. Differencing the recovered `u` instead chains two
-//!     vertex-gradient operators and converges at `O(h^0.4)`, so the two must
+//!     vertex-gradient operators and converges at `O(h^0.4)`. The two must
 //!     agree without being the same computation.
 
 use cartan_dec::Operators;
@@ -65,8 +65,8 @@ fn the_pressure_solve_returns_the_potential_of_a_gradient_force() {
         .sum();
     let den: f64 = (0..nv).map(|i| area[i] * (phi[i] - me).powi(2)).sum();
     let err = (num / den).sqrt();
-    // A sign error returns the potential negated, a relative error of 2, so
-    // this separates the two by two orders of magnitude.
+    // A sign error returns the potential negated, a relative error of 2.
+    // This separates the two by two orders of magnitude.
     assert!(err < 5e-2, "pressure recovery is off by {err:.3e}");
 }
 

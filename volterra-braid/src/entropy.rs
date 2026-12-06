@@ -7,8 +7,8 @@
 //! At `t = -1` each generator `sigma_i` acts on an `n`-dimensional space as the
 //! identity except on the `(i, i+1)` block, where it is `[[2, -1], [1, 0]]`
 //! (and `sigma_i^-1` is `[[0, 1], [-1, 2]]`). The all-ones vector is fixed
-//! (eigenvalue 1), so the unreduced representation splits as the trivial
-//! summand plus the reduced Burau representation; since a pseudo-Anosov
+//! (eigenvalue 1), and the unreduced representation splits as the trivial
+//! summand plus the reduced Burau representation. Since a pseudo-Anosov
 //! dilatation exceeds 1, the spectral radius of the unreduced product equals the
 //! dilatation.
 //!
@@ -46,13 +46,13 @@ const DILATATION_TOL: f64 = 1e-3;
 /// certify. For a general braid it is a **Fried lower bound**: `return ≤ h`.
 ///
 /// The gap can be severe past four strands. The Burau representation is
-/// unfaithful for `n_strands >= 5` (Bigelow), so a braid word extracted from a
+/// unfaithful for `n_strands >= 5` (Bigelow). A braid word extracted from a
 /// real confined-nematic run with five or more simultaneous defects can have a
 /// `t = -1` spectral radius that underestimates `λ`, sometimes badly (a
 /// pseudo-Anosov braid can even map to a finite-order Burau image and report
-/// `0.0`). Treat any value from a `n_strands >= 5` word as a lower bound on `h`,
-/// not a measurement; for a tight value compute the dilatation via a train-track
-/// / Bestvina–Handel route instead. See [`is_exact_regime`].
+/// `0.0`). Treat any value from a `n_strands >= 5` word as a lower bound on `h`.
+/// A tight value needs the dilatation from a train-track
+/// / Bestvina–Handel route. See [`is_exact_regime`].
 pub fn topological_entropy(word: &BraidWord) -> f64 {
     let lambda = burau_spectral_radius_minus1(word);
     if lambda <= 1.0 + DILATATION_TOL {
@@ -62,16 +62,17 @@ pub fn topological_entropy(word: &BraidWord) -> f64 {
     }
 }
 
-/// Whether [`topological_entropy`] is exact (not merely a lower bound) for a
+/// Whether [`topological_entropy`] is exact for a
 /// braid on `n_strands` strands under the Burau-at-`t = -1` method.
 ///
 /// The Burau representation is faithful through four strands, so the spectral
 /// radius equals the dilatation there; from five strands on it is unfaithful and
 /// the result is only a Fried lower bound. This is a necessary condition on the
-/// strand count, not a guarantee for a specific word: a `B_3`/`B_4` word whose
-/// invariant foliation is non-orientable is still handled exactly by the
-/// unreduced representation, which is why the crate's golden/silver certificates
-/// hold, but callers feeding simulation-extracted words should branch on this.
+/// strand count and guarantees nothing about a specific word. A `B_3`/`B_4` word
+/// whose invariant foliation is non-orientable is still handled exactly by the
+/// unreduced representation, and the crate's golden/silver certificates hold
+/// for that reason. Callers feeding simulation-extracted words should branch on
+/// this.
 pub fn is_exact_regime(n_strands: usize) -> bool {
     n_strands <= 4
 }
@@ -120,10 +121,10 @@ fn generator_matrix(n: usize, g: &Generator) -> DMatrix<f64> {
 /// confirming volterra's topological entropy equals the paper's `h = log|b_max|`.
 ///
 /// Note: the paper's B_3 (SI.11) and B_4 (SI.16) tabulations use mutually
-/// inconsistent sigma_1/sigma_2 labelings (SI.11 disagrees with both the general
-/// Burau formula and SI.16). We reproduce each as written, so the stated products
-/// SI.12 and SI.17 are matched verbatim; the dilatation `|b_max|` -- and hence the
-/// entropy -- is unaffected by the labelling. Tabulated for B_3 and B_4 only (the
+/// inconsistent sigma_1/sigma_2 labellings (SI.11 disagrees with both the general
+/// Burau formula and SI.16). Each is reproduced as written, which matches the
+/// stated products SI.12 and SI.17 verbatim. The dilatation `|b_max|` and hence
+/// the entropy are unaffected by the labelling. Tabulated for B_3 and B_4 only (the
 /// golden and silver braids); other strand counts use the unreduced-at-`t=-1`
 /// representation via [`burau_spectral_radius_minus1`].
 pub fn paper_burau_matrix(n_strands: usize, g: crate::braidword::Generator) -> DMatrix<f64> {
@@ -257,8 +258,8 @@ mod entropy_tests {
     #[test]
     fn reducible_word_with_defective_unit_eigenvalue_is_zero() {
         // sigma_1 sigma_2^-1 sigma_3 sigma_1^-1 sigma_2 is reducible (dilatation 1).
-        // Its Burau matrix at t=-1 has a defective eigenvalue at 1, so the eigen
-        // solver returns ~1 + 1e-4; this must still report zero entropy.
+        // Its Burau matrix at t=-1 has a defective eigenvalue at 1, and the eigen
+        // solver returns ~1 + 1e-4. The entropy must still be zero.
         let w = BraidWord::from_codes(4, &[1, -2, 3, -1, 2]);
         assert_eq!(
             topological_entropy(&w),

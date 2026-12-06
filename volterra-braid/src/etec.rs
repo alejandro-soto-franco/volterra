@@ -1,10 +1,9 @@
 //! Ensemble topological entropy, by an advected band on a triangulation.
 //!
 //! A lower bound on the topological entropy of a two-dimensional flow, taken
-//! from an ensemble of trajectories, not from a handful of distinguished
-//! ones. The construction follows E-tec (Roberts, Sindi, Smith and Mitchell,
-//! Chaos 29, 013124) and the surface train-track formulation of Smith, and it
-//! is written here so a single implementation serves a bounded planar domain
+//! from an ensemble of trajectories. The construction follows E-tec (Roberts,
+//! Sindi, Smith and Mitchell, Chaos 29, 013124) and the surface train-track
+//! formulation of Smith. One implementation serves a bounded planar domain
 //! and a closed curved surface.
 //!
 //! # Method
@@ -31,21 +30,21 @@
 //!
 //! The algorithm needs the domain for exactly two decisions: whether a triangle
 //! is positively oriented, and whether a point falls inside another triangle's
-//! circumcircle. Both are signs, both are intrinsic to an oriented surface with
-//! a notion of circle, and nothing else about the geometry enters. [`Domain`]
-//! is that interface, so a bounded region of the plane and a sphere differ only
-//! in two predicates.
+//! circumcircle. Both are signs intrinsic to an oriented surface with a notion
+//! of circle, and nothing else about the geometry enters. [`Domain`] is that
+//! interface, and a bounded region of the plane and a sphere differ only in two
+//! predicates.
 //!
 //! # Dimension
 //!
-//! Braiding entropy is two-dimensional and not by convention. The fundamental
+//! Braiding entropy is two-dimensional by necessity. The fundamental
 //! group of the configuration space of `n` points in `R^3` is the symmetric
-//! group, so there are no braids to speak of in three dimensions and no
-//! entropy to extract from point trajectories there. A three-dimensional flow
+//! group, so three dimensions have no braids and no
+//! entropy to extract from point trajectories. A three-dimensional flow
 //! is treated through two-dimensional sections, or through the growth of
 //! material surfaces, a different construction from this one.
 
-/// The two predicates a triangulation needs, and nothing more.
+/// The two predicates a triangulation needs.
 ///
 /// Everything else about the geometry stays with the implementation. A bounded
 /// planar region and a sphere give different answers to these two questions and
@@ -59,7 +58,7 @@ pub trait Domain {
     fn orient(&self, a: Self::Point, b: Self::Point, c: Self::Point) -> f64;
 
     /// Positive when `d` lies inside the circumcircle of the positively
-    /// oriented triangle `(a, b, c)`, so the pair should be flipped.
+    /// oriented triangle `(a, b, c)`, which means the pair should be flipped.
     fn in_circle(&self, a: Self::Point, b: Self::Point, c: Self::Point, d: Self::Point) -> f64;
 }
 
@@ -96,7 +95,7 @@ impl Domain for Plane {
 
 /// The unit sphere, with points as unit vectors in `R^3`.
 ///
-/// The Delaunay triangulation of points on a sphere is its convex hull, so the
+/// The Delaunay triangulation of points on a sphere is its convex hull, and the
 /// circumcircle test is whether a point lies outside the plane of a face.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Sphere;
@@ -211,8 +210,8 @@ impl<D: Domain> Band<D> {
     /// Wrap the band around `inside`, as the boundary of that set of vertices.
     ///
     /// A simple closed curve bounding a union of cells crosses exactly those
-    /// edges with one endpoint in the set, once each, so the intersection
-    /// numbers are one there and zero elsewhere. Every triangle then reads
+    /// edges with one endpoint in the set, once each. The intersection
+    /// numbers are one there and zero elsewhere, and every triangle then reads
     /// `(1, 1, 0)` or `(0, 0, 0)`, both of which satisfy the triangle
     /// inequalities and the parity a curve system needs.
     pub fn encircle(&mut self, inside: &[bool]) {
@@ -243,12 +242,12 @@ impl<D: Domain> Band<D> {
     ///
     /// The weight rule is `E' = max(A + C, B + D) - E` on the quadrilateral's
     /// four sides in cyclic order. The rule is involutive: flipping back returns
-    /// the original weight, so the band loses nothing to a flip it later undoes.
+    /// the original weight, and the band loses nothing to a flip it later undoes.
     fn flip(&mut self, e: usize) -> bool {
         let Some((t0, t1, k0, _k1, p, q)) = self.quad(e) else {
             return false;
         };
-        // The shared edge as the first triangle sees it, so the quadrilateral
+        // The shared edge as the first triangle sees it. The quadrilateral
         // reads `p, u, q, v` in the domain's own cyclic order.
         let u = self.tris[t0][(k0 + 1) % 3];
         let v = self.tris[t0][(k0 + 2) % 3];
@@ -300,8 +299,8 @@ impl<D: Domain> Band<D> {
         true
     }
 
-    /// True when the quadrilateral on this edge is convex, so a flip leaves
-    /// two positively oriented triangles.
+    /// True when the quadrilateral on this edge is convex, which means a flip
+    /// leaves two positively oriented triangles.
     fn flippable(&self, e: usize) -> bool {
         let Some((t0, k0, _t1, _k1, p, q)) = self
             .quad(e)
@@ -322,7 +321,7 @@ impl<D: Domain> Band<D> {
 
     /// Restore the Delaunay condition, flipping and updating weights as it goes.
     ///
-    /// Any sequence of flips transports the band correctly, so the triangulation
+    /// Any sequence of flips transports the band correctly, and the triangulation
     /// is free to be repaired by whatever rule keeps its triangles well shaped.
     /// The Delaunay condition is that rule.
     pub fn repair(&mut self, max_passes: usize) -> usize {
@@ -355,7 +354,7 @@ impl<D: Domain> Band<D> {
     }
 
     /// Triangles that have turned over. A nonzero count means the motion outran
-    /// the repair and the reading is no longer trustworthy.
+    /// the repair and the reading is untrustworthy.
     pub fn inverted(&self) -> usize {
         self.tris
             .iter()
@@ -369,7 +368,7 @@ impl<D: Domain> Band<D> {
 
     /// Take the growth since the last call and renormalise the band.
     ///
-    /// The measure grows exponentially, so it is divided out each step and its
+    /// The measure grows exponentially. It is divided out each step and its
     /// logarithm accumulated. Without this the weights overflow long before a
     /// rate can be read.
     pub fn accumulate(&mut self) {
@@ -389,8 +388,8 @@ impl<D: Domain> Band<D> {
 /// Every Delaunay triangle, by the empty-circumcircle property applied
 /// directly.
 ///
-/// Quartic in the point count, so this is the reference the incremental
-/// constructions are checked against; a run uses those. See
+/// Quartic in the point count, which makes this the reference the incremental
+/// constructions are checked against. A run uses those: see
 /// `delaunay_sphere` and `delaunay_plane`, which are quadratic and agree with
 /// this one wherever the triangulation is unique.
 pub fn delaunay_small<D: Domain>(domain: &D, points: &[D::Point]) -> Vec<[usize; 3]> {
@@ -423,7 +422,7 @@ pub fn delaunay_small<D: Domain>(domain: &D, points: &[D::Point]) -> Vec<[usize;
 
 /// The Delaunay triangulation of points on a sphere, built by insertion.
 ///
-/// Points on a sphere are the vertices of their own convex hull, so a point
+/// Points on a sphere are the vertices of their own convex hull. A point
 /// lies inside a face's circumcircle exactly when it lies outside that face's
 /// plane. Inserting a point is then removing the faces it sees and joining it
 /// to the horizon those faces leave behind: the incremental hull.
@@ -487,7 +486,7 @@ pub fn delaunay_sphere(points: &[[f64; 3]]) -> Vec<[usize; 3]> {
     let mut visible: Vec<bool> = Vec::new();
     let mut directed: std::collections::HashSet<(usize, usize)> = std::collections::HashSet::new();
     // `p` is a point index the body passes to `vol` and writes into a face,
-    // and the body also writes `placed`, so neither an iterator over `placed`
+    // and the body also writes `placed`. Neither an iterator over `placed`
     // nor a filter over it applies here.
     #[allow(clippy::needless_range_loop)]
     for p in 0..n {
@@ -495,7 +494,7 @@ pub fn delaunay_sphere(points: &[[f64; 3]]) -> Vec<[usize; 3]> {
             continue;
         }
         // The faces the new point lies outside of. On a convex hull this set
-        // is connected, so scanning it whole needs no walk to reach it.
+        // is connected, and scanning it whole needs no walk to reach it.
         visible.clear();
         visible.extend(faces.iter().map(|f| vol(f[0], f[1], f[2], p) > 0.0));
         if !visible.iter().any(|&v| v) {
@@ -526,7 +525,7 @@ pub fn delaunay_sphere(points: &[[f64; 3]]) -> Vec<[usize; 3]> {
             .map(|(f, _)| *f)
             .collect();
         // The new point takes the horizon edge in the direction the removed
-        // face gave it, so the join is outward like its neighbour.
+        // face gave it. The join is outward like its neighbour.
         kept.extend(horizon.into_iter().map(|(x, y)| [x, y, p]));
         faces = kept;
         placed[p] = true;
@@ -609,8 +608,8 @@ mod tests {
 
     /// The planar triangulation covers the hull and turns the right way.
     ///
-    /// Euler gives `2n - 2 - h` faces for `h` points on the convex hull, so a
-    /// face count that matches is a triangulation with no piece missing.
+    /// Euler gives `2n - 2 - h` faces for `h` points on the convex hull. A
+    /// matching face count is a triangulation with no piece missing.
     #[test]
     fn the_planar_insertion_covers_the_hull() {
         for n in [8usize, 30, 90, 400] {
@@ -644,7 +643,7 @@ mod tests {
     /// What the incremental construction is for.
     ///
     /// The brute force is quartic in the point count and the insertion is
-    /// quadratic, so the two part company well before the ensemble sizes a
+    /// quadratic, and the two part company well before the ensemble sizes a
     /// mixing measurement wants. Ignored by default because it measures a
     /// duration and returns no answer to check.
     #[test]
@@ -673,7 +672,7 @@ mod tests {
         }
     }
 
-    /// Faces as sorted index triples, so two triangulations compare as sets.
+    /// Faces as sorted index triples, which lets two triangulations compare as sets.
     fn face_set(tris: &[[usize; 3]]) -> std::collections::BTreeSet<[usize; 3]> {
         tris.iter()
             .map(|t| {
@@ -686,9 +685,9 @@ mod tests {
 
     /// No point lies inside the circumcircle of any face.
     ///
-    /// This is the definition of a Delaunay triangulation, so it tests the
-    /// construction against the property it claims and avoids comparing against another
-    /// implementation of itself.
+    /// This is the definition of a Delaunay triangulation. It tests the
+    /// construction against the property it claims, with no comparison against
+    /// another implementation of itself.
     fn every_face_is_empty(pts: &[[f64; 3]], tris: &[[usize; 3]]) -> Option<String> {
         for t in tris {
             let (a, b, c) = (t[0], t[1], t[2]);
@@ -739,9 +738,9 @@ mod tests {
 
     /// The flip rule undoes itself.
     ///
-    /// `E' = max(A + C, B + D) - E` applied twice returns `E`, so a band loses
+    /// `E' = max(A + C, B + D) - E` applied twice returns `E`, and a band loses
     /// nothing to a flip that is later reversed. Without this the measure would
-    /// drift with the triangulation's history and not with the motion.
+    /// drift with the triangulation's history.
     #[test]
     fn a_flip_and_its_reverse_restore_the_weight() {
         let cases: [(f64, f64, f64, f64, f64); 4] = [
@@ -784,7 +783,7 @@ mod tests {
 
     /// The sphere's triangulation closes.
     ///
-    /// Every point on a sphere is a vertex of its own convex hull, so the
+    /// Every point on a sphere is a vertex of its own convex hull. The
     /// Delaunay triangulation has `2V - 4` faces by Euler's formula whatever
     /// the points are. A predicate with the wrong sign gives a face count that
     /// misses this immediately.
@@ -807,7 +806,7 @@ mod tests {
 
     /// A rigid rotation stretches nothing.
     ///
-    /// The whole sphere turning together deforms no material, so the band's
+    /// The whole sphere turning together deforms no material, and the band's
     /// measure must not grow however long the rotation runs. This is the
     /// control that separates a measure of mixing from a measure of motion.
     #[test]
@@ -844,11 +843,11 @@ mod tests {
     /// The golden braid, against its exact entropy.
     ///
     /// `sigma_1 sigma_2^-1` on three strands is pseudo-Anosov with dilatation
-    /// `(3 + sqrt 5) / 2`, so a band wrapped around the punctures grows by that
+    /// `(3 + sqrt 5) / 2`. A band wrapped around the punctures grows by that
     /// factor every time the braid is executed and the entropy is
     /// `log((3 + sqrt 5) / 2) = 0.96242`. The number is exact and independent
-    /// of everything about this implementation, so it tests the implementation
-    /// and does not merely describe it.
+    /// of everything about this implementation, and so tests the implementation
+    /// against an outside value.
     #[test]
     fn the_golden_braid_returns_its_own_entropy() {
         let n_bdy = 16;
@@ -867,8 +866,8 @@ mod tests {
         inside[1] = true;
         band.encircle(&inside);
 
-        // Which puncture sits in which slot, so a generator always acts on
-        // slots, not labels.
+        // Which puncture sits in which slot. A generator always acts on
+        // slots.
         let mut slot = [0usize, 1, 2];
         let sub = 60;
         let words = 12;
@@ -889,7 +888,7 @@ mod tests {
 
         let want = ((3.0 + 5.0_f64.sqrt()) / 2.0).ln();
         // The first words are transient while the band aligns with the
-        // unstable foliation, so the rate is read from the later ones.
+        // unstable foliation. The rate is read from the later ones.
         let tail: f64 = per_word[words / 2..].iter().sum::<f64>() / (words - words / 2) as f64;
         println!(
             "golden braid: {tail:.6} per word against {want:.6}, \

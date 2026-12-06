@@ -19,8 +19,8 @@
 //! fitted against the 250 classified points of that paper's Fig. 7. They
 //! agree with its classification on 72% of them: essentially all of its
 //! braiding points and about half of its turbulent ones. The bias is towards
-//! calling a point braiding, so a prediction of braiding is worth checking and
-//! a prediction of melted or arrested is worth believing.
+//! calling a point braiding. A prediction of braiding needs checking and
+//! a prediction of melted or arrested can be believed.
 //!
 //! [`Boundary::sqrt_area`]: crate::boundary::Boundary::sqrt_area
 
@@ -29,7 +29,7 @@ use crate::boundary::Epitrochoid;
 /// Disclinations a confinement requires, before activity does anything.
 ///
 /// Tangential anchoring on a simply connected domain fixes the interior charge
-/// at `+1` whatever the shape, so with `k` cusps each pinning a `-1/2` the
+/// at `+1` whatever the shape. With `k` cusps each pinning a `-1/2` the
 /// mobile population follows from `n_plus/2 - k/2 = 1`:
 ///
 /// ```text
@@ -68,7 +68,7 @@ pub fn topological_defects(epi: &Epitrochoid) -> DefectPopulation {
 /// `r = 99` and 0.0018 for a nephroid at `r = 49`, four orders of magnitude
 /// below any coherence length a lattice can resolve. The regularisation is
 /// therefore invisible to the physics: the cusps are sharp at every usable
-/// `ell_c`, which is why they pin a `-1/2` at every parameter point.
+/// `ell_c`; hence they pin a `-1/2` at every parameter point.
 pub fn cusp_radius(epi: &Epitrochoid, r: f64) -> f64 {
     let m = 2.0 * epi.q - 1.0;
     if m <= 1.0 {
@@ -82,8 +82,8 @@ pub fn cusp_radius(epi: &Epitrochoid, r: f64) -> f64 {
 #[derive(Debug, Clone, Copy)]
 pub struct RegimeConstants {
     /// Defect count activity alone sustains is `c_activity / ell_a^2`. Activity
-    /// and elasticity make one length between them, so the areal density can
-    /// only go as `ell_a^-2`.
+    /// and elasticity make one length between them; the areal density can
+    /// therefore only go as `ell_a^-2`.
     pub c_activity: f64,
     /// Melted area per core, in units of `pi ell_c^2`. Above one because the
     /// order parameter is depressed well past the nominal core radius.
@@ -120,7 +120,7 @@ pub enum Regime {
     Melted,
     /// The defects sit at their elastic equilibrium and do not move.
     Arrested,
-    /// Activity nucleates pairs, so the defect count is not constant and no
+    /// Activity nucleates pairs; the defect count is not constant and no
     /// braid closes.
     Turbulent,
     /// A fixed set of mobile `+1/2` defects, and that is what braids.
@@ -145,8 +145,8 @@ pub struct Prediction {
 /// Fraction of the interior with its nematic order destroyed.
 ///
 /// Cores laid down at random cover `1 - exp(-N pi ell_c^2)`, which is below
-/// `N pi ell_c^2` because they overlap. At the coherence lengths of Fig. 7 that
-/// is the difference between predicting 58% and predicting 44%, against a
+/// `N pi ell_c^2` because they overlap. At the coherence lengths of Fig. 7 the
+/// difference is between predicting 58% and predicting 44%, against a
 /// measured 42%.
 ///
 /// `N` counts the mobile defects, the pinned ones, and one melted patch per
@@ -161,8 +161,8 @@ pub fn melted_fraction(epi: &Epitrochoid, ell_c: f64, positive: usize, c: &Regim
 /// Predict the regime at `(ell_a, ell_c)`, both dimensionless.
 ///
 /// The order of the tests follows the physics: a field with no order left has
-/// no defects to move, so melting is checked before motion, and defects pinned
-/// in place cannot nucleate more, so arrest is checked before nucleation.
+/// no defects to move and is tested for melting before motion, and defects pinned
+/// in place cannot nucleate more and are tested for arrest before nucleation.
 pub fn classify(epi: &Epitrochoid, ell_a: f64, ell_c: f64, c: &RegimeConstants) -> Prediction {
     let floor = topological_defects(epi).positive;
     let wanted = c.c_activity / (ell_a * ell_a);

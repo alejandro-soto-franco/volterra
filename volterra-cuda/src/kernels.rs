@@ -7,7 +7,7 @@
 //! Q, V (FIRE velocity) and F (force = `gamma_r * H`, the same quantity
 //! `volterra_fd::beris_edwards_rhs_3d_par_dry` computes on the CPU) are
 //! all flat `f64` buffers of length `n_sites * 5`, component-fastest:
-//! `buf[site * 5 + c]`, `c` in `[q11, q12, q13, q22, q23]` -- the same layout
+//! `buf[site * 5 + c]`, `c` in `[q11, q12, q13, q22, q23]`, the same layout
 //! `QField3D::q` uses once flattened. `trq2` is one `f64` per site.
 //!
 //! ## Kernel split, and the fused alternative
@@ -47,7 +47,7 @@
 //! ## Bounds
 //!
 //! `LaunchConfig::for_num_elems` rounds the grid up to a whole number of
-//! 256-thread blocks, so a launch generally has more threads than elements
+//! 256-thread blocks. A launch generally has more threads than elements
 //! whenever the element count is not itself a multiple of 256 (true for
 //! every grid size used here). Writes go through `DisjointSlice::get_mut`,
 //! which bounds-checks itself; every plain `&[f64]` **read** is bounds-checked
@@ -143,8 +143,8 @@ pub mod kernels {
 
         // Cubic bulk term (see `volterra_fd::mol_field_3d`'s module
         // header for the derivation): not proportional to `qk` like the a/c
-        // terms above, so this thread reads its own site's other 4
-        // components to form it, same as `trq2` already does once per site.
+        // terms above. This thread reads its own site's other 4
+        // components to form it, as `trq2` already does once per site.
         let b = s * 5;
         let q11 = q[b];
         let q12 = q[b + 1];
@@ -171,7 +171,7 @@ pub mod kernels {
 
     /// `trq2` and `force` fused into one thread per **site** (not per
     /// component), writing all 5 output components through
-    /// `DisjointSlice<[f64; 5]>` -- no `unsafe`, since each thread's 5-wide
+    /// `DisjointSlice<[f64; 5]>` with no `unsafe`, since each thread's 5-wide
     /// slot is exactly one `DisjointSlice` element. This is the "properly
     /// fused" design characterised in `BENCHMARKS.md` (the trivial fusion,
     /// one thread per (site, component) each recomputing `Tr(Q^2)` from a
@@ -365,11 +365,11 @@ pub mod kernels {
         let lap23 = stencil(q23p, ip, im, jp, jm, lp, lm, q23, inv_dx2);
 
         // `ThreadIndex` is deliberately `!Copy` (it is a per-access witness,
-        // not a value to be squirrelled away), so each of the 5 output
-        // planes mints its own from `thread::index_1d()`;
+        // not a value to be squirrelled away). Each of the 5 output
+        // planes therefore mints its own from `thread::index_1d()`;
         // `idx` above is not reused. The hardware registers it reads
         // (`threadIdx`/`blockIdx`/`blockDim`) do not change during a kernel
-        // invocation, so every mint resolves to the same site `s`.
+        // invocation. Every mint resolves to the same site `s`.
         if let Some(slot) = out11.get_mut(thread::index_1d()) {
             *slot = gamma_r * (k_r * lap11 + bulk * q11 + h11);
         }
@@ -438,10 +438,10 @@ pub mod kernels {
     /// one pass, one thread per site.
     ///
     /// `fire_mix`, `position_update` and `axpy_inplace` run back to back with
-    /// nothing between them that touches `q`, `v` or `f`, so they read the same
+    /// nothing between them that touches `q`, `v` or `f`. They read the same
     /// three fields three times over. Together they move `400n` bytes; this
     /// moves `200n`. The mix belongs to the previous iteration and the other two
-    /// to this one, so the fusion crosses the loop boundary and the caller
+    /// to this one. The fusion crosses the loop boundary and the caller
     /// passes the mix coefficients forward.
     ///
     /// `mix_v` and `mix_f` are `1 - alpha` and `alpha * scaling`, and both zero
@@ -480,8 +480,8 @@ pub mod kernels {
     /// The second half-kick and the FIRE reduction in one pass, one thread per
     /// site.
     ///
-    /// The reduction reads exactly the `f` and `v` the half-kick just touched,
-    /// so running them separately reads both fields twice: `200n` bytes against
+    /// The reduction reads exactly the `f` and `v` the half-kick just touched.
+    /// Running them separately reads both fields twice: `200n` bytes against
     /// this kernel's `120n`. The reduction itself is unchanged from
     /// [`reduce_fire`], including the warp tree and the three device-scope
     /// accumulators. The caller must still zero them before each launch.
@@ -581,8 +581,8 @@ pub mod kernels {
     /// reduction, then lane 0 folds into the three device-scope accumulators).
     ///
     /// The three accumulators are one 3-element buffer (`acc[0]=sum|f|^2`,
-    /// `acc[1]=sum|v|^2`, `acc[2]=sum f.v`), not three separate one-element
-    /// buffers: three independent `to_host_vec` calls per FIRE iteration
+    /// `acc[1]=sum|v|^2`, `acc[2]=sum f.v`) in place of three one-element
+    /// buffers. Three independent `to_host_vec` calls per FIRE iteration
     /// (three small D2H copies, each with its own implicit stream sync) cost
     /// more in host round-trip latency than the reduction itself, measured
     /// directly with `nsys` (see `BENCHMARKS.md`'s "Optimisations tried"). One

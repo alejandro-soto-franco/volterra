@@ -4,7 +4,7 @@
 //! device, and [`DeviceState::step`] runs one advance of
 //! `volterra_fd::step::update_step_inner` across them. Nothing crosses the
 //! bus during a step except the pressure loop's convergence measure, which the
-//! adaptive stopping rule needs on the host, exactly as `volterra-cuda`'s FIRE
+//! adaptive stopping rule reads on the host, as `volterra-cuda`'s FIRE
 //! reads back its three reduced scalars.
 
 use std::sync::Arc;
@@ -50,7 +50,7 @@ pub struct StepParams {
 pub type HostFields = (Vec<f64>, Vec<f64>, Vec<f64>);
 
 impl StepParams {
-    /// Read the parameters off a CPU `Params`, so both sides run the same run.
+    /// Read the parameters off a CPU `Params` to give both sides the same run.
     pub fn from_cpu(p: &volterra_fd::Params) -> Self {
         Self {
             a_landau: p.a_landau,
@@ -413,7 +413,7 @@ impl Device {
             )?;
         }
 
-        // A fixed sweep count needs no convergence measure, so the step runs
+        // A fixed sweep count needs no convergence measure and the step runs
         // with no host interaction at all.
         if let Some(k) = p.fixed_sweeps {
             for _ in 0..k {
@@ -521,7 +521,7 @@ impl Device {
             }
 
             // The only host round trip in a step, and a single transfer.
-            // Both sums are added in index order, so the measure is the same on
+            // Both sums are added in index order. The measure is the same on
             // every run.
             let flat = st.partials.to_host_vec(stream)?;
             let mut sum_diff = 0.0_f64;

@@ -1,13 +1,13 @@
-//! What a chamber wall costs when it is a mask and not a boundary condition.
+//! What a chamber wall costs when it is a mask on a periodic solve.
 //!
-//! `stokes_solve_3d` is spectral and periodic, so it has no wall. A chamber is
+//! `stokes_solve_3d` is spectral and periodic and has no wall. A chamber is
 //! imposed afterwards by zeroing the velocity on the outer layer. This example
 //! measures the two things that costs, on one Q-field, against the bounded
 //! solver solving the same activity in the same box.
 //!
 //! The periodic velocity on the boundary layer is what the mask has to destroy,
 //! and the divergence of the masked field is what destroying it costs. The
-//! bounded solver states the wall as a boundary condition instead: the normal
+//! bounded solver states the wall as a boundary condition: the normal
 //! component vanishes exactly on every wall face and the cellwise divergence
 //! stays at machine precision.
 

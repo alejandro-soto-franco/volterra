@@ -41,8 +41,8 @@ def read_stats(run):
 def dominant_period(t, y):
     """Period of `y(t)` from the first interior maximum of its autocorrelation.
 
-    Returns `(T, peak)`, with `peak` the normalised autocorrelation at `T`: a
-    value near one is a periodic signal, a small one is not.
+    Returns `(T, peak)`, with `peak` the normalised autocorrelation at `T`. A
+    value near one marks a periodic signal.
     """
     y = y - y.mean()
     if np.allclose(y, 0.0):
@@ -51,7 +51,7 @@ def dominant_period(t, y):
     ac = np.correlate(y, y, mode="full")[n - 1:]
     ac /= ac[0]
     dt = t[1] - t[0]
-    # First index past the initial descent, so lag 0 is not the answer.
+    # First index past the initial descent (lag 0 is excluded).
     i = 1
     while i < len(ac) - 1 and ac[i] < ac[i - 1]:
         i += 1

@@ -125,9 +125,9 @@ for name, curve, opts in cases:
 # measured on this mesh's own boundary, with no assumption from the geometry. A
 # boundary too coarse for its wall books the wrong branch, the failure
 # a lattice mask has at a cusp, and the worst boundary step beside the charge
-# reports it. Element shape is min_angle_deg. The quantity that
-# reaches the DEC operator is worst_cot_weight, and a triangle past a right
-# angle makes it negative.
+# reports it. Element shape is min_angle_deg. The quantity that reaches the
+# DEC operator is worst_cot_weight, which a triangle past a right angle makes
+# negative.
 for name, _, m, charge in meshes:
     assert m.min_area > 0.0, f"{name}: degenerate element"
     assert abs(charge - 1.0) < 1e-6, f"{name}: imposed charge {charge}"
@@ -189,7 +189,7 @@ def figure(path):
                 lw=1.0, color="#000000")
 
         # The anchored director, drawn as a headless segment every few vertices.
-        # Its half-length is a fixed fraction of the domain, so the segments read
+        # Its half-length is a fixed fraction of the domain: the segments read
         # as directors at any scale in place of thickening into a second wall.
         span = max(np.ptp(xy[:, 0]), np.ptp(xy[:, 1]))
         step = max(1, m.n_boundary // 44)
@@ -203,9 +203,9 @@ def figure(path):
         ax.set_axis_off()
         ax.margins(0.10)
 
-    # An equal-aspect axis shrinks to its own content, so a per-axes title sits
-    # at a different height in each panel. Place the captions in figure
-    # coordinates instead, on one line across the four.
+    # An equal-aspect axis shrinks to its own content and puts a per-axes title
+    # at a different height in each panel. The captions go in figure
+    # coordinates, on one line across the four.
     fig.subplots_adjust(left=0.01, right=0.99, top=0.84, bottom=0.02, wspace=0.03)
     for ax, (name, curve, m, charge) in zip(axes, meshes):
         box = ax.get_position()

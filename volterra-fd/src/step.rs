@@ -178,7 +178,7 @@ pub fn update_step_inner(
     );
 
     // 2. Apply H boundary conditions. h, q, u and s are distinct fields of
-    // State, so the borrow checker splits the borrows.
+    // State, and the borrow checker splits the borrows.
     apply_h_boundary_conditions(
         &mut state.h,
         params.gamma,
@@ -217,8 +217,8 @@ pub fn update_step_inner(
 
     // 5b. Enhanced nematic locking, if switched on: one extra term on dQ/dt,
     // leaving H and therefore the whole Navier–Stokes side untouched
-    // (arXiv:2506.20996 Eq. 30). `None` skips it, so the standard model steps
-    // exactly as it did before this existed.
+    // (arXiv:2506.20996 Eq. 30). `None` skips it and the standard model steps
+    // unchanged.
     if let Some(locking) = params.locking {
         crate::locking::add_fracture_switch(
             &mut state.dq,

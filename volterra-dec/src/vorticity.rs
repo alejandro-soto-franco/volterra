@@ -3,7 +3,7 @@
 //! In two dimensions the vorticity read off a stream function is a scalar and
 //! its direction is a sign; in three it is a vector and its direction is a unit
 //! vector. Both are undefined where the vorticity vanishes, and a vorticity null
-//! is a curve, so a field of any size contains
+//! is a curve. Hence a field of any size contains
 //! nulls and a visualisation walks straight into `0/0`.
 //!
 //! # Regularisation
@@ -18,14 +18,14 @@
 //!
 //! Its magnitude is the null indicator for a picture:
 //! `|d|` runs from 0 at a null to 1 in a strong
-//! region, so one field colours by direction and fades by confidence, and no
+//! region. Therefore one field colours by direction and fades by confidence, and no
 //! separate mask is needed.
 //!
 //! # Absolute form
 //!
 //! The form `w / (|w| + eps)` also avoids the division, and most codes use it. It
 //! is continuous and NOT differentiable at the null, because `|w|` has a corner
-//! there, so its gradient jumps across every null curve and a streamline or an
+//! there. Thus its gradient jumps across every null curve and a streamline or an
 //! isosurface drawn through one shows a crease that is an artefact of the
 //! regulariser. The square-root form is smooth to every order. `direction_2d`
 //! and `direction_3d` use the smooth one, and
@@ -34,7 +34,7 @@
 //!
 //! # Choosing `eps`
 //!
-//! Vorticity has units of inverse time, so a bare constant is wrong the moment
+//! Vorticity has units of inverse time. Hence a bare constant is wrong the moment
 //! the problem is rescaled. [`Epsilon::relative`] takes a fraction of the
 //! field's own root mean square, which is scale free and is the default.
 //! [`Epsilon::Absolute`] is there for a caller comparing two fields on
@@ -57,9 +57,8 @@ impl Epsilon {
 
     /// Resolve against a field's root mean square.
     ///
-    /// A field that is identically zero has no scale of its own, so a relative
-    /// epsilon resolves to the smallest positive normal number and not to
-    /// zero. The direction is then zero everywhere, the correct answer
+    /// A field that is identically zero has no scale of its own. Therefore a relative
+    /// epsilon resolves to the smallest positive normal number. The direction is then zero everywhere, the correct answer
     /// for a field with no vorticity anywhere.
     pub fn resolve(&self, rms: f64) -> f64 {
         match *self {
@@ -100,7 +99,7 @@ pub fn direction_2d(omega: &[f64], eps: Epsilon) -> Vec<f64> {
         .iter()
         .map(|&w| {
             // An exact zero is a null and answers zero. Falling through would
-            // answer `0.0_f64.signum()`, which is 1.0 in Rust, and the
+            // answer `0.0_f64.signum()`, which is 1.0 in Rust. The
             // regularisation underflows to zero for a field with no vorticity anywhere,
             // so this branch is reached in practice.
             if w == 0.0 {
@@ -110,7 +109,7 @@ pub fn direction_2d(omega: &[f64], eps: Epsilon) -> Vec<f64> {
                 return w.signum();
             }
             // Scale before squaring. `w * w` overflows to infinity above about
-            // 1.34e154, giving `w / inf = 0.0`. That is finite, so no
+            // 1.34e154, giving `w / inf = 0.0`. That value is finite. Thus no
             // fallback fires and a huge vorticity would read as a null, the one
             // value reserved for its opposite. Dividing through by the larger of
             // the two magnitudes is exact and cannot overflow.
@@ -163,7 +162,7 @@ pub fn direction_3d(omega: &[[f64; 3]], eps: Epsilon) -> Vec<[f64; 3]> {
 /// Indices where the regularised direction has magnitude below `threshold`.
 ///
 /// These are the points a picture should fade out or leave unmarked, since the
-/// direction there is set by the regularisation and not by the flow. A
+/// direction there is set by the regularisation. A
 /// threshold of `0.1` marks everything within about a tenth of `eps` of a null.
 pub fn nulls_2d(direction: &[f64], threshold: f64) -> Vec<usize> {
     direction
@@ -218,7 +217,7 @@ mod tests {
     /// Far from a null the direction is the unit direction, to the accuracy the
     /// module documents: `eps^2 / 2 |w|^2`.
     ///
-    /// Drives `direction_2d` itself, so the test fails for a wrong shipped
+    /// Drives `direction_2d` itself. Hence the test fails for a wrong shipped
     /// implementation.
     #[test]
     fn the_direction_recovers_the_unit_direction_away_from_a_null() {
@@ -239,7 +238,7 @@ mod tests {
     /// A vorticity too large to square still reads as a direction.
     ///
     /// `w * w` overflows to infinity above about `1.34e154`, giving
-    /// `w / inf = 0.0`. That is finite, so no fallback fires, and the strongest
+    /// `w / inf = 0.0`. That value is finite. Therefore no fallback fires. The strongest
     /// possible vorticity would report the one value reserved for a null.
     #[test]
     fn a_vorticity_too_large_to_square_is_not_read_as_a_null() {
@@ -267,14 +266,14 @@ mod tests {
     /// The square-root form has a continuous second derivative across a null and
     /// the absolute form does not.
     ///
-    /// Both are odd, so a central second difference AT the origin vanishes for
+    /// Both are odd. Thus a central second difference AT the origin vanishes for
     /// either and states nothing. The difference lives on the two sides: for
     /// `w / (|w| + eps)` the second derivative approaches `-2/eps^2` from above
     /// and `+2/eps^2` from below, a jump of `4/eps^2` that puts a crease along
     /// every null curve of a streamline plot or an isosurface.
     ///
     /// The measured side is `direction_2d` ITSELF, sampled through the shipped
-    /// function, so replacing it with the absolute form makes this test fail.
+    /// function. Hence replacing it with the absolute form makes this test fail.
     #[test]
     fn the_square_root_form_is_smooth_where_the_absolute_form_kinks() {
         let e = 1e-2_f64;
@@ -310,9 +309,9 @@ mod tests {
     }
 
     /// Scaling the field and the regularisation together leaves the direction
-    /// alone, so a relative epsilon is the sensible default.
+    /// alone. Therefore a relative epsilon is the sensible default.
     ///
-    /// The only test of `Epsilon::Relative` on a field that has a scale, and the
+    /// The only test of `Epsilon::Relative` on a field that has a scale. The
     /// only coverage `rms_3d` has.
     #[test]
     fn the_direction_is_invariant_under_a_shared_rescaling() {
@@ -350,7 +349,7 @@ mod tests {
         );
     }
 
-    /// The magnitude doubles as the null mask, so a picture needs no separate
+    /// The magnitude doubles as the null mask. Thus a picture needs no separate
     /// field.
     #[test]
     fn the_magnitude_marks_the_nulls() {

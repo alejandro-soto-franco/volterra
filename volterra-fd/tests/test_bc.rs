@@ -2,7 +2,7 @@
 //!
 //! Each test builds a small `nephroid_boundary(20, 20)`, with both outer
 //! and inner boundary cells, and asserts the documented invariant of exactly one
-//! BC function.  No BC logic is changed; only assertions are added here.
+//! BC function.  Only assertions are added here.
 //!
 //! Index convention: scalar fields use `si(x,y,ly)` = `x*ly+y`;
 //! 2-vector fields use `vi(x,y,ly,c)` = `(x*ly+y)*2+c`.
@@ -218,7 +218,7 @@ fn q_bc_sets_winding_tangent_director() {
 // Test 4: apply_p_boundary_conditions  (characterisation test)
 //
 // The Neumann stencil is too entangled to verify in closed form on an
-// arbitrary hand-built grid, so this is a characterisation test:
+// arbitrary hand-built grid. This is a characterisation test:
 //
 // - All fields initialised to known constants.
 // - Run apply_p_boundary_conditions.

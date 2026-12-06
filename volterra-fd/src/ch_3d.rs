@@ -27,7 +27,7 @@
 //! - L = -M_l κ_CH k⁴  (stiff; large for high wavenumbers)
 //! - N\[φ\] = M_l (a_CH φ + b_CH φ³ - χ_MS Tr(Q_lip²))  (computed in real space)
 //!
-//! Note: N is computed in real space (not under ∇²), so its Fourier transform
+//! Note: N is computed in real space without the ∇² factor and its Fourier transform
 //! is multiplied by -k² in the full equation. However, the ETD1 scheme used
 //! here treats the full right-hand side split as:
 //!
@@ -596,7 +596,7 @@ mod tests {
     /// and the non-DC step (multiplied by exp(L dt) with L real and negative,
     /// but the DC mode is skipped (it uses the Euler branch, giving
     /// φ̂_new[DC] = φ̂[DC] + 0 = φ̂[DC]). The spatial mean equals
-    /// φ̂[DC] / N, so it is exactly conserved.
+    /// φ̂[DC] / N and is exactly conserved.
     #[test]
     fn test_ch_etd_3d_conserves_mass() {
         // Set a_ch=b_ch=chi_ms=0 so N=0 everywhere; the equation reduces to

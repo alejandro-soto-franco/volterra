@@ -2,7 +2,7 @@
 //!
 //! The homogeneous reduced system forces `w = 0` through `w^T M1 w = 0`, and
 //! what is left is `d2 u = 0` and `d1^T M2 u = 0` on the interior faces. That
-//! space is the discrete harmonic 2-forms with vanishing normal trace, and the
+//! space is the discrete harmonic 2-forms with vanishing normal trace. The
 //! open question is its dimension on a chamber whose first Betti number is one.
 //!
 //! Prints the nullity directly, from the singular values of the stacked
@@ -13,7 +13,7 @@ use volterra_dec::mimetic::assemble_star;
 use volterra_dec::stokes_3d::BoundedStokes3D;
 use volterra_dec::tet_mesh::{TetComplex, box_mesh, pillar_mesh};
 
-/// The dimension of `{u on interior faces : d2 u = 0, d1^T M2 u = 0}`, and the
+/// The dimension of `{u on interior faces : d2 u = 0, d1^T M2 u = 0}`. The
 /// singular values around the cut.
 fn harmonic_dimension(mesh: &TetComplex) -> (usize, usize, f64, f64) {
     let d1 = mesh.d1();

@@ -1,8 +1,8 @@
 //! Quick sweep over FIRE's tuning constants (delta_t_inc, alpha_dec, n_min),
 //! ported unchanged from open-Qmin's own defaults so far. open-Qmin tuned
 //! these for its own energy landscape; volterra's bulk/elastic constants
-//! differ (see BENCHMARKS.md's "Scale mismatch" caveat), so there is no
-//! reason the same constants are optimal here. Cheap to check: a step saved
+//! differ (see BENCHMARKS.md's "Scale mismatch" caveat); the same constants
+//! need not be optimal here. Cheap to check: a step saved
 //! is worth as much as a faster kernel, and this needs no GPU.
 //!
 //! Run: `cargo run --release --example sweep_fire_params -p volterra-solver`

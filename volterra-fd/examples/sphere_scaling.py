@@ -3,7 +3,7 @@
 
 Left, the ensemble topological entropy and the pair separation rate against the
 measured Peclet number, on log axes, with a power law fitted to each. Right, the
-entropy against the size of the tracer ensemble that measured it, which shows
+entropy against the size of the tracer ensemble that measured it. It shows
 where the reading settles and so which ensemble the left panel may be read from.
 
     python sphere_scaling.py <run-dir> [<run-dir> ...] [--sweep FILE] [--out FILE]
@@ -112,7 +112,7 @@ def main() -> None:
                 if len(parts) != 3:
                     continue
                 series.setdefault(parts[0], []).append((int(parts[1]), float(parts[2])))
-        # Ordered by activity, so the shading runs with it.
+        # Ordered by activity to run the shading with it.
         ordered = sorted(series.items(), key=lambda kv: by_tag.get(kv[0], float("inf")))
         shades = np.linspace(0.0, 0.66, max(len(ordered), 1))
         for (tag, pts), shade in zip(ordered, shades):

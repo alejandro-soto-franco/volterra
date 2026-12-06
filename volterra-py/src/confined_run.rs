@@ -28,17 +28,17 @@ use crate::mesh::PyConfinedMesh;
 /// dQ/dt + u.grad Q = H / gamma + S
 /// ```
 ///
-/// with the Frank term implicit, so the step is bounded by accuracy and not
-/// by the smallest element. Boundary vertices are pinned to the anchored value
+/// with the Frank term implicit: accuracy alone bounds the step.
+/// Boundary vertices are pinned to the anchored value
 /// after every step.
 ///
 /// The wall condition on the velocity is the `wall` argument. `"noslip"` is the
 /// clamped plate, `psi = 0` with `dpsi/dn = 0`. `"freeslip"` is the simply
 /// supported plate, `psi = 0` with `Laplacian psi = 0`. On a disc under
-/// uniform load it runs faster than no slip by exactly `2 sqrt 2`. Both take the
-/// same anchoring, so the two are an A/B on one mesh.
-// The Stokes solver keeps its warm start in a `RefCell`, so it is not `Sync`.
-// A run is single-threaded state anyway: it belongs to the thread that built
+/// uniform load it runs faster than no slip by exactly `2 sqrt 2`. With the
+/// same anchoring under both, the two are an A/B on one mesh.
+// The Stokes solver keeps its warm start in a `RefCell` and is therefore not
+// `Sync`. A run is single-threaded state: it belongs to the thread that built
 // it, and `unsendable` records this.
 #[pyclass(name = "ConfinedRun", module = "volterra", unsendable)]
 pub struct PyConfinedRun {
@@ -103,9 +103,9 @@ impl PyConfinedRun {
             };
             let v2: Vec<[f64; 2]> = (0..nv).map(|i| [vel_p.v[i][0], vel_p.v[i][1]]).collect();
             let mut trial = self.q.clone();
-            // `grad u` from the stream function, not from a second
-            // gradient of the recovered velocity: the first is O(h^1.1) and
-            // exactly divergence free at every vertex, the second O(h^0.4).
+            // `grad u` from the stream function: it is O(h^1.1) and exactly
+            // divergence free at every vertex, where a second gradient of the
+            // recovered velocity is O(h^0.4).
             let du = self.problem.velocity_gradients_from_psi(&psi_p);
             let (dq_p, cg_p) =
                 self.problem
@@ -129,10 +129,10 @@ impl PyConfinedRun {
         self.last_cg = cg;
         self.last_stokes_iters = iters_out;
 
-        // A saturated field is a fixed point of the semi-implicit solve, so `dq`
+        // A saturated field is a fixed point of the semi-implicit solve: `dq`
         // reads zero once it has run away and finiteness alone catches nothing.
         // The order parameter cannot exceed the equilibrium the Landau potential
-        // sets by any meaningful factor, so bound it against that.
+        // sets by any meaningful factor. The bound is taken against that.
         let s0 = self.problem.params.s0();
         let (worst, s_max) = (0..nv)
             .map(|i| {
@@ -195,9 +195,9 @@ impl PyConfinedRun {
     /// wall_h : float
     ///     Interior vertices on elements below this size take the wall condition
     ///     along with the wall itself. The velocity is recovered as a
-    ///     discrete curl that divides edge fluxes by dual areas, so a strongly
-    ///     graded element amplifies any error in `psi` by the same factor. The
-    ///     anchoring is untouched, so the imposed winding is unaffected.
+    ///     discrete curl that divides edge fluxes by dual areas. A strongly
+    ///     graded element therefore amplifies any error in `psi` by the same
+    ///     factor. The anchoring is untouched and the imposed winding unaffected.
     /// dt : float, optional
     ///     Timestep. Defaults to the parameter set's own.
     /// seed : int
@@ -211,15 +211,15 @@ impl PyConfinedRun {
     /// elastic_mask : bool
     /// elastic_h : float
     ///     Suppress the elastic stress on elements below `elastic_h`, keeping the
-    ///     active term. Those elements are below the core size, so a free energy
-    ///     differentiated twice across them is not a force the physics exerts,
-    ///     and it is what makes the explicit stress unstable there.
+    ///     active term. Those elements are below the core size. A free energy
+    ///     differentiated twice across them is no force the physics exerts and
+    ///     makes the explicit stress unstable there.
     /// cg_tol, stokes_tol : float
     ///     Conjugate-gradient tolerances for the Q solve and the Stokes solve.
     #[new]
     #[allow(clippy::too_many_arguments)]
     // The negations are deliberate: `!(x > 0.0)` rejects NaN as well as a
-    // non-positive value, and a positive test would let it through. The indexed
+    // non-positive value that a positive test would let through. The indexed
     // loops read `local_h` against a set of wall vertices and are clearer by
     // index than by iterator.
     #[allow(clippy::neg_cmp_op_on_partial_ord, clippy::needless_range_loop)]
@@ -319,8 +319,8 @@ impl PyConfinedRun {
         };
 
         // The Stokes solver reads only `zeta_eff` and `eta` off this struct; the
-        // molecular field comes from `LdgProblem`, which has its own constants,
-        // so the rotor convention's `a_eff` never enters.
+        // molecular field comes from `LdgProblem`, which has its own constants:
+        // the rotor convention's `a_eff` never enters.
         let mut rotor = volterra_core::ActiveNematicParams::default_test();
         rotor.zeta_eff = problem.params.zeta;
         rotor.eta = problem.params.eta;
@@ -371,8 +371,8 @@ impl PyConfinedRun {
     ///
     /// Runs at most `n` passive steps and stops early once the largest change in
     /// Q falls below `tol`. Returns `(steps taken, last change)`. An
-    /// active run started from a settled field and not from noise has a different
-    /// initial condition, so use this deliberately.
+    /// active run started from a settled field has a different initial
+    /// condition from one started from noise. Use this deliberately.
     #[pyo3(signature = (n, tol = 1e-10))]
     fn relax(&mut self, py: Python<'_>, n: usize, tol: f64) -> (usize, f64) {
         py.detach(|| {
@@ -548,7 +548,7 @@ impl PyConfinedRun {
 
     /// Explicit diffusive limit `gamma h^2 / (4 K)` at the smallest element.
     ///
-    /// The Frank term is taken implicitly, so this bounds nothing on its own.
+    /// The Frank term is taken implicitly and this bounds nothing on its own.
     /// The bulk and advective terms are explicit and do have to respect it.
     #[getter]
     fn diffusive_dt_limit(&self) -> f64 {

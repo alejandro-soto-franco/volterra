@@ -11,11 +11,11 @@
 //!
 //! It also detects defects from a 2D Q-tensor grid ([`detect_defects`]), matching
 //! the scheme used by the reference Python implementation
-//! (`Chaos-Generating-Periodic-Orbits/braid_tracker.py`), so that volterra's
-//! output and the reference can be compared on identical inputs.
+//! (`Chaos-Generating-Periodic-Orbits/braid_tracker.py`). Volterra's
+//! output and the reference can then be compared on identical inputs.
 //!
 //! The crate has no dependency on the PDE solver: the input is geometry (defect
-//! positions or a Q grid), so the braid algebra is testable in milliseconds and
+//! positions or a Q grid). The braid algebra is testable in milliseconds and
 //! independent of the (expensive) confined active-nematic simulation.
 //!
 //! # Analytic targets
@@ -68,12 +68,12 @@ pub const SILVER_RATIO: f64 = 2.414_213_562_373_095;
 
 /// Topological entropy of the golden braid `{sigma_2^-1 sigma_1}`: `2 log phi`.
 ///
-/// The dilatation is `phi^2 = (3 + sqrt 5) / 2`, so `h = log(phi^2) = 2 log phi`.
+/// The dilatation is `phi^2 = (3 + sqrt 5) / 2` and `h = log(phi^2) = 2 log phi`.
 pub const GOLDEN_H: f64 = 0.962_423_650_119_205_8;
 
 /// Topological entropy of the silver braid: `log(3 + 2 sqrt 2)`.
 ///
-/// The dilatation is `(1 + sqrt 2)^2 = 3 + 2 sqrt 2`, so `h = log(3 + 2 sqrt 2)`.
+/// The dilatation is `(1 + sqrt 2)^2 = 3 + 2 sqrt 2` and `h = log(3 + 2 sqrt 2)`.
 pub const SILVER_H: f64 = 1.762_747_174_039_086;
 
 #[cfg(test)]

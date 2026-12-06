@@ -146,7 +146,7 @@ pub fn run_dry_active_nematic_dec_smoke(refinement: usize, steps: usize) -> Vec<
     let cl = ConnectionLaplacian::new(&mesh, &coords, &star0, &star1);
 
     let mut params = ActiveNematicParams::default_test();
-    // Small dt for CFL stability on the sphere (h ~ 1/sqrt(nv), so dt ~ h^2).
+    // Small dt for CFL stability on the sphere (h ~ 1/sqrt(nv). Hence dt ~ h^2).
     params.dt = 1e-3;
 
     let mut q = QField::random_perturbation(nv, 0.1, 42);

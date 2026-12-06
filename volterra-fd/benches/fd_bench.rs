@@ -7,8 +7,8 @@
 //! snapshots disabled (`snap_every` > steps, `snap_final = false`).
 //!
 //! The boundary and params are built ONCE outside the timed closure. `State` is
-//! not `Clone`, so each iteration rebuilds its tiny (32x32) state from the same
-//! seeded initial condition; that allocation is negligible against the step work
+//! not `Clone`; each iteration rebuilds its tiny (32x32) state from the same
+//! seeded initial condition. That allocation is negligible against the step work
 //! and keeps every measured run starting from an identical point. `black_box`
 //! hides the state from the optimiser when it is handed to the runner.
 //!
@@ -71,7 +71,7 @@ fn fd_step(c: &mut Criterion) {
         snap_final: false,
     };
 
-    // `State` is not `Clone`, so each iteration rebuilds its tiny (32x32) state
+    // `State` is not `Clone`; each iteration rebuilds its tiny (32x32) state
     // from the same seeded IC. This allocation is negligible against the step
     // work and keeps every measured run starting from an identical point.
     c.bench_function("fd_step", |b| {

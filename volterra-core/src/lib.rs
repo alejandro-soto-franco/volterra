@@ -78,7 +78,7 @@ pub enum VError {
 ///
 /// Depth-averaging Stokes over a gap of height `h` with no-slip on both faces
 /// leaves a drag `12 eta / h^2` on the depth-averaged velocity. Taking the curl
-/// puts it on the vorticity, so the surface biharmonic gains one factor and the
+/// puts it on the vorticity: the surface biharmonic gains one factor and the
 /// screening length is `l_s = h / sqrt(12)`.
 ///
 /// `None` is the default and reproduces every result computed before this type
@@ -143,15 +143,15 @@ pub struct ActiveNematicParams {
     /// Effective activity ζ_eff = ζ₀ B₀² ω_B τ_r / (1 + (ω_B τ_r)²).
     /// Controls defect density: ρ_d ~ |ζ_eff| / K_r.
     ///
-    /// Sign. The active stress is `σ = -ζ_eff Q`, so `ζ_eff > 0` is extensile
-    /// and drives a +1/2 disclination towards its head, and `ζ_eff < 0` is
+    /// Sign. The active stress is `σ = -ζ_eff Q`. A value `ζ_eff > 0` is
+    /// extensile and drives a +1/2 disclination towards its head, and `ζ_eff < 0` is
     /// contractile and drives it towards its tail. Every volterra solver that
     /// takes an activity ζ uses this convention: the 2D and 3D
     /// finite-difference solvers, the CUDA kernels and the DEC solvers. The DEC
     /// `ActiveNematicEngine` takes a Péclet number with an explicit
     /// `activity_sign`, +1 contractile, and agrees. The 2D
-    /// finite-difference Stokes solve used `σ = +ζ_eff Q` before 0.10.0, so a 2D value from
-    /// an earlier version changes sign.
+    /// finite-difference Stokes solve used `σ = +ζ_eff Q` before 0.10.0. A 2D
+    /// value from an earlier version therefore changes sign.
     pub zeta_eff: f64,
     /// Fluid viscosity η.
     pub eta: f64,
@@ -169,7 +169,7 @@ pub struct ActiveNematicParams {
     /// Without [`backflow`](Self::backflow) the 2D co-rotation term's λ part,
     /// `λ(D·Q + Q·D) - λ tr(D·Q) I`, is identically zero for an incompressible
     /// flow, since `D·Q + Q·D = tr(D·Q) I` for traceless symmetric 2 x 2
-    /// tensors, so λ has no effect on a 2D run.
+    /// tensors. λ has no effect on a 2D run.
     pub lambda: f64,
     /// Passive hydrodynamic coupling, the Beris–Edwards terms the default wet
     /// run leaves out. When set, the Q equation gains the flow-aligning source
@@ -178,8 +178,8 @@ pub struct ActiveNematicParams {
     /// aligning source, `Q·H - H·Q` from co-rotation, and the Ericksen body
     /// force `-Σ_α h_α ∇q_α` from advection. With these, a passive run obeys
     /// `dF/dt = -Γ_r ∫|H|² - η ∫|∇v|²`, and the flow the elastic stress drives
-    /// (backflow) exists at `zeta_eff = 0`. Off by default, so a default run reproduces
-    /// every earlier result.
+    /// (backflow) exists at `zeta_eff = 0`. Off by default: a default run
+    /// reproduces every earlier result.
     #[serde(default)]
     pub backflow: bool,
 
@@ -408,10 +408,10 @@ impl ActiveNematicParams {
     /// representation of a frame rotation: a field turned by a right angle
     /// describes the same director and returns the term negated. The
     /// three-dimensional counterpart projects with `I/3` and packs five
-    /// components; here `Q_yy = -Q_xx`, so tracelessness needs no projection
-    /// and no component to store it.
+    /// components; here `Q_yy = -Q_xx` is exact by construction and tracelessness
+    /// needs no projection and no component to store it.
     ///
-    /// A zero coefficient or a zero amplitude returns zeros exactly, so a run
+    /// A zero coefficient or a zero amplitude returns zeros exactly. A run
     /// that sets neither is unchanged to the last bit by this term existing.
     /// `Gamma_r` is not applied here, matching the three-dimensional lane,
     /// where the single rotational-viscosity multiplication belongs to the
@@ -475,10 +475,10 @@ impl ActiveNematicParams {
 ///
 /// `epsilon_a`, `e0` and `omega_e` are the electric counterpart, and enter the
 /// molecular field the same way: both fields couple quadratically to a
-/// direction, so both contribute a traceless rank-two term
+/// direction and both contribute a traceless rank-two term
 /// `coefficient * amplitude^2 * [d (x) d - I/3]`. `epsilon_a` encodes
 /// `eps_0 * Delta_eps / 2`, matching how `chi_a` encodes `mu_0 * Delta_chi / 2`.
-/// A zero amplitude removes the term identically, so a run that sets neither
+/// A zero amplitude removes the term identically. A run that sets neither
 /// field is unchanged to the last bit.
 ///
 /// `omega_b` and `omega_e` rotate their field in the xy plane; zero leaves it
@@ -548,13 +548,13 @@ pub struct ActiveNematicParams3D {
     /// Fraction of the interior peak of the disclination density taken as the
     /// isosurface the lines are read off.
     ///
-    /// `s` scales as the square of a Q gradient, so it depends on the field's
+    /// `s` scales as the square of a Q gradient. It depends on the field's
     /// normalisation and on the grid spacing, and an absolute value transfers
     /// between runs no better than a Reynolds number does between fluids. A
     /// fraction of the peak transfers, and the value used is recorded in every
     /// snapshot's statistics so a run states its own threshold.
     ///
-    /// The reading is relative, so a field with no disclination in it still
+    /// The reading is relative. A field with no disclination in it still
     /// returns whatever its largest gradient is. Read the count alongside the
     /// threshold: the count falls by orders of magnitude when the defects go.
     #[serde(default = "default_disclination_threshold_fraction")]
@@ -579,7 +579,7 @@ pub struct ActiveNematicParams3D {
 
 /// The default floor, as a multiple of `(q_eq / dx)^2`.
 ///
-/// A resolved `+1/2` core reads `0.647 (q_eq / dx)^2`, measured, and the same
+/// A resolved `+1/2` core measures `0.647 (q_eq / dx)^2`, the same
 /// multiple at every spacing, since `s` is quadratic in a Q gradient and a core
 /// turns the director through a fixed angle over a lattice spacing. An ordered
 /// field's numerical noise sat at `1.8e-7` of that scale. This coefficient is
@@ -922,13 +922,13 @@ mod tests {
             Screening::None
         );
 
-        // `l_s = h / sqrt(12)`, so `1 / l_s^2 = 12 / h^2`.
+        // `l_s = h / sqrt(12)` gives `1 / l_s^2 = 12 / h^2`.
         let h = 50e-3_f64;
         let want = 12.0 / (h * h);
         let got = Screening::from_depth(h).inverse_square();
         assert!((got - want).abs() / want < 1e-12, "got {got}, want {want}");
 
-        // A negative length squares to look like a positive one, so it has to
+        // A negative length squares to look like a positive one and has to
         // be rejected by its value.
         assert!(!Screening::Length(-0.5).is_valid());
         assert!(!Screening::Length(0.0).is_valid());

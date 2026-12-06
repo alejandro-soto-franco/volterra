@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The register of rendered films, so a finished video can be found again.
+"""Index of rendered films, for finding a finished video again.
 
 Films are written under `output/` beside the run that produced them, and a name
 alone does not say what a film shows. Two days later `braid.mp4` is one of six
@@ -17,8 +17,8 @@ of MP4 belongs in git, the MP4s do not.
 
 `publish` reads the run's own `meta.json`, `stats.csv`, `etec.json` and
 `braid.json`, so the activity, the ensemble and the period are recorded from the
-run rather than typed in and mistyped. Paths are stored relative to the
-repository, which keeps one machine's directory layout out of a public file.
+run and never typed in. Paths are stored relative to the
+repository to keep one machine's directory layout out of a public file.
 
 `sphere_braid_video.py` calls `publish` itself once ffmpeg returns, so a film
 that renders is a film that is registered.
@@ -40,7 +40,7 @@ COLS = ["date", "title", "path", "run", "pe", "tracers", "period", "tu",
 
 
 def rel(p: Path) -> str:
-    """Relative to the repository where possible, so rows travel between machines."""
+    """Relative to the repository where possible for portability between machines."""
     p = p.resolve()
     try:
         return str(p.relative_to(REPO))
@@ -68,7 +68,7 @@ def write(rs: list[dict]) -> None:
 
 
 def probe(mp4: Path) -> tuple[str, str]:
-    """Frames and resolution from the container, so a truncated film shows as one."""
+    """Frames and resolution from the container; a truncated film shows as one."""
     try:
         out = subprocess.run(
             ["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
@@ -85,7 +85,7 @@ def probe(mp4: Path) -> tuple[str, str]:
 
 
 def from_run(run: Path | None) -> dict:
-    """What the run itself records, not what a caller remembers."""
+    """What the run itself records."""
     if run is None or not run.exists():
         return {}
     out: dict[str, str] = {}
@@ -119,7 +119,7 @@ def cmd_publish(argv: list[str]) -> None:
     run = Path(opt["run"]).resolve() if "run" in opt else None
     frames, res = probe(mp4)
     r = {
-        # From the FILE, not from today. A row written a week after the render
+        # From the FILE. A row written a week after the render
         # would otherwise claim to be the newest film there is, and "the most
         # recent video of X" is the question this manifest exists to answer.
         "date": opt.get("date",
@@ -169,7 +169,7 @@ def cmd_path(argv: list[str]) -> None:
     m = match(rows(), argv[0])
     if not m:
         sys.exit(f"nothing matches {argv[0]!r}")
-    # Newest first is already the file order, so the first match is the most
+    # Newest first is already the file order. The first match is the most
     # recent one, as "the latest video of X" asks.
     print(str(REPO / m[0]["path"]))
 

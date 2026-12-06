@@ -184,10 +184,10 @@ def vorticity_direction(omega, eps=None, relative=1e-3):
         rms = float(np.sqrt(np.mean(mag ** 2))) if mag.size else 0.0
         eps = max(abs(relative) * rms, np.finfo(float).tiny)
     den = np.sqrt(mag ** 2 + eps ** 2)
-    # An infinite entry gives inf/inf, which is nan, so it reads as a null here
-    # and not as the sign. `volterra_dec::vorticity` keeps the sign instead.
-    # A rendered field has no infinities, so the two agree on everything a plot
-    # ever sees; the difference is recorded so nobody reads parity into it.
+    # An infinite entry gives inf/inf, which is nan: it reads as a null here.
+    # `volterra_dec::vorticity` keeps the sign for it. A rendered field has no
+    # infinities, so the two agree on everything a plot sees. The difference is
+    # recorded to avoid reading parity into it.
     with np.errstate(invalid="ignore", divide="ignore"):
         out = omega / den[..., None] if vector else omega / den
     return np.nan_to_num(out, nan=0.0)

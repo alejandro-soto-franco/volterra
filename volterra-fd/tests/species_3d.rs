@@ -1,6 +1,6 @@
 //! Tests for the transported composition field that nucleation needs.
 //!
-//! Supersaturation is a concentration, so solute lost by the scheme is
+//! Supersaturation is a concentration. Solute lost by the scheme is
 //! nucleation lost by the model, silently. Conservation is therefore the first
 //! property to pin: in flux form the interior fluxes cancel pairwise and the
 //! total is conserved to round-off, an exact statement.
@@ -183,7 +183,7 @@ fn a_uniform_flow_moves_the_blob_where_it_should() {
 #[test]
 fn the_step_limit_and_the_batchelor_scale_are_reported() {
     // Neither is enforced, and both are what a caller needs to know. A liquid's
-    // Schmidt number is around a thousand, so the scalar has structure some
+    // Schmidt number is around a thousand. The scalar has structure some
     // thirty times finer than the flow, and no grid affordable in three
     // dimensions resolves it. The number is reported so a run states whether it
     // could.

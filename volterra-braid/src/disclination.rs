@@ -43,7 +43,7 @@ pub struct Disclination {
     pub s: f64,
     /// Unit tangent to the line.
     ///
-    /// A disclination line has no intrinsic orientation, so this is defined
+    /// A disclination line has no intrinsic orientation and this is defined
     /// only up to sign. The sign is fixed here by making the component of
     /// largest magnitude positive, and [`rotation`](Self::rotation) is flipped
     /// with it so that the product `s * Omega T^T` is unchanged.
@@ -66,7 +66,7 @@ fn embed(q: [f64; 5]) -> Matrix3<f64> {
 /// The disclination density tensor at every site, row-major `[D_00 .. D_22]`.
 ///
 /// `q` contains `[q11, q12, q13, q22, q23]` per site, indexed `((i * ny) + j) * nz
-/// + l`, matching `volterra_core::QField3D`. Derivatives are central
+/// + l`, the layout of `volterra_core::QField3D`. Derivatives are central
 /// differences with periodic wrapping, the same stencil convention
 /// `QField3D::laplacian` uses.
 pub fn disclination_density(
@@ -128,7 +128,7 @@ pub fn disclination_density(
 
 /// Factor one site's tensor into `s`, `Omega` and `T`.
 ///
-/// `D` is rank one wherever a disclination is resolved, so the factorisation is
+/// `D` is rank one wherever a disclination is resolved. The factorisation is
 /// its leading singular triplet: `s` the leading singular value, `Omega` and `T`
 /// the corresponding left and right singular vectors.
 pub fn decompose(d: &[f64; 9]) -> Disclination {
@@ -167,11 +167,11 @@ pub struct DisclinationSite {
     pub ijl: (usize, usize, usize),
     /// The core position in physical units, refined to sub-voxel accuracy.
     ///
-    /// `s` peaks at the core, so a parabola through the three samples either
+    /// `s` peaks at the core, and a parabola through the three samples either
     /// side of the peak, taken in each of the two directions perpendicular to
     /// the tangent, puts the core between voxels where it belongs. Curvature is
     /// a second derivative, and differentiating voxel indices measures the
-    /// lattice staircase and misses the line, so the geometry is computed from
+    /// lattice staircase and misses the line. The geometry is computed from
     /// this position.
     pub pos: [f64; 3],
     /// The local character there.
@@ -187,7 +187,7 @@ pub struct DisclinationSite {
 ///
 /// # The ridge
 ///
-/// A supra-threshold region is a tube several voxels across, so keeping every
+/// A supra-threshold region is a tube several voxels across, and keeping every
 /// voxel in it gives a fat blob whose nearest-neighbour ordering zigzags at the
 /// lattice scale. Only voxels that are a local maximum of `s` in the plane
 /// perpendicular to the local tangent are kept. That leaves the tube's axis one
@@ -211,7 +211,7 @@ pub fn disclination_sites(
 /// The body of [`disclination_sites`], against a density and a magnitude field
 /// already computed.
 ///
-/// The factorisation runs a singular value decomposition at every voxel, so a
+/// The factorisation runs a singular value decomposition at every voxel. A
 /// caller wanting the sites and the field they were read from computes the
 /// density once and calls this function with it.
 fn sites_from(
@@ -312,7 +312,7 @@ fn sites_from(
 /// Collapse sites whose refined positions agree to within half a voxel.
 ///
 /// A core sitting exactly between voxels reads the same `s` at each of the four
-/// around it, so all four pass the ridge test and all four refine to the same
+/// around it. All four pass the ridge test and all four refine to the same
 /// point. The strongest of a coincident group is kept.
 fn merge_coincident(mut sites: Vec<DisclinationSite>, dx: f64) -> Vec<DisclinationSite> {
     sites.sort_by(|a, b| b.disclination.s.total_cmp(&a.disclination.s));
@@ -359,8 +359,8 @@ fn merge_coincident(mut sites: Vec<DisclinationSite>, dx: f64) -> Vec<Disclinati
 /// Two unit vectors completing `t` to a right-handed orthonormal frame.
 fn perpendicular_basis(t: [f64; 3]) -> ([f64; 3], [f64; 3]) {
     let t = Vector3::new(t[0], t[1], t[2]);
-    // Cross with whichever axis is least aligned with t, so the result is never
-    // near zero.
+    // Cross with whichever axis is least aligned with t, which keeps the result
+    // away from zero.
     let lead = (0..3)
         .min_by(|&a, &b| t[a].abs().total_cmp(&t[b].abs()))
         .unwrap_or(0);
@@ -389,7 +389,7 @@ fn magnitudes(density: &[[f64; 9]]) -> Vec<f64> {
 /// The disclination density magnitude `s` at every site.
 ///
 /// This is the scalar an isosurface is drawn on: it vanishes in the ordered
-/// bulk and peaks on the core, so `{s = c}` is a tube around every disclination
+/// bulk and peaks on the core. The level set `{s = c}` is a tube around every disclination
 /// line. Pair it with [`cos_beta_field`] to colour that surface by the winding
 /// character underneath it.
 pub fn disclination_magnitude(
@@ -406,7 +406,7 @@ pub fn disclination_magnitude(
 /// and `0` on a twist.
 ///
 /// Meaningless away from a core, where `s` is small and the factorisation has
-/// nothing to resolve, so read it only on or near the isosurface.
+/// nothing to resolve. Read it only on or near the isosurface.
 pub fn cos_beta_field(q: &[[f64; 5]], nx: usize, ny: usize, nz: usize, dx: f64) -> Vec<f64> {
     disclination_density(q, nx, ny, nz, dx)
         .iter()
@@ -435,11 +435,11 @@ pub struct Frenet {
 /// on it, and the derivatives are read off that fit. A cubic is the lowest
 /// degree with a third derivative, which torsion needs, and fitting over a
 /// window keeps the second derivative usable where differencing neighbours
-/// would not: refined core positions still land a few hundredths of a
+/// fails: refined core positions still land a few hundredths of a
 /// voxel off, and central differences would amplify that by the square of the
 /// spacing.
 ///
-/// The three quantities are invariant under reparameterisation, so the fit runs
+/// The three quantities are invariant under reparameterisation. The fit runs
 /// against the point index and no arclength estimate enters:
 ///
 /// ```text
@@ -546,7 +546,7 @@ pub fn frenet(points: &[[f64; 3]], closed: bool) -> Frenet {
         curvatures[i] = cross_norm / speed.powi(3);
         // Torsion divides by |r' x r''|^2, which vanishes on a straight
         // stretch. There the osculating plane is undefined and the torsion with
-        // it, so it is reported as zero in place of a ratio of noise.
+        // it, and zero is reported in place of a ratio of noise.
         if cross_norm > 1e-12 * speed.powi(2) {
             torsions[i] = cross.dot(&d3) / (cross_norm * cross_norm);
         }
@@ -586,7 +586,7 @@ impl SurfaceCurvature {
 /// The curvature of the level set of `field` passing through one site.
 ///
 /// Goldman's implicit-surface formulas, evaluated on the gradient and Hessian
-/// of the field itself, so no surface is meshed and no isosurface value is
+/// of the field itself. No surface is meshed and no isosurface value is
 /// named: every level set through the site has the same normal direction, and
 /// the one through it is the one measured.
 ///
@@ -594,13 +594,13 @@ impl SurfaceCurvature {
 /// K = (g . adj(H) g) / |g|^4        2 M = (g . H g - |g|^2 tr H) / |g|^3
 /// ```
 ///
-/// The normal is `g / |g|`, pointing the way `field` increases, so the sign
+/// The normal is `g / |g|` and points the way `field` increases, and the sign
 /// says which side of the surface the field rises towards. `s` peaks on a
-/// disclination core, so the tube around a line reads `+1/(2R)` at its radius
-/// `R`, against the `-1/(2R)` of a cylinder whose field rises outward.
+/// disclination core, and the tube around a line reads `+1/(2R)` at its radius
+/// `R`, where a cylinder whose field rises outward reads `-1/(2R)`.
 ///
-/// Derivatives are clamped at the faces and not wrapped, since a level set
-/// reaching a wall is a real feature of a confined run and wrapping would join
+/// Derivatives are clamped at the faces. A level set
+/// reaching a wall is a feature of a confined run, and wrapping would join
 /// it to whatever sits on the far side.
 pub fn level_set_curvature(
     field: &[f64],
@@ -686,12 +686,12 @@ pub struct DisclinationCurve {
     pub mean_cos_beta: f64,
     /// Whether the two ends meet, within one lattice diagonal.
     pub is_loop: bool,
-    /// Unit tangent at each site, from the fitted curve, not from the
-    /// density tensor.
+    /// Unit tangent at each site, from the fitted curve.
     ///
-    /// [`Disclination::tangent`] is a local reading of the field and this is a
-    /// geometric one. They agree where the line is resolved and part where the
-    /// sampling has lost it, so the two together say how far to trust either.
+    /// [`Disclination::tangent`] is a local reading of the field from the density
+    /// tensor and this is a geometric one. They agree where the line is resolved
+    /// and part where the sampling has lost it, and the two together say how far
+    /// to trust either.
     pub tangents: Vec<[f64; 3]>,
     /// Curvature of the line at each site, in inverse length units.
     pub curvatures: Vec<f64>,
@@ -718,11 +718,11 @@ pub struct DisclinationCurve {
 /// Assemble supra-threshold sites into connected lines.
 ///
 /// Sites are grouped by 26-connectivity, then each group is ordered by a walk
-/// from the site furthest from the group's centroid, taking the nearest unused
+/// from the site furthest from the group's centroid that takes the nearest unused
 /// neighbour at each step. Contour length is the sum of the steps of that walk,
 /// which is the quantity arXiv:2607.10234 reports distributions of.
 ///
-/// Grouping is on the lattice and takes no account of periodic wrapping, so a
+/// Grouping is on the lattice and takes no account of periodic wrapping. A
 /// line that leaves one face and re-enters the opposite one is reported as two.
 pub fn disclination_lines(
     q: &[[f64; 5]],
@@ -778,7 +778,7 @@ fn assemble(sites: Vec<DisclinationSite>, dx: f64) -> Vec<DisclinationCurve> {
                             continue;
                         }
                         // A coordinate past the far face is absent from
-                        // the map, so no upper bound is needed here.
+                        // the map and needs no upper bound here.
                         let nk = (ni as usize, nj as usize, nl as usize);
                         if let Some(&m) = at.get(&nk) {
                             if group[m] == usize::MAX {
@@ -837,8 +837,8 @@ fn assemble(sites: Vec<DisclinationSite>, dx: f64) -> Vec<DisclinationCurve> {
             current = next;
         }
 
-        // A loop's contour closes, so its length takes the segment from the last
-        // site back to the first. Leaving it out biases every loop short by
+        // A loop's contour closes, and its length includes the segment from the last
+        // site back to the first. Omitting it biases every loop short by
         // about one segment, and the derived radius and the 2 pi / l circle
         // reference both inherit the bias.
         let closing = dist(order[0], current);
@@ -879,27 +879,27 @@ fn assemble(sites: Vec<DisclinationSite>, dx: f64) -> Vec<DisclinationCurve> {
 
 /// Assemble the lines at a threshold taken from the field's own interior peak.
 ///
-/// `s` scales as the square of a Q gradient, so an absolute threshold depends on
+/// `s` scales as the square of a Q gradient, and an absolute threshold depends on
 /// the normalisation and on the grid spacing and transfers between runs poorly.
-/// A fraction of the peak transfers, and the threshold that was used comes back
-/// with the lines so a run can record what it read them at.
+/// A fraction of the peak transfers. The threshold used comes back with the
+/// lines, so a run can record what it read them at.
 ///
 /// The peak is taken two voxels clear of the faces. The derivative stencil
-/// wraps, so a field that is not periodic reads a seam there which has nothing
-/// to do with a disclination, and one such voxel would otherwise set the
+/// wraps, and a field that is not periodic reads a seam there that has nothing
+/// to do with a disclination. One such voxel would otherwise set the
 /// threshold for the whole box.
 ///
 /// # The floor
 ///
-/// A field with no disclination in it still has a largest gradient somewhere, so
-/// the relative rule alone reports lines in the noise of a field that has none,
-/// and reports them with no sign of trouble. What it does show is the threshold
+/// A field with no disclination in it still has a largest gradient somewhere.
+/// The relative rule alone reports lines in the noise of a field that has none,
+/// with no sign of trouble except the threshold
 /// collapsing by orders of magnitude while the order parameter sits at its
 /// equilibrium, as happens once a run's defects annihilate.
 ///
 /// `floor` is the absolute value below which the answer is that there are no
 /// disclinations, and the threshold returned is the larger of the two. It is in
-/// the units of `s`, which scale as the square of a Q gradient, so a value
+/// the units of `s`, which scale as the square of a Q gradient, and a value
 /// transfers between runs only at matched normalisation and grid spacing. Pass
 /// zero for the relative rule alone.
 pub fn disclination_lines_at_fraction(
@@ -939,8 +939,8 @@ pub fn disclination_lines_at_fraction(
 
 /// Curve sites bucketed by integer cell, as `(curve index, position)`.
 ///
-/// The bucket cell is four voxels wide, so the nearest site to a shell voxel is
-/// found from a handful of cells, not from every site on every curve.
+/// The bucket cell is four voxels wide. The nearest site to a shell voxel is
+/// found from a handful of cells and needs no scan of every site on every curve.
 type CellBuckets = std::collections::HashMap<(i64, i64, i64), Vec<(usize, [f64; 3])>>;
 
 /// Measure the `s` isosurface around each line and record its curvature.
@@ -1087,12 +1087,12 @@ mod disclination_tests {
     /// Interior sites only.
     ///
     /// The analytic fields below wrap onto a discontinuity: the director at
-    /// `i = 0` and at `i = n - 1` belong to opposite sides of the wedge, so the
+    /// `i = 0` and at `i = n - 1` belong to opposite sides of the wedge, and the
     /// wrapped central difference across that seam sees a jump that has nothing
     /// to do with a disclination. The stencil is periodic, matching
     /// `QField3D::laplacian`, and is correct for the confined fields it runs
-    /// on, where the nematic sits well inside the box. Here it means the
-    /// outermost layer has an artefact, so the tests read the interior.
+    /// on, where the nematic sits well inside the box. Here the
+    /// outermost layer has an artefact, and the tests read the interior.
     fn interior(n: usize) -> impl Iterator<Item = (usize, usize, usize)> {
         (1..n - 1)
             .flat_map(move |i| (1..n - 1).flat_map(move |j| (1..n - 1).map(move |l| (i, j, l))))
@@ -1124,7 +1124,7 @@ mod disclination_tests {
         let n = 16;
         let d = peak(&wedge_line(n, 0.5), n);
         assert!(d.s > 0.0, "no disclination found");
-        // The line runs along z, so the tangent is +-z; the sign convention
+        // The line runs along z and the tangent is +-z. The sign convention
         // makes it +z.
         assert!(
             d.tangent[2].abs() > 0.99,
@@ -1155,7 +1155,7 @@ mod disclination_tests {
     #[test]
     fn twist_disclination_rotates_across_its_line() {
         // The director rotates in the xz plane as the angle about the z axis
-        // advances, so the rotation axis is y while the line still runs along z.
+        // advances. The rotation axis is y while the line runs along z.
         let n = 16;
         let centre = n as f64 / 2.0 - 0.5;
         let mut q = vec![[0.0; 5]; n * n * n];
@@ -1208,7 +1208,7 @@ mod disclination_tests {
             .expect("non-empty field");
         let d = decompose(&density[k]);
 
-        // D is rank one where a disclination is resolved, so s * Omega T^T
+        // D is rank one where a disclination is resolved, and s * Omega T^T
         // returns the tensor itself.
         let mut worst = 0.0_f64;
         for i in 0..3 {
@@ -1227,7 +1227,7 @@ mod disclination_tests {
     #[test]
     fn a_line_along_x_is_found_along_x() {
         // Same wedge profile, rotated so the line runs along x: the tangent must
-        // follow it and not stay where the previous test found it.
+        // follow the rotation away from where the previous test found it.
         let n = 16;
         let centre = n as f64 / 2.0 - 0.5;
         let mut q = vec![[0.0; 5]; n * n * n];
@@ -1267,7 +1267,7 @@ mod disclination_tests {
             })
             .collect();
         assert!(!sites.is_empty(), "no interior sites above half the peak");
-        // The line runs the full length of z, so every interior z index appears.
+        // The line runs the full length of z and every interior z index appears.
         let mut seen = vec![false; n];
         for s in &sites {
             seen[s.ijl.2] = true;
@@ -1301,7 +1301,7 @@ mod disclination_tests {
         let lines = disclination_lines(&q, n, n, n, 1.0, 0.5 * peak);
         assert!(!lines.is_empty(), "no line assembled");
         let longest = &lines[0];
-        // A straight line through the box spans every z, so its contour length
+        // A straight line through the box spans every z, and its contour length
         // is at least the box depth less the two boundary layers it excludes.
         assert!(
             longest.length >= (n - 3) as f64,
@@ -1352,7 +1352,7 @@ mod disclination_tests {
 
     #[test]
     fn density_scales_as_the_square_of_the_order_parameter() {
-        // D is a product of two Q derivatives and Q is linear in q, so s scales
+        // D is a product of two Q derivatives and Q is linear in q. Then s scales
         // as q^2 and doubling q scales it by four.
         let n = 16;
         let centre = n as f64 / 2.0 - 0.5;
@@ -1381,10 +1381,10 @@ mod disclination_tests {
 
     #[test]
     fn a_full_two_pi_rotation_is_not_a_disclination_core() {
-        // Charge 1 is a director field that returns to itself, so it is a
-        // defect the nematic can escape; the profile is smooth away from the
+        // Charge 1 is a director field that returns to itself and is a
+        // defect the nematic can escape. The profile is smooth away from the
         // axis and has no pi rotation for the tensor to pick up as a
-        // half-integer line. It still has structure, so this checks the
+        // half-integer line. It still has structure, and this checks the
         // character and ignores the magnitude.
         let n = 16;
         let d = peak(&wedge_line(n, 1.0), n);
@@ -1420,8 +1420,8 @@ mod disclination_tests {
 ///
 /// # Caveat for half-integer lines
 ///
-/// A `+/-1/2` disclination is not orientable on its own: transporting the
-/// director around it returns a rotation by `pi`, so the loop is a class in
+/// A `+/-1/2` disclination has no orientation of its own: transporting the
+/// director around it returns a rotation by `pi`. The loop is a class in
 /// `pi_1(RP^2) = Z/2` and only the parity of the linking is an invariant of the
 /// texture. The integral below is the geometric linking of whatever orientation
 /// the point ordering gives. That suits worldlines, where the time direction
@@ -1500,9 +1500,8 @@ mod linking_tests {
 
     /// The same circle stood up in the `xz` plane, centred on `(cx, cy, z0)`.
     ///
-    /// Standing it up in `yz` instead puts it beside the first circle rather
-    /// than through it, and the pair is then unlinked: the integral says zero
-    /// and it is right to.
+    /// Standing it up in `yz` puts it beside the first circle. The pair is then unlinked, and the integral correctly
+    /// says zero.
     fn circle_xz(cx: f64, cy: f64, z0: f64, r: f64, n: usize) -> Vec<[f64; 3]> {
         (0..n)
             .map(|k| {

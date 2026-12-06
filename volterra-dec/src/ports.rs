@@ -3,12 +3,12 @@
 //! # Ports
 //!
 //! In the stream-function formulation a boundary curve is a streamline exactly
-//! when `psi` is constant along it, so a closed wall with no through-flow takes
+//! when `psi` is constant along it. Hence a closed wall with no through-flow takes
 //! one value everywhere. Cutting a port into the wall does one thing to that
-//! picture: `psi` ramps across the port's own span, and the two wall segments
+//! picture: `psi` ramps across the port's own span. The two wall segments
 //! either side of it sit at values differing by the flux the port passes. The
-//! normal velocity at the wall is the tangential derivative of `psi`, so the
-//! ramp IS the inlet profile, and the profile integrates to the flux by
+//! normal velocity at the wall is the tangential derivative of `psi`. Therefore the
+//! ramp IS the inlet profile. The profile integrates to the flux by
 //! construction, with no quadrature residue.
 //!
 //! Round the whole circuit `psi` must return to where it started: what enters
@@ -27,13 +27,13 @@
 //! The profile vanishes at both corners, where the port meets a no-slip wall,
 //! so the prescribed data is compatible with the wall it is cut into. A plug
 //! profile would drive a finite velocity into the corner and the solve would
-//! spend its resolution on that singularity and not on the mixer.
+//! spend its resolution on that singularity.
 //!
-//! `x` runs in the curve parameter and not in arclength. The two agree on a
+//! `x` runs in the curve parameter. Arclength agrees with it on a
 //! straight port, as on [`LobeChain`]'s end walls, which are parametrised
-//! affinely in `y`. On a curved port they differ, and the profile is then a
+//! affinely in `y`. On a curved port they differ. The profile is then a
 //! shape chosen in the parametrisation. The flux it passes is exactly `sigma`
-//! either way, and the solve depends on that.
+//! either way. The solve depends on that.
 //!
 //! [`LobeChain`]: crate::lobe_chain::LobeChain
 
@@ -50,7 +50,7 @@ impl PortRole {
     /// Change in `psi` across the port per unit flux, in the direction of
     /// increasing curve parameter.
     ///
-    /// The velocity recovery is `v = n x grad psi`, so with an anticlockwise
+    /// The velocity recovery is `v = n x grad psi`. Thus with an anticlockwise
     /// wall and an outward normal `N = (T_y, -T_x)` the outward flux density is
     /// `v . N = -dpsi/ds`. An outlet therefore lowers `psi` along the circuit
     /// and an inlet raises it. `tests/ported_stokes.rs` measures the direction
@@ -76,7 +76,7 @@ pub struct PortSpan {
 /// Boundary data for a chamber with through-flow.
 ///
 /// Built once per geometry from the mesher's ordered boundary. Everything it
-/// reports is in units of one unit of volumetric flux, so a run scales it by
+/// reports is in units of one unit of volumetric flux. Hence a run scales it by
 /// the flux it wants and a sweep over flux costs one solve.
 #[derive(Debug)]
 pub struct Ports {
@@ -136,7 +136,7 @@ impl Ports {
         let mut wall = Vec::new();
         let mut ports = vec![Vec::new(); spans.len()];
         // One pass up the circuit. `run` is the wall value reached after every
-        // port already passed, so a wall vertex reads it directly and a port
+        // port already passed. Therefore a wall vertex reads it directly and a port
         // vertex ramps off it.
         let mut run = 0.0_f64;
         let mut k = 0usize;

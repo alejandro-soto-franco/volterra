@@ -11,7 +11,7 @@
 //! ```
 //!
 //! `H_ext(t) = chi_a b0^2 (d (x) d - I/2)` with `d` turning at `omega_b`, from
-//! [`ActiveNematicParams::field_term`]. It is uniform over the mesh, so it adds
+//! [`ActiveNematicParams::field_term`]. It is uniform over the mesh. Hence it adds
 //! the same pair of numbers at every vertex, and `Gamma_r` is not applied here:
 //! the single rotational-viscosity multiplication belongs to the Beris–Edwards
 //! right-hand side, as it does in the three-dimensional lane.
@@ -59,7 +59,7 @@ pub fn molecular_field_dec<M: Manifold>(
     //   = -K * lap(Q) + (zeta_eff/2 - a_landau) * Q - 2c * Tr(Q^2) * Q
     let tr_q2 = q.trace_q_squared();
 
-    // Uniform over the mesh, so it is evaluated once and not per vertex.
+    // Uniform over the mesh. Therefore it is evaluated once.
     let [ext1, ext2] = params.field_term(t);
 
     let bulk_linear = -a_eff;

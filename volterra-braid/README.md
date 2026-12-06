@@ -7,8 +7,8 @@ This crate is the analysis layer for the "chaos-generating periodic orbits" work
 (Klein, Soto Franco et al. 2026, [arXiv:2503.10880](https://arxiv.org/abs/2503.10880)).
 It is **decoupled from the PDE solver**: the input is geometry (defect positions,
 or a Q-tensor grid), and the output is a braid word and its topological entropy.
-So the braid algebra is fast, deterministic, and testable without running the
-(expensive) confined active-nematic simulation.
+The braid algebra is therefore fast, deterministic, and testable without running the
+confined active-nematic simulation.
 
 ## Pipeline
 
@@ -18,12 +18,12 @@ Q grid --detect_defects--> defects --track--> worldlines --extract_braidword--> 
                                                                   topological_entropy --> h
 ```
 
-- `detect_defects` -- defect density `ss = (2 dxQxy)(2 dyQxx) - (2 dxQxx)(2 dyQxy)`,
+- `detect_defects`: defect density `ss = (2 dxQxy)(2 dyQxx) - (2 dxQxx)(2 dyQxy)`,
   threshold, 8-connected flood fill, centroid; matches the reference scheme.
-- `track` -- greedy nearest-neighbour with removal (per-frame bijection).
-- `extract_braidword` -- sort defects by x; an adjacent swap at gap `k` emits
+- `track`: greedy nearest-neighbour with removal (per-frame bijection).
+- `extract_braidword`: sort defects by x; an adjacent swap at gap `k` emits
   `sigma_{k+1}` (1-based), with sign from the y-ordering at the crossing.
-- `topological_entropy` -- `log` of the dilatation, from the Burau matrix spectral
+- `topological_entropy`: `log` of the dilatation, from the Burau matrix spectral
   radius at `t = -1`. Exact for the orbits of interest; a lower bound in general.
 
 ## Example
@@ -54,7 +54,7 @@ these words and entropies.
 
 The `volterra` PyO3 extension exposes `BraidWord` plus the plain-list functions
 `braid_detect_defects` / `braid_word_from_frames` / `braid_topological_entropy`.
-The `oracle/` directory contains `braid_tracker_v2.py` (a cleaned reimplementation of
+The `oracle/` directory contains `braid_tracker_v2.py` (a reimplementation of
 the published CGPO tracker) and `cross_check.py` (a Rust-vs-Python differential
 check). See `oracle/README.md`.
 

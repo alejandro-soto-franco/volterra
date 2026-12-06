@@ -7,8 +7,8 @@ license = "MIT"
 publish = false
 
 # Own workspace, as in cartan-cuda. The pinned toolchain and the codegen
-# backend stay out of volterra's stable workspace, so this crate is not a
-# member of ../Cargo.toml.
+# backend stay out of volterra's stable workspace. This crate is therefore absent from
+# the members of ../Cargo.toml.
 [workspace]
 
 [lib]

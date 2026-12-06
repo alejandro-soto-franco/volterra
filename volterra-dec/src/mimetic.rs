@@ -27,8 +27,8 @@
 //! Upstream this construction lives in `cartan-mimetic`, which is unpublished
 //! and sits at a workspace version this crate does not depend on. The property
 //! that defines it, `N^T M N = G` together with positive definiteness, is
-//! checkable here, so the port is pinned by its specification and not by
-//! agreement with another implementation.
+//! checkable here. The port is pinned by its specification with no
+//! reference to another implementation.
 
 use nalgebra::{DMatrix, DVector};
 use sprs::{CsMat, TriMat};
@@ -41,7 +41,7 @@ use crate::tet_mesh::TetComplex;
 /// At `k = 1` this is the six edges `(0,1) (0,2) (0,3) (1,2) (1,3) (2,3)`, at
 /// `k = 2` the four faces `(0,1,2) (0,1,3) (0,2,3) (1,2,3)`, and at `k = 3` the
 /// cell itself. The ordering is the contract between this module and
-/// [`TetComplex`]: a tetrahedron is stored ascending, so its local `k`-face at
+/// [`TetComplex`]: a tetrahedron is stored ascending. Its local `k`-face at
 /// lexicographic position `l` is the global one at `tet_edges[t][l]` for
 /// `k = 1` and at `tet_faces[t][3 - l]` for `k = 2`, and both inherit the
 /// ascending orientation the global degree of freedom uses.
@@ -86,8 +86,8 @@ pub struct Consistency {
 /// The consistency data of the tetrahedron with the given vertex positions.
 ///
 /// The integral of a constant `k`-form over a `k`-face is its value on the
-/// face's `k`-vector divided by `k!`, and the `k`-vector's components are the
-/// `k by k` minors of the face's edge matrix, so this is exact and uses no
+/// face's `k`-vector divided by `k!`. The `k`-vector's components are the
+/// `k by k` minors of the face's edge matrix. This is exact and uses no
 /// quadrature.
 pub fn consistency(points: &[[f64; 3]; 4], k: usize) -> Consistency {
     assert!(k <= 3, "a tetrahedron has no faces above degree three");
@@ -160,8 +160,8 @@ impl DiagonalStar {
         self.entries.iter().all(|&x| x > 0.0)
     }
     /// Usable as a Hodge star: consistent and positive at once. The two fail
-    /// independently and for different reasons, so a caller deciding whether the
-    /// cheap diagonal path is available wants this and not either alone.
+    /// independently and for different reasons. A caller deciding whether the
+    /// cheap diagonal path is available wants this and neither condition alone.
     pub fn is_usable(&self) -> bool {
         self.is_consistent() && self.is_positive()
     }
@@ -202,7 +202,7 @@ pub fn diagonal_star(points: &[[f64; 3]; 4], k: usize) -> Option<DiagonalStar> {
 ///
 /// Every local star is placed by global index with no sign. That is a
 /// consequence of the ascending convention: a tetrahedron's local `k`-face at
-/// lexicographic position `l` is an ascending tuple of global indices, so it
+/// lexicographic position `l` is an ascending tuple of global indices. It
 /// agrees with the global `k`-face's own orientation and no relative sign
 /// remains.
 ///
@@ -305,7 +305,7 @@ mod tests {
     }
 
     /// The counting argument at `k = 2`, as a number:
-    /// six conditions against four faces, so the least-squares diagonal leaves a
+    /// six conditions against four faces. The least-squares diagonal leaves a
     /// residual on a general tetrahedron.
     #[test]
     fn no_diagonal_star_is_consistent_at_degree_two() {
@@ -329,7 +329,7 @@ mod tests {
 
     /// The counting argument at `k = 1`: the diagonal exists, six conditions
     /// against six edges, and it takes negative entries on ordinary cells. A
-    /// negative entry makes the assembled mass matrix indefinite, so this is the
+    /// negative entry makes the assembled mass matrix indefinite. This is the
     /// other half of why the stabilised star is here.
     #[test]
     fn the_diagonal_star_at_degree_one_goes_negative_on_a_box_mesh() {
@@ -395,11 +395,11 @@ mod tests {
     /// The assembled star reproduces the L2 norm of a constant field exactly.
     ///
     /// This is the test with power over [`global_indices`]. The local star is
-    /// consistent for constant forms cell by cell, so the assembled quadratic
+    /// consistent for constant forms cell by cell. The assembled quadratic
     /// form on the degrees of freedom of a globally constant field must be the
     /// field's squared norm times the volume. Permute the local-to-global map at
-    /// either degree and the cells no longer agree about which face is which,
-    /// so the sum misses by a finite amount and not a rounding error.
+    /// either degree and the cells disagree about which face is which,
+    /// so the sum misses by a finite amount, far above rounding error.
     #[test]
     fn the_assembled_star_reproduces_a_constant_field_at_every_degree() {
         let mesh = box_mesh(3, 2, 2, 1.0, 0.8, 0.5).unwrap();

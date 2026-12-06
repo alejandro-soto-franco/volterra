@@ -7,7 +7,7 @@
 //! entropy of a word over a window.
 //!
 //! The reading sits between two others that bracket it. The defect braid uses
-//! four trajectories and must come in at or below this, and the stretching rate
+//! four trajectories and must come in at or below this. The stretching rate
 //! from tracer pairs counts shear that no topology can see and must come in at
 //! or above it.
 //!

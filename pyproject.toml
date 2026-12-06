@@ -23,19 +23,19 @@ dependencies = [
 ]
 
 [tool.maturin]
-# Build the volterra-py crate (not the facade library crate)
+# Build the volterra-py crate
 manifest-path = "volterra-py/Cargo.toml"
-# The lib.name in volterra-py/Cargo.toml is "volterra", so the Python
-# module is imported as `import volterra`.
+# Python imports the module as `import volterra` because the lib.name in
+# volterra-py/Cargo.toml is "volterra".
 module-name = "volterra.volterra"
-# Mixed layout: the package directory ships the stubs and `py.typed` beside the
-# extension, so an installed wheel is typed. Kept in step with the same keys in
+# Mixed layout: shipping the stubs and `py.typed` beside the extension types an
+# installed wheel. Kept in step with the same keys in
 # volterra-py/pyproject.toml, the file the release workflow builds against
 # (`--manifest-path volterra-py/Cargo.toml`).
 python-source = "volterra-py/python"
 # Always build with --release for scientific workloads
 profile = "release"
-# stub files live alongside the .so, not in a separate source tree
+# stub files live alongside the .so
 
 [project.optional-dependencies]
 dev = [
@@ -51,7 +51,7 @@ dev = [
 # braid_tracker_v2.py and compare_cgpo.py are sibling scripts imported by
 # other oracle scripts via a plain `import`, resolved at run time because
 # each script adds its own directory to sys.path before importing. Pyrefly
-# does not follow that, so it needs the directories on its own search path.
+# does not follow that and needs the directories on its own search path.
 search-path = ["volterra-braid/oracle", "volterra-braid/oracle/concurrence"]
 
 project-excludes = [
@@ -61,8 +61,8 @@ project-excludes = [
     # A CFDPython-tutorial notebook converted to a script wholesale, kept as
     # the external reference this project's DEC solver is measured against.
     # Its numba `prange` loops do not type-check under any stub (numba-stubs
-    # types `prange` as non-iterable) and its `get_ipython()` call is guarded
-    # by a bare `except NameError` for the non-notebook case, and Pyrefly cannot
+    # types `prange` as non-iterable). Its `get_ipython()` call sits inside a
+    # bare `except NameError` for the non-notebook case, and Pyrefly cannot
     # resolve that name outside IPython.
     "volterra-braid/oracle/concurrence/flow_solver_run.py",
     # Numba-accelerated one-off scripts that regenerate the Rust reference

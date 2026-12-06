@@ -80,11 +80,11 @@ q_wall = m.anchoring_q(q_anchor=1.0, s0=1.0)   # Dirichlet Q, one row per wall v
 ```
 
 `features` are the parameters where the wall turns sharply, and they seed the
-size field: `h_min` at a feature, growing linearly to `h_bulk` away from it. The
-analytic family reports its own cusps, so only a splined wall has to be told.
+size field: `h_min` at a feature, growing linearly to `h_bulk` away from it.
+Only a splined wall has to be told, since the analytic family reports its own cusps.
 `features="auto"` reads them off the curvature: it reports the samples whose radius
 falls below a quarter of the curve's circle-equivalent radius, one per run, at
-the tightest of each. That scale belongs to the wall, so the answer is unchanged by a
+the tightest of each. Because that scale belongs to the wall, the answer is unchanged by a
 change of units and does not depend on the mesh built later. A circle sits at
 exactly that radius everywhere and reports none. On a nephroid at `d = 0.85`
 tabulated at 900 rows, `"auto"` returns `[225.0, 675.0]` and meshes to the vertex
@@ -95,7 +95,7 @@ identically to naming them by hand, where naming nothing gives a minimum angle o
 returns the total defect charge the anchoring puts in the interior, measured on
 this mesh's own boundary, and the worst doubled-angle step. A step
 past 90 degrees means the sampling has booked the wrong branch. A lattice mask
-does this at a cusp, and a right-angle corner does it at any sampling
+does this at a cusp. A right-angle corner does it at any sampling
 density. Round such a corner over a radius the boundary resolves.
 
 `volterra-py/examples/new_boundary_geometry.py` builds four walls this way and
@@ -133,7 +133,7 @@ run.stats()                   # step, time, n_plus, n_minus, charge, speeds
 
 The `wall` argument is the velocity condition. `"noslip"` is the clamped plate,
 `psi = 0` with `dpsi/dn = 0`. `"freeslip"` is the simply supported plate,
-`psi = 0` with `Laplacian psi = 0`. Both take the same anchoring, so a pair of
+`psi = 0` with `Laplacian psi = 0`. With the same anchoring under both, a pair of
 runs from one seed is an A/B on the wall alone: measured on a nephroid at
 `d = 0.85` over 4000 steps, free slip reaches a mean speed of 3.12 against 1.21
 and a maximum of 14.27 against 3.92, while both settle to the same two `+1/2`
@@ -144,8 +144,8 @@ cores at a total charge of `+1`.
 the wall condition reaches into the graded layer behind the boundary.
 
 A field that runs away raises `RuntimeError` naming the step, the worst vertex
-and whether it sits on the wall. It never returns a saturated field that
-looks like an arrested run.
+and whether it sits on the wall. A saturated field is never returned in the
+guise of an arrested run.
 
 `volterra-py/examples/confined_run.py` runs one geometry under both wall
 conditions and draws the two side by side.

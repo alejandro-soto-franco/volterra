@@ -4,21 +4,21 @@
 //! calculation on the boundary. This runs the interior: a random director field
 //! relaxed inside the chain, with the cores counted where they settle.
 //!
-//! Total charge alone proves nothing here. The anchoring fixes it, so it reads
+//! Total charge alone proves nothing here. The anchoring fixes it. Hence it reads
 //! correctly off an unrelaxed field and off a diverged one: a diverged run
 //! took the free energy from -5e6 to infinity in seven steps and still
 //! reported the right total. The free energy is therefore checked to have
-//! fallen, and the cores are counted and not summed.
+//! fallen. The cores are counted.
 
 use volterra_dec::confined::{MeshOpts, confined_mesh};
 use volterra_dec::confined_ldg::LdgProblem;
 use volterra_dec::lobe_chain::LobeChain;
 use volterra_dec::nematic_params::NematicParams;
 
-/// Coherence length, at two and a half bulk elements, so a core is resolved.
+/// Coherence length, at two and a half bulk elements. Therefore a core is resolved.
 const NCL: f64 = 0.25;
 const H_BULK: f64 = 0.10;
-/// Below the 0.29 that separates two cores across a neck, so they stay apart.
+/// Below the 0.29 that separates two cores across a neck. Thus they stay apart.
 const MERGE: f64 = 0.05;
 
 struct Relaxed {
@@ -114,7 +114,7 @@ fn each_lobe_settles_two_positive_half_cores() {
 #[test]
 fn the_cores_pin_at_the_necks() {
     // A re-entrant cusp is where the wall anchoring turns the director hardest,
-    // so the cores sit at the necks and not in the middle of a lobe. The neck
+    // so the cores sit at the necks. The neck
     // width therefore sets their separation.
     let n = 3;
     let chain = LobeChain::new(n, 0.25);
@@ -140,7 +140,7 @@ fn the_cores_pin_at_the_necks() {
 #[test]
 fn the_merge_radius_is_what_decides_the_count_not_the_physics() {
     // The count is a statement about the merge radius and the total is not.
-    // Two cores across a neck sit about 0.29 apart, so a radius above that
+    // Two cores across a neck sit about 0.29 apart. Hence a radius above that
     // loses one while the winding sum keeps it. This is the trap that made an
     // earlier reading of this run report three cores where there are four.
     let chain = LobeChain::new(2, 0.25);

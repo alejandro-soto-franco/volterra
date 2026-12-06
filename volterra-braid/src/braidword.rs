@@ -117,8 +117,8 @@ impl BraidWord {
     /// The shortest block the word repeats, allowing the last repeat to be cut
     /// short.
     ///
-    /// A sampling window closes wherever the run ended, so an extracted word
-    /// generally contains a whole number of periods plus part of one more. A
+    /// A sampling window closes wherever the run ended. An extracted word
+    /// therefore generally contains a whole number of periods plus part of one more. A
     /// requirement that the length divide by the period rejects the period in
     /// that case and returns the whole word, whose entropy is then the
     /// accumulated entropy of every period in the window and differs from the
@@ -135,13 +135,13 @@ impl BraidWord {
 
     /// The word with adjacent commuting generators put in index order.
     ///
-    /// `sigma_i` and `sigma_j` commute whenever `|i - j| >= 2`, so a swap of one
-    /// pair of strands and a swap of a disjoint pair are the same braid in
-    /// either order. Extraction emits them in whichever order the sampling
-    /// caught. That order is set by how close the two crossings fell in time and
-    /// is independent of the braid, so two samplings of one orbit can differ as strings while
-    /// being the same element. Sorting each commuting adjacent pair by index is
-    /// a normal form for those relations, and comparing normal forms compares
+    /// `sigma_i` and `sigma_j` commute whenever `|i - j| >= 2`. A swap of one
+    /// pair of strands and a swap of a disjoint pair are therefore the same
+    /// braid in either order. Extraction emits them in whichever order the
+    /// sampling caught. That order is set by how close the two crossings fell in
+    /// time and is independent of the braid. Two samplings of one orbit can
+    /// differ as strings while being the same element. Sorting each commuting
+    /// adjacent pair by index is a normal form for those relations, and comparing normal forms compares
     /// braids.
     ///
     /// The braid relation `sigma_i sigma_{i+1} sigma_i = sigma_{i+1} sigma_i
@@ -168,9 +168,9 @@ impl BraidWord {
 
     /// The word with every adjacent `sigma_i sigma_i^-1` cancelled, repeatedly.
     ///
-    /// `sigma_i sigma_i^-1 = 1` in the braid group, so this is the same
-    /// braid: the Burau matrix, and with it the topological entropy, is
-    /// unchanged. What changes is whether the word repeats visibly.
+    /// `sigma_i sigma_i^-1 = 1` in the braid group. The result is the same
+    /// braid, with the same Burau matrix and the same topological entropy.
+    /// What changes is whether the word repeats visibly.
     ///
     /// Extraction produces such pairs whenever two strands hover near the same
     /// projected coordinate and their order flickers. On the steady-winding
@@ -197,9 +197,9 @@ impl BraidWord {
     ///
     /// The period is taken of the [commutation normal
     /// form](Self::commutation_normal_form) of the [freely
-    /// reduced](Self::freely_reduced) word, so a period whose generators were
+    /// reduced](Self::freely_reduced) word. A period whose generators were
     /// emitted in a different order from one repeat to the next is still found,
-    /// and so is one buried under cancelling pairs.
+    /// as is one buried under cancelling pairs.
     pub fn period_word(&self) -> BraidWord {
         let normal = self.freely_reduced().commutation_normal_form();
         BraidWord {
@@ -326,7 +326,7 @@ mod braidword_tests {
         assert_eq!(w.fundamental_period().len(), 6);
         assert!((w.entropy_per_period() - crate::SILVER_H).abs() < 1e-9);
 
-        // Six whole periods have six times the entropy, so the window measure
+        // Six whole periods have six times the entropy, and the window measure
         // depends on how long the run was.
         let six = BraidWord::from_codes(4, &block.repeat(6));
         assert!((six.topological_entropy() - 6.0 * crate::SILVER_H).abs() < 1e-9);
@@ -344,8 +344,8 @@ mod braidword_tests {
 
     #[test]
     fn commutation_normal_form_preserves_the_braid() {
-        // sigma_1 and sigma_3 commute in B_4, so ordering them either way is the
-        // same element and must have the same entropy.
+        // sigma_1 and sigma_3 commute in B_4. Ordering them either way gives the
+        // same element and must give the same entropy.
         let a = BraidWord::from_codes(4, &[3, 1, 2, -3, -1, -2]);
         let b = BraidWord::from_codes(4, &[1, 3, 2, -1, -3, -2]);
         assert_eq!(a.commutation_normal_form(), b.commutation_normal_form());
@@ -530,7 +530,7 @@ mod free_reduction_tests {
         assert_eq!(w.freely_reduced().gens, w.gens);
     }
 
-    /// Free reduction is the identity on the braid, so the entropy is untouched.
+    /// Free reduction is the identity on the braid and leaves the entropy untouched.
     ///
     /// This is what makes the reduction safe to apply before reading a period:
     /// it changes the word without changing what the word means.

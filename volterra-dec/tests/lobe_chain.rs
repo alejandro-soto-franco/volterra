@@ -1,10 +1,10 @@
-//! The lobe chain's imposed charge, and its independence from the neck.
+//! The lobe chain's imposed charge. Its independence from the neck.
 //!
 //! The device rests on the boundary forcing its defect count. A chain of `n`
-//! lobes has `n - 1` interior cusps on each of its two walls, so `2(n - 1)`
+//! lobes has `n - 1` interior cusps on each of its two walls. `2(n - 1)`
 //! in all, and a closed curve with `k` cusps imposes `1 + k/2`. That is `n`.
 //!
-//! The neck is what the design varies, so the charge has to be the same number
+//! The neck is what the design varies. The charge has to be the same number
 //! at every neck width. An earlier family tied the cusp to the neck and its
 //! charge collapsed to zero the moment the neck opened; these tests exist so
 //! that cannot happen again unnoticed.
@@ -16,7 +16,7 @@ use volterra_dec::lobe_chain::LobeChain;
 ///
 /// `big`, the count of boundary steps past a right angle, is returned for
 /// reporting and is never asserted on. A true cusp swings the tangent through
-/// a half turn over one element, so it produces such a step by construction
+/// a half turn over one element. It produces such a step by construction
 /// and refining does not remove it: measured at 76.5 degrees at neck 0.35 and
 /// 97.3 at neck 0.50, unchanged across three cusp treatments. `Epitrochoid`
 /// documents the same thing on its own tip.
@@ -62,7 +62,7 @@ fn the_charge_counts_the_lobes() {
 #[test]
 fn the_charge_does_not_move_with_the_neck() {
     // The failure this exists for: a family whose cusp is its neck loses both
-    // together, and the charge falls to zero the moment the neck opens.
+    // together. The charge falls to zero the moment the neck opens.
     let n = 3;
     for neck in [0.02, 0.08, 0.20, 0.35, 0.50, 0.65] {
         let (charge, _big) = charge_of(n, neck);
@@ -141,7 +141,7 @@ fn a_wide_neck_needs_a_finer_cusp_treatment() {
     // The charge persists to a neck of 0.80, and reading it there takes a
     // cusp element five times smaller. The coarse treatment does not read a
     // wrong-but-close number, it books the tip's half turn on the wrong branch
-    // and loses a whole unit, so this is a cliff and not a drift.
+    // and loses a whole unit. This is a cliff.
     let coarse = charge_with(3, 0.80, 0.02, 0.012).0;
     let fine = charge_with(3, 0.80, 0.001, 0.001).0;
     assert!(

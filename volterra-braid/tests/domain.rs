@@ -1,10 +1,10 @@
 //! The domain abstraction against the lattice code it generalises.
 //!
-//! [`CartesianDomain`] exists to be the first implementation of [`Domain3`], so
-//! what these assert is that it changes nothing: the generic path has to
-//! reproduce the lattice path exactly, not merely closely. A tolerance here
-//! would hide the sign or stride error that such a rewrite invites, so these
-//! compare bit for bit.
+//! [`CartesianDomain`] is the first implementation of [`Domain3`], and
+//! these tests assert that it changes nothing: the generic path has to
+//! reproduce the lattice path exactly. A tolerance here
+//! would hide the sign or stride error that such a rewrite invites, and these
+//! tests compare bit for bit.
 
 use volterra_braid::disclination::{decompose, disclination_density, level_set_curvature};
 use volterra_braid::domain::{CartesianDomain, Domain3, disclination_density_on};
@@ -20,8 +20,8 @@ fn uniaxial(n: [f64; 3], q_mag: f64) -> [f64; 5] {
     ]
 }
 
-/// A twisted field with structure in all three directions, so a stride error
-/// cannot pass by symmetry.
+/// A twisted field with structure in all three directions, which stops a stride error
+/// passing by symmetry.
 fn twisted(n: usize) -> Vec<[f64; 5]> {
     let c = n as f64 / 2.0 - 0.5;
     let mut q = vec![[0.0; 5]; n * n * n];
@@ -69,8 +69,8 @@ fn the_generic_density_reproduces_the_lattice_one_bit_for_bit() {
 
 #[test]
 fn the_generic_density_gives_the_same_winding_character() {
-    // The density agreeing entry by entry already implies this, but the
-    // factorisation is what every consumer actually reads, so it is asserted
+    // The density agreeing entry by entry already implies this. The
+    // factorisation is what every consumer reads, and it is asserted
     // where a reader will look for it.
     let n = 16;
     let q = twisted(n);

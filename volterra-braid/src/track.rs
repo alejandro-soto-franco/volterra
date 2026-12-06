@@ -75,10 +75,10 @@ pub fn track(frames: &[Vec<Defect>]) -> Vec<Worldline> {
 /// window, as it did for 28 of 30 at the paper's metastable-golden point.
 ///
 /// Minimising the total displacement removes the order dependence, and
-/// the pairing is then a property of the two frames and not of the loop.
+/// the pairing is then a property of the two frames alone.
 /// This is the Jonker–Volgenant shortest-augmenting-path form, on a rectangular
-/// matrix with `rows <= cols`, in `O(rows^2 cols)`; the strand count is single
-/// digits, so the cost is irrelevant beside the frame loop around it.
+/// matrix with `rows <= cols`, in `O(rows^2 cols)`. The strand count is single
+/// digits and the cost is negligible beside the frame loop around it.
 fn assign_min_cost(cost: &[Vec<f64>]) -> Vec<usize> {
     let m = cost.len();
     let n = if m == 0 { 0 } else { cost[0].len() };
@@ -158,17 +158,17 @@ fn assign_min_cost(cost: &[Vec<f64>]) -> Vec<usize> {
 /// point that showed up as modal readings of 3.5 to 5.8 agreed by a fifth of the
 /// projection axes, where the core alone reads `2 log phi` on most of them.
 ///
-/// The persistent core is extracted instead. Any strand alive in every frame is
-/// alive in the frame with the fewest defects, so that frame seeds the
-/// tracking, which then runs forwards and backwards from it. Later frames may
-/// contain more defects than there are strands; the surplus are transients and are
+/// The persistent core is extracted. Any strand alive in every frame is
+/// alive in the frame with the fewest defects. That frame seeds the
+/// tracking, which runs forwards and backwards from it. Later frames may
+/// contain more defects than there are strands, and the surplus are transients
 /// left unmatched.
 ///
-/// `max_step` is a displacement a strand is not expected to cover in one frame.
-/// A strand that dies has no successor near it, so the assignment attaches it to
-/// an unrelated defect and manufactures a crossing, and that shows up as a step
-/// far outside the flow's own scale. It is reported and not enforced: the
-/// count of steps that exceed it and the largest step actually taken come back
+/// `max_step` is a displacement a strand is expected to stay within in one frame.
+/// A strand that dies has no successor near it. The assignment attaches it to
+/// an unrelated defect and manufactures a crossing that shows up as a step
+/// far outside the flow's own scale. The bound is only reported: the
+/// count of steps that exceed it and the largest step taken come back
 /// with the worldlines, and the caller decides what a tolerable number is. One
 /// bad step in a window of two thousand assignments perturbs the braid word in
 /// one place and cannot move a reading shared by seven projection axes. Rejecting
@@ -254,7 +254,7 @@ pub fn track_core(
 
     let out = (0..dim)
         .map(|s| {
-            // `back[s]` was built outwards from the seed, so it runs backwards in
+            // `back[s]` was built outwards from the seed. It runs backwards in
             // time and has the seed position at its front.
             let mut positions: Vec<[f64; 2]> = back[s].iter().rev().copied().collect();
             positions.extend_from_slice(&fwd[s]);
@@ -282,7 +282,7 @@ mod track_tests {
     ///
     /// This is the shape of a real metastable window: three strands that braid,
     /// plus a pair partner that nucleates, wanders and annihilates. The transient
-    /// sits in the first frame, so [`track`] takes it for a fourth strand and then
+    /// sits in the first frame. [`track`] takes it for a fourth strand and then
     /// meets a frame that cannot supply one.
     fn golden_with_a_transient() -> Vec<Vec<Defect>> {
         use crate::synthetic::{RealizeOpts, golden_orbit};
@@ -349,15 +349,15 @@ mod track_tests {
     #[test]
     fn core_reports_a_strand_with_no_near_successor() {
         // Two strands sitting still, then one of them is replaced by a defect far
-        // away. Nothing in the third frame continues it, so the assignment can
-        // only reach the distant defect, and the step count is what says so.
+        // away. Nothing in the third frame continues it. The assignment can
+        // only reach the distant defect, and the step count shows it.
         let frames = vec![
             vec![d(0.0, 0.0, 1), d(1.0, 0.0, 1), d(2.0, 0.0, 1)],
             vec![d(0.0, 0.0, 1), d(1.0, 0.0, 1)],
             vec![d(0.0, 0.0, 1), d(40.0, 0.0, 1)],
         ];
-        // The bound is reported, not enforced, so the window comes back either
-        // way and the count of offending steps is what separates the two.
+        // The bound is only reported. The window comes back either way and the
+        // count of offending steps separates the two.
         let (_, worst, over, _) = track_core(&frames, 2.0).expect("a core");
         assert_eq!(over, 1, "one assignment jumps the gap");
         assert!(

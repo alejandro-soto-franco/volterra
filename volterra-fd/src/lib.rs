@@ -9,8 +9,8 @@
 //! Named for the method, with no dimension in the name, alongside `volterra-dec`,
 //! the discrete-exterior-calculus discretisation of the same physics.
 //! What is implemented here today is two-dimensional; the three-dimensional
-//! finite-difference kernels live in `volterra-solver` for now
-//! (`mol_field_3d`), and belong here if those are ever consolidated.
+//! finite-difference kernels live in `volterra-solver`
+//! (`mol_field_3d`) and belong here if those are consolidated.
 //!
 //! This crate is a complete Rust port of the solver in
 //! `~/Chaos-Generating-Periodic-Orbits/flow-solver.py`. Every kernel matches the
@@ -103,7 +103,7 @@ pub struct Params {
     pub net_charge: f64,
 
     /// Enhanced nematic locking (arXiv:2506.20996). `None` is the standard
-    /// Beris–Edwards model and is what every constructor here returns, so a run
+    /// Beris–Edwards model and is what every constructor here returns; a run
     /// made before this field existed is reproduced bit for bit. See
     /// [`crate::locking`].
     #[serde(default)]
@@ -111,7 +111,7 @@ pub struct Params {
 
     /// Which elastic stress enters the Navier–Stokes force.
     ///
-    /// `#[serde(default)]` and [`StressModel::Full`] everywhere, so a run made
+    /// `#[serde(default)]` and [`StressModel::Full`] everywhere; a run made
     /// before this field existed is reproduced bit for bit.
     #[serde(default)]
     pub stress: StressModel,
@@ -143,8 +143,8 @@ pub struct Params {
 /// active nematics". That is [`StressModel::Giomi`].
 ///
 /// Part of the Ericksen divergence is a gradient the pressure absorbs on an
-/// incompressible flow and part is not, so the two are different forces on the
-/// defects, and which one a run uses is a modelling choice.
+/// incompressible flow and part is not. The two are different forces on the
+/// defects and the choice between them is a modelling choice.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum StressModel {
@@ -247,13 +247,13 @@ impl Params {
 
     /// Build from the dimensionless groups Mitchell et al. state their runs in.
     ///
-    /// `k_elastic` sets the remaining scale, which is free. The dynamics depend
-    /// on `k_elastic` only through `dt`, since every group in [`Dimensionless`]
+    /// `k_elastic` sets the remaining free scale. The dynamics depend
+    /// on `k_elastic` only through `dt` because every group in [`Dimensionless`]
     /// is invariant under a rescaling of `K` at fixed lattice spacing.
     /// [`Dimensionless::MITCHELL_K`] is the value that reproduces the reference's
     /// own stated constants digit for digit.
     ///
-    /// The domain is a torus, so [`Params::net_charge`] is never read and is set
+    /// On a torus [`Params::net_charge`] is never read and is set
     /// to zero.
     pub fn from_dimensionless(
         lx: usize,

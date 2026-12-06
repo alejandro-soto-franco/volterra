@@ -2,9 +2,9 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy>=1.24"]
 # ///
-"""braid_tracker_v2 -- cleaned reference for braid-word extraction.
+"""braid_tracker_v2: reference for braid-word extraction.
 
-This is an adapted, corrected reimplementation of the defect-detection,
+This is a corrected reimplementation of the defect-detection,
 tracking, and braid-word-extraction logic in the published
 ``Chaos-Generating-Periodic-Orbits/braid_tracker.py``. It is the Python oracle
 that volterra's Rust implementation (crate ``volterra-braid``, exposed via the
@@ -14,15 +14,14 @@ Run directly for a self-test::
 
     uv run braid_tracker_v2.py
 
-Deltas from the original ``braid_tracker.py`` (all deliberate, the original is
-quirky):
+Deltas from the original ``braid_tracker.py``, all deliberate:
 
 1. **Flood-fill bug fixed.** The original ``cluster`` recursion (line 14) has
-   ``cluster(...,-1,y+1)`` where ``(x-1,y+1)`` was intended, so one of the eight
+   ``cluster(...,-1,y+1)`` where ``(x-1,y+1)`` was intended, and one of the eight
    diagonal neighbours is mis-sampled. v2 uses a correct, bounds-checked,
    iterative 8-connected flood fill.
 2. **Tracking is a per-frame bijection.** The original greedy nearest-neighbour
-   tracker (lines 274-282) never removes a claimed defect, so two worldlines can
+   tracker (lines 274-282) never removes a claimed defect, and two worldlines can
    latch onto the same defect. v2 removes a defect once claimed, giving a proper
    assignment (each defect used at most once per frame).
 3. **No global I/O side effects.** The original walks the filesystem, writes
@@ -39,7 +38,7 @@ quirky):
    differences, same ``|ss| > threshold`` candidate test, same charge
    ``= -sign(ss)``.
 
-These match the volterra-braid Rust crate exactly, so a passing cross-check
+These match the volterra-braid Rust crate exactly, and a passing cross-check
 means the two implementations agree.
 """
 
@@ -183,8 +182,8 @@ def topological_entropy(n_strands, codes):
         m = m @ b
     lam = max(abs(ev) for ev in np.linalg.eigvals(m))
     # See volterra-braid entropy.rs DILATATION_TOL: a reducible braid's Burau
-    # matrix can have a defective eigenvalue at 1, so the solver returns 1 + ~1e-4;
-    # the smallest pseudo-Anosov dilatation is well above 1 + 1e-3.
+    # matrix can have a defective eigenvalue at 1, and the solver then returns 1 + ~1e-4.
+    # The smallest pseudo-Anosov dilatation is well above 1 + 1e-3.
     return 0.0 if lam <= 1.0 + 1e-3 else math.log(lam)
 
 
@@ -248,7 +247,7 @@ def realize_braid(n_strands, codes, frames_per_gen=8, periods=1):
 def commutation_normal_form(codes):
     """Adjacent commuting generators put in index order.
 
-    ``sigma_i`` and ``sigma_j`` commute when ``|i - j| >= 2``, so a swap of one
+    ``sigma_i`` and ``sigma_j`` commute when ``|i - j| >= 2``. A swap of one
     pair of strands and a swap of a disjoint pair are the same braid in either
     order. Extraction emits them in whichever order the sampling caught, and
     that order is set by how close the two crossings fell in time.
@@ -274,7 +273,7 @@ def period_word(codes):
 def _fundamental_period(codes):
     """Shortest repeating block, allowing the last repeat to be cut short.
 
-    A sampling window closes where the run ended, so an extracted word has a
+    A sampling window closes where the run ended. An extracted word has a
     whole number of periods plus part of one more. Requiring ``n % period == 0``
     rejects the period there and returns the whole word. Two full repeats are
     required before a period is claimed. Mirrors

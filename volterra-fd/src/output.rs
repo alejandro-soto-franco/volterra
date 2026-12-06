@@ -43,7 +43,7 @@ pub fn write_2col_txt(path: &Path, arr: &[f64], n: usize) -> std::io::Result<()>
 
 /// Write a 1-column scalar field, gauge-fixed so the interior mean is zero.
 ///
-/// The pressure Poisson solve uses pure Neumann BCs, so the absolute
+/// The pressure Poisson solve uses pure Neumann BCs. The absolute
 /// pressure is defined only up to an additive constant. Subtracting the
 /// interior mean here changes nothing physical (only gradients enter the
 /// dynamics) and prevents the field from drifting off-screen in renderings.

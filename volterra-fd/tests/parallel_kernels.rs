@@ -2,8 +2,8 @@
 //!
 //! The kernels in `ops` switch to the rayon row-chunked path once the grid has
 //! at least `PAR_THRESHOLD` cells. The other integration tests all use small
-//! grids (< threshold), so they only exercise the serial path. These tests run
-//! on a 512x512 = 262_144 cell grid (>= 250_000), which engages the parallel
+//! grids (< threshold) and exercise only the serial path. These tests run
+//! on a 512x512 = 262_144 cell grid (>= 250_000). That engages the parallel
 //! path WITHOUT touching the `FD_FORCE_PARALLEL` env override (no OnceLock or
 //! unsafe set_var ordering hazards).
 //!

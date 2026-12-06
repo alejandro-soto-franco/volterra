@@ -434,7 +434,7 @@ impl PyQField3D {
     /// Disclination density magnitude `s` at each vertex, shape (nx*ny*nz,).
     ///
     /// The field an isosurface is drawn on: it vanishes in the ordered bulk and
-    /// peaks on a core, so `{s = c}` is a tube around every disclination line.
+    /// peaks on a core: `{s = c}` is a tube around every disclination line.
     /// Reshape in Python to (nx, ny, nz).
     fn disclination_magnitude<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray1<f64>> {
         let s = disclination_magnitude(
@@ -452,7 +452,7 @@ impl PyQField3D {
     /// `+1` on a `+1/2` wedge, `-1` on a `-1/2` wedge and `0` on a twist, so
     /// colouring the `s` isosurface by it shows the character along a line.
     /// Meaningless away from a core, where `s` is small and the factorisation
-    /// has nothing to resolve, so read it on the surface and not in the bulk.
+    /// has nothing to resolve. Read it on the surface.
     fn cos_beta_field<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray1<f64>> {
         let b = cos_beta_field(
             &self.inner.q,
@@ -572,7 +572,7 @@ impl PyVelocityField3D {
         let ny = self.inner.ny;
         let nz = self.inner.nz;
         let mut arr = Array4::<f64>::zeros((nx, ny, nz, 3));
-        // VelocityField3D layout: k = (i*ny + j)*nz + l, so inverse is:
+        // VelocityField3D layout: k = (i*ny + j)*nz + l, inverted by:
         // l = k % nz, ij = k/nz, j = ij % ny, i = ij / ny.
         // (VelocityField3D has no ijk() helper; this matches VelocityField3D::idx.)
         for k in 0..self.inner.u.len() {
@@ -1129,7 +1129,7 @@ fn run_bech_3d_py(
 
 /// One disclination line, read off the disclination density tensor.
 ///
-/// A line and the axis of a tube at once, so it reports two curvatures: its own,
+/// A line and the axis of a tube at once. It reports two curvatures: its own,
 /// and that of the `s` isosurface around it.
 #[pyclass(name = "DisclinationCurve", from_py_object)]
 #[derive(Clone)]
@@ -1181,7 +1181,7 @@ impl PyDisclinationCurve {
     fn length(&self) -> f64 {
         self.inner.length
     }
-    /// Whether the two ends meet, which makes the line a loop.
+    /// Whether the two ends meet and the line is a loop.
     #[getter]
     fn is_loop(&self) -> bool {
         self.inner.is_loop

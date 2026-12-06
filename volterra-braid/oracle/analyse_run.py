@@ -5,10 +5,10 @@ Generalises `extract_braid.py` from the steady-winding circle to any
 confinement the `fd` driver can build. Two things change with the geometry:
 
 - The interior mask is read from the run's own `mask.txt`. An epitrochoid's
-  interior test is a root solve per cell, so recomputing it here would mean
+  interior test is a root solve per cell, and recomputing it here would mean
   porting that solve into Python.
 - Defects are split by charge, and only the positive ones enter the braid. On
-  the circle every defect in the braiding regime is a +1/2, so the split is a
+  the circle every defect in the braiding regime is a +1/2, and the split is a
   no-op there. On an epitrochoid each regularised cusp pins a -1/2 defect.
   That defect is stationary, sits against the boundary, and is no braid strand.
 
@@ -47,10 +47,10 @@ def detect_defects_winding(qxx, qxy, nx, ny, mask):
     Returns (x, y, charge) triples with the charge in half units, summed over
     the cluster: +1 is a +1/2 disclination and +2 an integer +1 core, the same
     convention as ``volterra_braid::detect_defects_winding``. Vectorised over
-    plaquettes, so it is not a transcription of the Rust and disagreement means
+    plaquettes. It is no transcription of the Rust, and disagreement means
     one of them is wrong, with one exception. Round an integer core the director
     turns by exactly a right angle between adjacent corners, half the period a
-    line field is defined modulo, so every bond of the contour is a tie. The two
+    line field is defined modulo, and every bond of the contour is a tie. The two
     implementations break those ties differently and report +2 against +2.5 on
     the same field. Reading an integer core takes a contour wide enough that
     each bond turns by less than a right angle. Half-integer cores, the kind an
@@ -63,7 +63,7 @@ def detect_defects_winding(qxx, qxy, nx, ny, mask):
     phi = 0.5 * np.arctan2(qxy, qxx)
 
     def wrap_half(d):
-        # Into (-pi/2, pi/2]: the director is a line, so a corner-to-corner turn
+        # Into (-pi/2, pi/2]. The director is a line, and a corner-to-corner turn
         # past a right angle reads as the shorter turn the other way.
         return -((-d + np.pi / 2) % np.pi - np.pi / 2)
 
@@ -170,7 +170,7 @@ def main():
     print(f"  -1/2 counts: {neg_counts}")
 
     # Where the pinned negatives sit, averaged over the trailing half of the
-    # run. A cusp-pinned defect barely moves, so a large spread means it is not
+    # run. A cusp-pinned defect barely moves, and a large spread means it is not
     # pinned.
     tail = negative[len(negative) // 2:]
     if any(tail):

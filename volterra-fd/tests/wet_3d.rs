@@ -1,14 +1,14 @@
 //! Hydrodynamics in three dimensions: the flow a nematic's own activity drives.
 //!
 //! The wet runner adds a Stokes solve to the dry one and advects `Q` by the
-//! result, so the disclination lines move in a flow they themselves generate.
+//! result. The disclination lines move in a flow they themselves generate.
 //! A test can check three things.
 //!
 //! With the activity switched off the fluid is at rest and the wet path has to
 //! reproduce the dry one exactly; that separates a coupling from a
 //! perturbation. With it on, the velocity is divergence free, since the solver
 //! applies the Leray projector in Fourier space and incompressibility is
-//! therefore exact rather than approximate. And the flow has to do something:
+//! therefore exact. And the flow has to do something:
 //! the field a wet run reaches has to differ from the dry one's.
 
 use volterra_core::{ActiveNematicParams3D, QField3D};
@@ -85,7 +85,7 @@ fn without_activity_the_wet_path_reproduces_the_dry_one() {
     //
     // Not bit for bit. A zero velocity still
     // goes through the advection and co-rotation terms, which are mathematically
-    // zero and computed anyway, so the wet path sums the same quantities in a
+    // zero and computed anyway. The wet path sums the same quantities in a
     // different order. The difference that leaves is a few units in the last
     // place, twelve orders below the field itself, and an exact-equality
     // assertion here would be testing the order of the arithmetic.

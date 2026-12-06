@@ -10,7 +10,7 @@
 //! defects on a torus and map its stability by continuation: "The black curve
 //! uses an initial Q-field taken from the periodic state at `ell_a = 3`". A
 //! random initial condition at the same parameters competes with a defect-free
-//! stationary state and does not reliably reach the orbit, so reproducing the
+//! stationary state and does not reliably reach the orbit; reproducing the
 //! orbit needs a field that starts with the right number of defects.
 //!
 //! # Construction
@@ -24,8 +24,8 @@
 //!
 //! and `Q = S_0 (n (x) n - I/2)` with `n = (cos theta, sin theta)`. On a torus
 //! the sum is single-valued only because the total charge vanishes, and
-//! [`seeded_q`] checks that. `arg` is still not periodic term by term, so each defect
-//! is summed over its periodic images out to `images` boxes; with zero total
+//! [`seeded_q`] checks that. `arg` is not periodic term by term; each defect
+//! is therefore summed over its periodic images out to `images` boxes; with zero total
 //! charge the far field cancels and a `3 x 3` tiling already leaves the seam
 //! smooth to a part in a hundred. The elastic relaxation in the first few
 //! hundred steps removes the remainder.
@@ -83,8 +83,8 @@ pub fn mitchell_four_defect(lx: usize, ly: usize) -> Vec<SeededDefect> {
 /// The `+1/2` pair sits at the midpoints of the left and the bottom edge, one point each
 /// on the torus; the `-1/2` pair sits at the corner and at the
 /// centre. [`mitchell_four_defect`] is the same configuration translated by
-/// `(L/4, L/4)` and reflected, which reverses the sense the pair passes in.
-/// The model is achiral, so the two are equivalent, and this one overlays the
+/// `(L/4, L/4)` and reflected; this reverses the sense the pair passes in.
+/// The model is achiral and the two are equivalent; this one overlays the
 /// published figure without a change of frame.
 pub fn mitchell_figure_2a(lx: usize, ly: usize) -> Vec<SeededDefect> {
     let (fx, fy) = (lx as f64, ly as f64);
@@ -252,7 +252,7 @@ mod tests {
                 worst = worst.max((a - b).abs());
             }
         }
-        // A one-cell step in a smooth field, not a branch cut of size S_0.
+        // A one-cell step in a smooth field is far below a branch cut of size S_0.
         assert!(worst < 0.2, "seam jump {worst}");
     }
 

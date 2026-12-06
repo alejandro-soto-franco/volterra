@@ -28,7 +28,7 @@ fn render(defects: &[(f64, f64)]) -> (Vec<f64>, Vec<f64>) {
     (qxx, qxy)
 }
 
-/// One-cell border ring zeroed (true = active interior), matching the harness.
+/// One-cell border ring zeroed (true = active interior), as in the harness.
 fn interior_mask() -> Vec<bool> {
     let r = (LX / 2 - 1) as f64;
     let c = (LX / 2 - 1) as f64;

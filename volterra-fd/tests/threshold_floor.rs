@@ -6,9 +6,9 @@
 //! fall from 6.3e-3 to 3.6e-9 while the order parameter sat at 0.499 and the
 //! line count stayed near 38.
 //!
-//! The floor that stops that has to mean the same thing on any grid, so it is
-//! scaled: `s` is quadratic in a Q gradient and a core turns the director
-//! through a fixed angle over a lattice spacing, so `(q_eq / dx)^2` is the
+//! The floor that stops that has to mean the same thing on any grid and is
+//! therefore scaled: `s` is quadratic in a Q gradient and a core turns the director
+//! through a fixed angle over a lattice spacing; `(q_eq / dx)^2` is the
 //! natural unit. These tests pin the floor between the two states.
 
 use volterra_braid::disclination::{disclination_lines_at_fraction, disclination_magnitude};
@@ -72,8 +72,8 @@ fn the_equilibrium_order_is_the_positive_root_of_the_landau_quartic() {
 #[test]
 fn the_default_floor_scales_as_the_inverse_square_of_the_spacing() {
     // Scaling it is what makes the threshold mean the same thing on any grid.
-    // `s` is quadratic in a Q gradient, so halving `dx` quadruples the density
-    // at a core, and the floor has to follow or it means something different.
+    // `s` is quadratic in a Q gradient: halving `dx` quadruples the density
+    // at a core and the floor has to follow.
     let mut p = ActiveNematicParams3D::default_test();
     p.dx = 1.0;
     let coarse = p.disclination_floor();
@@ -127,8 +127,8 @@ fn the_default_floor_sits_between_a_resolved_core_and_an_ordered_field() {
         quiet < floor && floor < core,
         "floor {floor:.3e} should lie between an ordered field's {quiet:.3e} and a core's {core:.3e}"
     );
-    // And with room to spare on both sides, so neither a slightly noisier field
-    // nor a slightly coarser core crosses it.
+    // And with room to spare on both sides: neither a noisier field
+    // nor a coarser core crosses it.
     assert!(
         core / floor > 100.0,
         "only {:.1}x of headroom below a core",
@@ -167,7 +167,7 @@ fn the_default_floor_empties_an_ordered_field_and_keeps_a_real_line() {
 #[test]
 fn the_coefficient_is_the_one_the_calibration_gave() {
     // A resolved core reads 0.647 (q_eq/dx)^2 and an ordered field's noise sat
-    // at 1.8e-7 of it, so the coefficient belongs between those two by orders of
+    // at 1.8e-7 of it. The coefficient belongs between those two by orders of
     // magnitude. This fails if someone retunes it without redoing the measurement.
     assert!(
         (1e-5..1e-2).contains(&DEFAULT_DISCLINATION_FLOOR_COEFFICIENT),

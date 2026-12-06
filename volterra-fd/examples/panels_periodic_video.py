@@ -20,12 +20,12 @@
          the chaotic state
 
 THE LAYOUT IS FIXED. Every run is filmed in this arrangement so two films can be
-put side by side, which is the whole point of the standard-against-enhanced pair
+put side by side. This is the purpose of the standard-against-enhanced pair
 at one `ell_a`.
 
 RA and RF share one colour scale, taken from the advective rate. On the same
-scale a run under enhanced locking draws RF blank, which is the measurement of
-arXiv:2506.20996 as a picture rather than as a median in a log.
+scale a run under enhanced locking draws RF blank. That is the measurement of
+arXiv:2506.20996 shown as a picture in place of a median in a log.
 
 Vorticity is centrally differenced from `u` on the torus. Every colour scale is
 fixed across the film, from a prepass over the frames that will be drawn: a
@@ -51,7 +51,7 @@ VOLTERRA_S = LinearSegmentedColormap.from_list("volterra_s", ["#1a9a3a", "#fffff
 VORT = LinearSegmentedColormap.from_list("vort", ["#1f4e9c", "#ffffff", "#d81e05"])
 SPEEDMAP = LinearSegmentedColormap.from_list("speed", ["#ffffff", "#1f4e9c", "#0b1c3a"])
 DIVERGE = LinearSegmentedColormap.from_list("diverge", ["#1f4e9c", "#ffffff", "#d81e05"])
-# Four bands, not a gradient. A continuous colouring over sixty columns is a
+# Four bands. A continuous colouring over sixty columns is a
 # speckle from the first frame and says nothing about how far the mixing has
 # gone; four blocks stay legible until they are stirred through.
 NBAND = 4
@@ -135,7 +135,7 @@ for st in steps:
         w_cnt += 1
 V_HI = float(np.max(sp_hi))
 W_HI = float(np.max(w_hi))
-# One scale for both rates. The advective one sets it, so a collapsed fracturing
+# One scale for both rates. The advective one sets it. A collapsed fracturing
 # rate reads as a blank panel.
 R_HI = float(np.max(wa_hi))
 # An accumulated RMS is bounded away from zero everywhere the flow ever moved,
@@ -237,7 +237,7 @@ for k, st in enumerate(steps):
                                   pad=1.6))
 
     # E: the zero sets of the two Q components; they cross at every defect.
-    # A +-1/2 core is where BOTH components vanish, so the crossings of the two
+    # A +-1/2 core is where BOTH components vanish. The crossings of the two
     # curves are the defect set, found without a detector and without a merge
     # radius. The S isolines behind them are the cores those crossings sit in.
     E.contour(XC, YC, Sf.T, levels=np.linspace(0.15 * S0, 0.9 * S0, 6),
@@ -274,7 +274,7 @@ for k, st in enumerate(steps):
     show(W, fig, np.sqrt(w_acc / max(w_cnt, 1)), SPEEDMAP, WRMS_LO, WRMS_HI,
          r"$\omega_{\mathrm{rms}}$")
     dress(W, "RMS vorticity")
-    # A static string, so usetex renders it once for the whole film.
+    # A static string, which usetex renders once for the whole film.
     W.text(0.02, 0.98, f"accumulated from $t = {start_t:g}$", transform=W.transAxes,
            va="top", ha="left", fontsize=10,
            bbox=dict(facecolor="#ffffff", edgecolor="none", alpha=0.8, pad=1.6))

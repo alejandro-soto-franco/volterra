@@ -5,8 +5,7 @@ other public codes that solve the same equations.
 
 Machine: AMD Ryzen 9 8940HX, 32 threads, 30 GiB RAM, NVIDIA RTX 5060 Laptop GPU.
 
-Software as measured: Fedora 43, Linux 6.19.10. The machine now runs Fedora 44 on
-Linux 7.1.12 with driver 610.57.04, so a re-run supersedes the numbers below and does not reproduce them.
+Software as measured: Fedora 43, Linux 6.19.10. The machine runs Fedora 44 on Linux 7.1.12 with driver 610.57.04; a re-run supersedes the numbers below and does not reproduce them.
 
 Date started: 2026-04-09.
 
@@ -19,93 +18,51 @@ comparison against open-Qmin, for both the CPU and the CUDA paths.
 
 ## 1. Passive LdG Relaxation (3D Periodic) Against open-Qmin
 
-Revision (2026-08-14, second pass). The previous revision of this section
-established the correct protocol (wall-clock time to a target residual force,
-each code's best configuration) but conceded the comparison outright: volterra
-had no minimiser and its Euler integrator never reached the target. This
-revision adds a FIRE minimiser to volterra (`volterra-fd::fire`, CPU) and
-a double-precision CUDA port of it (`volterra-cuda`, via cuda-oxide), and
-re-runs the comparison with both. It also corrects two problems in how the
-previous revision scored volterra, found while building the minimiser:
+Revision (2026-08-14, second pass). The first revision of this section set the protocol (wall-clock time to a target residual force, each code's best configuration) and conceded the comparison outright: volterra had no minimiser and its Euler integrator never reached the target. The second pass added a FIRE minimiser to volterra (`volterra-fd::fire`, CPU) and a double-precision CUDA port of it (`volterra-cuda`, via cuda-oxide), and re-ran the comparison with both. It also corrected two problems in how the first revision scored volterra, found while building the minimiser:
 
 1. The residual metric did not match. open-Qmin's own `getMaxForce()`
-   returns `sqrt(sum_i |f_i|^2) / N`, not a literal per-site maximum despite
-   the name. The previous revision scored volterra with a true elementwise
-   maximum instead (`max|dQ/dt|`), a different quantity, and the two are not
-   directly comparable at N=1,000,000: open-Qmin's own quantity shrinks as
-   `1/sqrt(N)` for a fixed per-site force scale. Every row below uses
+   returns `sqrt(sum_i |f_i|^2) / N`, a normalised root-sum-square over sites whatever the name suggests. The first revision scored volterra with a true elementwise maximum (`max|dQ/dt|`), a different quantity. The two are incomparable at N=1,000,000 because open-Qmin's quantity shrinks as `1/sqrt(N)` for a fixed per-site force scale. Every row below uses
    open-Qmin's formula for both codes.
 2. The initial condition was far less disordered than open-Qmin's.
-   volterra's existing `random_perturbation` draws each component from a small amplitude
-   (0.01) around `Q=0`, not around the bulk equilibrium. open-Qmin's own
+   volterra's existing `random_perturbation` draws each component from a small amplitude (0.01) around `Q=0`, far from the bulk equilibrium. open-Qmin's own
    default initial condition (`-z 0`) is a fully random director at every
    site at the bulk equilibrium magnitude `S0`, a far-from-equilibrium state
-   with real elastic work to do between neighbours. volterra now has the same
-   kind of initial condition (`QField3D::random_director_field`), used below.
+   with real elastic work to do between neighbours. volterra gained the same kind of initial condition (`QField3D::random_director_field`) in this pass, used below.
 
 Fixing only the metric, or only the initial condition, would not have been
 enough; both are needed for the "1e-3" target to mean a comparable thing on
 each side. Even with both fixed, a residual scale mismatch remains and is
 reported in the open: see Scale mismatch in the limits of the comparison.
 
-Revision (2026-08-15, third pass). The previous revision left the tuned
-preset (43 steps down to 19 at the scale-matched target, from a CPU sweep)
+Revision (2026-08-15, third pass). The second pass left the tuned preset (43 steps down to 19 at the scale-matched target, from a CPU sweep)
 untested on the device, the fused/SoA force kernels unwired and untimed, and
-several roofline numbers pending a GPU that was not free at the time. All of
-that is now measured: the tuned preset's GPU timing, both fused kernels
+several roofline numbers pending a GPU that was not free at the time. The third pass measured all of it: the tuned preset's GPU timing, both fused kernels
 timed back-to-back against the split kernel, and host-to-device upload timed directly and included in the accounting. Every number below in
 this pass is a fresh measurement from `volterra-cuda`'s own `roofline`,
 `validate`, `time-tuned` and `kernels` phases, run in that order (nothing is
 timed before its own correctness check has passed), with `nvidia-smi
 --query-compute-apps` confirming the device was free immediately before every
-timing phase. The After tuning and roofline sections below use the new
-numbers; the headline is the tuned preset's scale-matched time, now
-0.067 s, against open-Qmin's 0.198 s.
+timing phase. The Tuned results and roofline sections below use these numbers; the headline was the tuned preset's scale-matched time of 0.067 s against open-Qmin's 0.198 s.
 
-Revision (2026-08-16, fourth pass). The previous pass conceded the
-literal comparison to a scale-matching construction: open-Qmin's default
+Revision (2026-08-16, fourth pass). The third pass had conceded the literal comparison to a scale-matching construction: open-Qmin's default
 bulk constants put `1e-3` at a ~55x reduction from its own starting
 disorder, volterra's put it at a ~1.15x reduction, because volterra's 3D
-molecular field had the quadratic and quartic Landau–de Gennes terms
-but not the cubic one open-Qmin's own default constants (`b=-2.12`) rely
-on. This pass adds that term, derives it from the same free-energy
+molecular field had the quadratic and quartic Landau–de Gennes terms and lacked the cubic one open-Qmin's own default constants (`b=-2.12`) rely on. This pass adds that term, derives it from the same free-energy
 convention open-Qmin uses (`a Tr(Q^2) + b Tr(Q^3) + c (Tr(Q^2))^2`), and
 validates it against a closed-form uniaxial equilibrium with `b` non-zero
-before trusting it for anything (see The cubic bulk term below). With
+before trusting it for anything (see Cubic bulk term below). With
 volterra's `(a_eff, b_landau, c_landau, k_r)` set to open-Qmin's own default
-`(a, b, c, L1)` under the derived mapping, `1e-3` is the literal target on
-both sides and the scale-matching construction the previous three passes
-needed is no longer necessary; it is kept below as a historical, superseded
-comparison, not the one this pass leads with.
+`(a, b, c, L1)` under the derived mapping, `1e-3` is the literal target on both sides. The scale-matching construction of the earlier passes became unnecessary and is kept below as a historical, superseded comparison.
 
-Two further items follow the same "measure it, don't assume it" discipline
-this document has kept throughout. First, open-Qmin's own FIRE constants
-were never tuned, only volterra's were, in the previous pass, so the
-2.96x margin that pass reported compared volterra at its best against
-open-Qmin as its authors left it, not against its best. open-Qmin's FIRE
-constants (`deltaTInc`, `alphaDec`, `nMin`) are hardcoded in `openQmin.cpp`,
-not CLI-exposed; a local, benchmark-only patch on a scratch branch
-(`benchmark/fire-tuning-cli` in the `~/open-Qmin` checkout, never the three
-submitted-PR branches) adds three flags exposing them, changing no physics.
-The identical sweep procedure applied to volterra in the previous pass, the same three constants, the same swept ranges, the same seeds, the same
-one-at-a-time-then-combined acceptance rule, is applied to open-Qmin
-through those flags. It found a large improvement (55 steps down to 15).
-Applying that same tuned open-Qmin against volterra's *previous* tuned
-preset (which was swept on volterra's pre-cubic-term landscape, a different
+Two further items follow the same discipline of measuring each claim. First, the third pass tuned volterra's FIRE constants and left open-Qmin's untuned, so the 2.96x margin it reported compared volterra at its best against open-Qmin as its authors left it. open-Qmin's FIRE constants (`deltaTInc`, `alphaDec`, `nMin`) are hardcoded in `openQmin.cpp` with no CLI flags. A local, benchmark-only patch on a scratch branch (`benchmark/fire-tuning-cli` in the `~/open-Qmin` checkout, separate from the three submitted-PR branches) adds three flags exposing them and changes no physics. The sweep procedure applied to volterra in the third pass (the same three constants, the same swept ranges, the same seeds, the same one-at-a-time-then-combined acceptance rule) is applied to open-Qmin through those flags. It found a large improvement (55 steps down to 15). Applying that tuned open-Qmin against volterra's third-pass tuned preset (which was swept on volterra's pre-cubic-term landscape, a different
 energy surface from the matched one) showed the margin reverse: open-Qmin
 tuned beat volterra's stale tuning. Re-running the identical sweep procedure
 on volterra for the *matched* landscape found a faster preset there too
-(20 steps down to 16), recovering a narrow lead. Both directions are reported below, in order: the reversal is a
-real, reproducible finding about what happens when one side is retuned and
-the other is not, not a mistake to quietly correct before publishing.
-Second, `force_fused_aos` (measured 17.6% faster than the split `trq2`+
-`force` pair as a kernel in the previous pass, never wired in) is now
-`Device::fire_minimize`'s force computation and no longer only a measured alternative to it.
+(20 steps down to 16), recovering a narrow lead. Both directions are reported below in order. The reversal is a reproducible finding about retuning one side only, and it stays in the record.
+Second, `force_fused_aos` (measured 17.6% faster than the split `trq2`+ `force` pair as a kernel in the third pass, and unwired then) became `Device::fire_minimize`'s force computation in this pass.
 
 Revision (2026-08-15, fifth pass). The fourth pass left the comparison at
-parity, 0.0617 s against 0.0641 s. Its own roofline section is what this pass
-acted on: the force kernel sits close to the bandwidth floor, but the force
-kernel is not where an iteration spends its traffic. Of the 1008n bytes an
+parity, 0.0617 s against 0.0641 s. This pass acted on the fourth pass's roofline section: the force kernel sits close to the bandwidth floor, yet most of an iteration's traffic goes elsewhere. Of the 1008n bytes an
 iteration moved, the fused force kernel accounted for 320n and the FIRE
 bookkeeping for the other 688n, spread across five kernels (`fire_mix`,
 `position_update`, two `axpy_inplace` half-kicks, `reduce_fire`) that read the
@@ -115,12 +72,11 @@ that changes any of the three. Two fusions collapse those five into two:
 - `fire_advance` does the velocity mix, the position update and the first
   half-kick in one pass. The mix belongs to the end of the previous iteration,
   so the fusion crosses the loop boundary and the caller keeps the two mix
-  coefficients forward. `1 - alpha` and `alpha * scaling` normally, both zero on
-  a reset, as `zero_field` used to do. 400n bytes down to 200n.
+  coefficients forward. `1 - alpha` and `alpha * scaling` normally, both zero on a reset (the job of the separate `zero_field` kernel before the fusion). 400n bytes down to 200n.
 - `fire_kick_reduce` does the second half-kick and the FIRE reduction in one
   pass, over exactly the fields the half-kick wrote. 200n down to 120n.
 
-An iteration now moves 640n bytes against 1008n, and launches three kernels where it launched seven. The split path is kept as `Bookkeeping::Split` so the fusion
+An iteration moves 640n bytes against 1008n and launches three kernels against seven before the fusion. The split path is kept as `Bookkeeping::Split` so the fusion
 can be timed against it on the same input with no remembered number; `fire_minimize` selects `Bookkeeping::Fused`.
 
 Measured, matched physics, N=100, `matched_tuned`, six timed repeats after an
@@ -130,8 +86,7 @@ untimed warm-up, three independent runs of the phase: split 0.0599/0.0591/
 ever differ, since a differing step count would mean they are not the same
 minimiser), and their converged fields agree to `max|Q_split - Q_fused|` of
 5.6e-17 to 9.7e-17, at machine epsilon and varying run to run only through the
-reduction's atomic accumulation order. The fused path also still reproduces the
-CPU FIRE reference exactly: N=100 matched, 16 steps on both sides,
+reduction's atomic accumulation order. The fused path also reproduces the CPU FIRE reference exactly: N=100 matched, 16 steps on both sides,
 `max|Q_cpu - Q_gpu| = 3.6e-16`.
 
 The headline moves from parity to a lead. volterra 0.0471 s (16 steps, mean
@@ -143,22 +98,17 @@ immediately beforehand: 1.35x.
 Machine for this section: Fedora 44, AMD Ryzen 9 8940HX (16 cores, 32
 threads), NVIDIA RTX 5060 Laptop GPU (8 GiB, compute capability 12.0, driver
 610.57.04), CUDA Toolkit 13.3, Open MPI 5.0.9. Differs from the machine line at
-the top of this document (Fedora 43, AMD Renoir) and describes an earlier state of this workstation; the CPU and OS have since changed.
+the top of this document (Fedora 43, AMD Renoir) and describes an earlier state of this workstation.
 
 Physics: Landau–de Gennes free energy relaxation on a 3D periodic cubic
 lattice, N=100 (1,000,000 sites), one-constant elastic approximation, zero
 activity, no flow. Both codes start from a fully random director field at the
 bulk equilibrium magnitude; the two initial conditions are not bit-identical
-(different RNGs, and each code uses its own default bulk LdG coefficients and no matched parameter set), so this is a comparison of each code's
-own default passive-relaxation problem at this grid size, not a bit-for-bit
-shared initial state.
+(different RNGs, and each code uses its own default bulk LdG coefficients with no matched parameter set). The comparison covers each code's own default passive-relaxation problem at this grid size with no bit-for-bit shared initial state.
 
 open-Qmin build: built from source at the `master` branch (`a9b5a14`)
 against CUDA Toolkit 13.3, `-DCMAKE_CUDA_ARCHITECTURES=120a
--DCMAKE_CUDA_HOST_COMPILER=g++-15`, native compilation for this GPU's compute
-capability (12.0), not a compatibility-mode build. Getting this build working
-needed three local source patches, since upstream master does not compile
-against CUDA 13.3 on this hardware unmodified:
+-DCMAKE_CUDA_HOST_COMPILER=g++-15`, native compilation for this GPU's compute capability (12.0). Getting this build working needed three local source patches, because upstream master does not compile unmodified against CUDA 13.3 on this hardware:
 
 1. `CMakeLists.txt` hardcoded `CMAKE_CUDA_ARCHITECTURES` to `"50;52;70"` with a plain `set()` that discards any `-DCMAKE_CUDA_ARCHITECTURES` passed on the
    command line. Patched to fall back to the hardcoded list only when the
@@ -169,8 +119,7 @@ against CUDA 13.3 on this hardware unmodified:
    toolkit. Patched `CMakeLists.txt` to add that subdirectory to the include
    path.
 3. `inc/initializationFunctions.h` reads `cudaDeviceProp::memoryClockRate`,
-   absent from the `cudaDeviceProp` struct CUDA Toolkit 13.3 ships, causing
-   `error: 'struct cudaDeviceProp' has no member named 'memoryClockRate'`.
+   absent from the `cudaDeviceProp` struct CUDA Toolkit 13.3 ships; the build fails with `error: 'struct cudaDeviceProp' has no member named 'memoryClockRate'`.
    Patched to query the same value via
    `cudaDeviceGetAttribute(cudaDevAttrMemoryClockRate, ...)`.
 
@@ -180,17 +129,14 @@ reports the correct GPU name, clock rate and residual force at runtime, and
 MPI multi-rank runs communicate correctly (verified below).
 
 A fourth patch, benchmark-only, on a separate scratch branch
-(`benchmark/fire-tuning-cli`, never the three PR branches above and not
-itself submitted anywhere). FIRE's own tuning constants (`deltaTInc`,
-`alphaDec`, `nMin`) are hardcoded in `openQmin.cpp`'s `main()`, not
-CLI-exposed; sweeping them the same way volterra's were swept (Matched
+(`benchmark/fire-tuning-cli`, separate from the three PR branches above and submitted nowhere). FIRE's own tuning constants (`deltaTInc`,
+`alphaDec`, `nMin`) are hardcoded in `openQmin.cpp`'s `main()` with no CLI flags; sweeping them the same way volterra's were swept (Matched
 physics, below) needed them reachable without editing source for every
 trial. Three `TCLAP::ValueArg` flags (`--fireDeltaTInc`, `--fireAlphaDec`,
 `--fireNMin`), defaulting to open-Qmin's own existing hardcoded values so an
 unpatched invocation is unaffected, plus one `printf` of
 `Fminimizer->iterations` (a public field already on `baseUpdater`, never printed) so a step count is readable without instrumenting the source
-per trial. Neither changes a computation open-Qmin performs; both are
-scaffolding one is either allowed or not, spelled out here since it is.
+per trial. Neither changes a computation open-Qmin performs; both are listed here because they modify the source.
 
 MPI domain decomposition. open-Qmin's `-l`/`--Lx`/`--Ly`/`--Lz` flags set
 the PER-RANK lattice size, not the global size (its own `README.md`, "moving
@@ -215,18 +161,13 @@ field `beris_edwards_rhs_3d_par_dry` (`k_r=1`, `a_landau=-0.5`, `c_landau=4.5`,
   Rust, following the pattern `cartan-cuda` establishes), targeting `sm_120a`
   native compilation for this GPU. Five kernels: the fused one-thread-per-site
   `force_fused_aos` (`Tr(Q^2)` and the 6-point-stencil-plus-bulk force in one
-  pass, wired into `Device::fire_minimize` this pass, see The cheap
-  volterra gains below; the previous passes' split `trq2`-then-`force` pair
-  stays available for the side-by-side kernel timing), the velocity-Verlet
+  pass, wired into `Device::fire_minimize` in the fourth pass, see Cheap volterra gains below; the split `trq2`-then-`force` pair stays available for the side-by-side kernel timing), the velocity-Verlet
   position and half-kick updates, the FIRE velocity mix, and a
   warp-reduction-plus-device-atomic reduction for the three FIRE dot products.
   Validated against the CPU result before any timing run; see Validation
   below.
 
-Euler (`dt=0.005`, same fused kernel as previous revisions) is also reported,
-now scored on the identical metric and initial condition as FIRE, since it
-remains volterra's only time-accurate integrator even though it is not built
-for pure minimisation.
+Euler (`dt=0.005`, same fused kernel as earlier revisions) is also reported, scored on the identical metric and initial condition as FIRE. It is volterra's only time-accurate integrator; pure minimisation is outside its design.
 
 ### Cubic bulk term
 
@@ -237,7 +178,7 @@ header; summarised here.
 
 volterra's existing bulk free energy is `(a_eff/2) Tr(Q^2) + (c_landau/2)
 (Tr(Q^2))^2`, matching open-Qmin's convention with `a_eff = 2a`, `c_landau =
-2c` (confirmed by matching gradients directly, not asserted). Adding `b_landau
+2c` (confirmed by matching gradients directly). Adding `b_landau
 Tr(Q^3)` in the same convention needs its variational derivative restricted
 to the traceless-symmetric subspace `Q` lives in. The unconstrained
 matrix-calculus gradient of `Tr(Q^3)` is `3 Q^2`; unlike `Tr(Q^2)` and
@@ -257,10 +198,7 @@ open-Qmin's own chain-rule reduced-coordinate gradient (`derivativeTrQ3` in
 `inc/qTensorFunctions.h`): the two formalisms differ in the per-component
 force during a run (different, but each internally consistent, metrics on
 the reduced 5-parameter space), but both give the identical equilibrium
-condition on the uniaxial order parameter `M` (`Q = M(nn-I/3)`), `6a + 3bM +
-8cM^2 = 0`, checked by direct substitution both ways, the physical content
-is basis-independent, as it has to be for a critical point of a scalar free
-energy.
+condition on the uniaxial order parameter `M` (`Q = M(nn-I/3)`), `6a + 3bM + 8cM^2 = 0`, checked by direct substitution both ways. The physical content is basis-independent, as it must be for a critical point of a scalar free energy.
 
 Validated before it was used for anything. With `b_landau` non-zero
 (`volterra-fd/tests/test_cubic_bulk_equilibrium.rs`), FIRE and a
@@ -271,27 +209,17 @@ Validated before it was used for anything. With `b_landau` non-zero
 field at the converged state is below `1e-6` in magnitude. Setting
 `b_landau = 0` reduces this formula exactly to the existing `S0 =
 sqrt(-3 a_eff / (4 c_landau))` (`test_b_zero_reduces_to_the_existing_formula`,
-agreement `<1e-14`), and the existing `b=0` equilibrium test
-(`test_fire_matches_euler_equilibrium.rs`) still passes unchanged: every
+agreement `<1e-14`), and the existing `b=0` equilibrium test (`test_fire_matches_euler_equilibrium.rs`) passes unchanged: every
 result measured before this term existed is reproduced exactly, since
 `b_landau=0` multiplies the entire new term through to zero, in the CPU
 implementation, in `force_fused_aos`/`force_fused_soa`, and in the split
-`force` kernel alike. All 40 `volterra-fd` tests pass, including the two
-new ones above and the pre-existing CUDA-formula cross-checks
-(`test_force_fused_formula.rs`, re-run with `b_landau=-1.5` to exercise the
-new term, agreement with the CPU reference `<1e-12` as before).
+`force` kernel alike. All 40 `volterra-fd` tests pass, including the two cubic-term tests above and the CUDA-formula cross-checks (`test_force_fused_formula.rs`, re-run with `b_landau=-1.5` to exercise the cubic term, agreement with the CPU reference `<1e-12`).
 
 Elastic constant. The same matching argument extends to the elastic
 term: open-Qmin's `L1` (its own chain-rule reduced-coordinate elastic force,
 `lcForce::bulkL1Force`) and volterra's `k_r` (its own matrix-calculus
 `k_r * nabla^2 Q`) are the identical physical constant with no rescaling,
-confirmed the same way, substituting `k_r = L1'` into the chain-rule
-transform of volterra's own elastic-term formula reproduces open-Qmin's
-actual per-component force exactly, including the factor-2 asymmetry
-between diagonal and off-diagonal components that formula shows and
-volterra's own `k_r * lap(Q_ij)` does not need, because that asymmetry is an
-artefact of open-Qmin's reduced-coordinate parametrisation, not a distinct
-physical constant.
+confirmed the same way: substituting `k_r = L1'` into the chain-rule transform of volterra's own elastic-term formula reproduces open-Qmin's actual per-component force exactly, including the factor-2 asymmetry between diagonal and off-diagonal components. That asymmetry is an artefact of open-Qmin's reduced-coordinate parametrisation; volterra's own `k_r * lap(Q_ij)` has no such term.
 
 Matched-physics mapping, used throughout the rest of this section:
 volterra's `a_landau` (`= a_eff` here, since `zeta_eff=0`), `b_landau`,
@@ -299,39 +227,14 @@ volterra's `a_landau` (`= a_eff` here, since `zeta_eff=0`), `b_landau`,
 defaults (`a=-0.172, b=-2.12, c=1.73, L1=4.64`), giving `a_landau=-0.344,
 b_landau=-2.12, c_landau=3.46, k_r=4.64`. The uniaxial equilibrium this
 implies, `S0=0.5866`, is the same value either code's own equilibrium
-condition gives (checked directly, both ways, above). `dt=0.0005`, matching open-Qmin's own `-e`/`deltaT` default and not volterra's usual `0.005`:
-`k_r=4.64` is 4.64x volterra's usual `k_r=1`, and `0.005` is unstable
-against the stiffer elastic term (diverges to NaN within a handful of `N=8`
-iterations), using open-Qmin's own default timestep for its own elastic
-constant is the matched choice, not a stability patch bolted on afterwards.
+condition gives (checked directly, both ways, above). `dt=0.0005` matches open-Qmin's own `-e`/`deltaT` default; volterra's usual value is `0.005`. `k_r=4.64` is 4.64x volterra's usual `k_r=1`, and `0.005` is unstable against the stiffer elastic term (diverges to NaN within a handful of `N=8` iterations). The timestep open-Qmin pairs with its own elastic constant is therefore the matched choice.
 
 ### Cheap volterra gains
 
-`force_fused_aos`, measured 17.6% faster than the split `trq2`+`force`
-pair as a kernel in the previous pass (Is anything left on the table?
-below) but never wired into the timed FIRE loop, is now
-`Device::fire_minimize`'s own force computation (`Device::compute_force_fused`,
-`volterra-cuda/src/device.rs`): the split path stays available only for
-`time_split_force`'s own side-by-side kernel timing. Re-measured after this
-pass's other changes (both kernels now also compute the cubic bulk term,
-N=100, 50 timed launches, no host round trip mid-loop): split 1.404 ms
-(up from the previous pass's 0.644 ms, the split `force` kernel now reads
-a site's other four components too, to form the cubic term, where before it
-only read its own; `trq2` already paid that cost once per site, `force`
-now pays it again, redundantly, once per component), fused AoS 0.737 ms
-(up from 0.531 ms, the same new term's cost, paid once per site where it was five times), fused is faster by 47.5%, a wider margin than the previous
-pass's 17.6%, because the split path's own regression is larger than the
-fused path's. Structure-of-arrays (`force_fused_soa`) stays unwired, as the
-previous pass concluded: fused SoA (0.767 ms) is slower than fused AoS in
-this pass's measurement too, consistent with the previous pass's finding
-that AoS is not costing meaningful coalescing efficiency here.
+`force_fused_aos` was measured 17.6% faster than the split `trq2`+`force` pair as a kernel in the third pass (Roofline and remaining headroom below) and stayed out of the timed FIRE loop. The fourth pass wired it in as `Device::fire_minimize`'s own force computation (`Device::compute_force_fused`, `volterra-cuda/src/device.rs`); the split path remains for `time_split_force`'s side-by-side kernel timing. Both kernels also compute the cubic bulk term, and the fourth pass re-measured them (N=100, 50 timed launches, no host round trip mid-loop). The split pair took 1.404 ms against 0.644 ms in the third pass, because the split `force` kernel reads a site's other four components to form the cubic term where it read only its own before: `trq2` pays that read once per site and `force` pays it again once per component. Fused AoS took 0.737 ms against 0.531 ms, the cost of the same term paid once per site where the split path pays it five times. Fused is faster by 47.5%, a wider margin than the third pass's 17.6%, because the split path's regression is larger than the fused path's. Structure-of-arrays (`force_fused_soa`) stays unwired: fused SoA (0.767 ms) is slower than fused AoS, consistent with the third pass's finding that AoS costs no meaningful coalescing efficiency here.
 
-Regression check: `fire_minimize` reproduces the previous pass's own
-`open_qmin_defaults`/`volterra_tuned` step counts and `force_max` values
-exactly (`volterra-cuda validate`, non-matched physics, `b_landau=0`), 20/43 steps for the ported preset, 8/19 for `volterra_tuned`, CPU-GPU
-agreement to 15-16 significant figures throughout, unchanged from the
-previous pass's own numbers. Wiring the fused kernel in changed which
-kernel computes the force; it did not change the answer.
+Regression check: `fire_minimize` reproduces the third pass's `open_qmin_defaults`/`volterra_tuned` step counts and `force_max` values
+exactly (`volterra-cuda validate`, non-matched physics, `b_landau=0`), 20/43 steps for the ported preset, 8/19 for `volterra_tuned`, CPU-GPU agreement to 15-16 significant figures throughout. Wiring the fused kernel in changed which kernel computes the force and left the answer unchanged.
 
 ### Matched physics
 
@@ -340,13 +243,11 @@ dt=0.0005` (the mapping above), `N=100`, literal target `1e-3`, no
 scale-matching construction. GPU rows: `nvidia-smi --query-compute-apps`
 confirmed free immediately before every timing run; `volterra-cuda matched`
 validates GPU against CPU FIRE (`N=8` to full `1e-9` convergence, `N=100` at
-the literal target, both presets) before timing anything, refusing to time
-if any check fails, every row below passed. Six repeats across two
+the literal target, both presets) before timing anything and refuses to time if any check fails; every row below passed. Six repeats across two
 independent batches for every GPU row; three repeats for CPU rows.
 
 Step one: neither side's FIRE constants retuned for the matched
-landscape (open-Qmin's own defaults on both sides, since volterra's
-`(a,b,c,L1)` now equal open-Qmin's):
+landscape (open-Qmin's own defaults on both sides, since volterra's `(a,b,c,L1)` equal open-Qmin's):
 
 | Code | Configuration | Steps | Time (s) |
 |------|---------------|-------|----------|
@@ -355,14 +256,10 @@ landscape (open-Qmin's own defaults on both sides, since volterra's
 | volterra | CPU, rayon | 56 | 1.93 (mean of 3: 1.942, 1.903, 1.950) |
 | volterra | GPU | 56 | 0.1743 (mean of 6, min 0.1623, max 0.2008) |
 
-Close on CPU (open-Qmin slightly ahead, fewer steps), volterra ahead on GPU
-by construction of the same margin the earlier, non-matched sections found
-at the kernel level, neither side's FIRE constants have been touched yet.
+The CPU rows are close (open-Qmin slightly ahead with fewer steps). volterra leads on GPU by the same kernel-level margin the earlier, non-matched sections found. Neither side's FIRE constants are tuned in this step.
 
 Step two: open-Qmin's FIRE constants tuned, volterra's left at the
-(stale, pre-cubic-term) `volterra_tuned` preset from the previous pass.
-This is the check that decides it: what happens when one side is retuned and
-the other is not.
+(stale, pre-cubic-term) `volterra_tuned` preset from the third pass. This step tests what happens when one side is retuned and the other is not.
 
 | Code | Configuration | FIRE constants | Steps | Time (s) |
 |------|---------------|-----------------|-------|----------|
@@ -370,12 +267,7 @@ the other is not.
 | volterra | GPU | `volterra_tuned` (stale: `1.6, 0.7, 0`) | 20 | 0.0725 (mean of 6) |
 
 open-Qmin's tuned configuration reverses the gap: 0.0641 s against
-volterra's 0.0725 s, open-Qmin 1.13x faster. This is real and reproducible
-(seed-checked, six-repeat spread on both sides), not a measurement artefact:
-`volterra_tuned` was swept on volterra's own pre-cubic-term default
-constants, a different energy landscape from the matched one, and there is
-no reason it stays optimal here. Reported before correcting it, so the outcome
-stands whichever way it falls.
+volterra's 0.0725 s, open-Qmin 1.13x faster. This is reproducible (seed-checked, six-repeat spread on both sides). `volterra_tuned` was swept on volterra's own pre-cubic-term default constants, a different energy landscape from the matched one, so its optimality here was never established. The reversal is reported before the correction so that the outcome stands either way.
 
 Step three: the identical sweep procedure applied to volterra for the
 matched landscape. `examples/sweep_fire_params_matched.rs`: the same three
@@ -391,9 +283,7 @@ reduction's run-to-run atomic accumulation order (not fixed on real
 hardware) flipped the outcome of the `N=8` tight-tolerance GPU-vs-CPU
 correctness check between repeated runs of the *same* binary: `2.2` passed
 once and failed the next five times, CPU and GPU landing one iteration apart
-either way, 2-4e-9 apart against the `1e-9` tolerance. A correctness check
-that nondeterministically passes checks nothing, so neither point is used,
-even though both are faster (10 and 12 steps) than the value that replaced
+either way, 2-4e-9 apart against the `1e-9` tolerance. A correctness check that passes nondeterministically verifies nothing; neither point is used, although both are faster (10 and 12 steps) than the value that replaced
 them. With `alpha_dec=0.7` fixed at `volterra_tuned`'s own,
 already-proven-stable value and pushing only `delta_t_inc` stayed stable to
 at least `3.0`; `delta_t_inc=2.5, alpha_dec=0.7, n_min=0` (`matched_tuned`)
@@ -411,28 +301,19 @@ CPU/GPU agreement every other preset in this document gets, and takes 16 steps o
 
 With both sides retuned by the identical procedure and volterra's FIRE
 bookkeeping fused, volterra's GPU FIRE leads by 1.35x: 0.0471 s against
-open-Qmin's 0.0638 s. The split-bookkeeping row is the same volterra
-minimiser with the five separate bookkeeping kernels in place of two, and it is
-what the fourth pass measured at parity. The two volterra rows differ in the
-fusion and in nothing else: same preset, same input, same 16 steps, converged
-fields agreeing at 1e-16. The open-Qmin row was re-measured in the same sitting, and reads 0.0638 s against the fourth
+open-Qmin's 0.0638 s. The split-bookkeeping row is the same volterra minimiser with five separate bookkeeping kernels where the fused path has two; the fourth pass measured it at parity. The two volterra rows differ only in the fusion: same preset, same input, same 16 steps, converged fields agreeing at 1e-16. The open-Qmin row was re-measured in the same sitting and reads 0.0638 s against the fourth
 pass's 0.0641 s.
 
 volterra leads on the CPU as well, by 2.48x: 0.1911 s against 0.4748 s, each
 code in its own fastest configuration. Restricted to a single thread it still leads,
-0.4134 s against 0.4748 s. This reverses the fourth pass, where open-Qmin was
-ahead by 1.15x there and said so; what changed is allocation traffic, not
-arithmetic. The CPU minimiser had been allocating three 40 MB fields per
-iteration at N=100 and taking a full extra pass over the field for a scalar
-multiply, so most of its time went on faulting in fresh pages, and the same
-bookkeeping fusion the GPU path got was then applied to it. Both changes are
+0.4134 s against 0.4748 s. The fourth pass had open-Qmin ahead by 1.15x there; the change since is in allocation traffic and leaves the arithmetic as it was. Before this pass the CPU minimiser allocated three 40 MB fields per iteration at N=100 and took a full extra pass over the field for a scalar multiply, so most of its time went on faulting in fresh pages. This pass removed those allocations and applied the GPU path's bookkeeping fusion to the CPU path. Both changes are
 checked against the GPU: same step counts, `max|Q_cpu - Q_gpu|` at 1e-16.
 
 open-Qmin is given its own fastest CPU configuration above. Its MPI
 decomposition costs more than it saves on a 100^3 grid, monotonically: 1 rank
 0.475 s, 2 ranks 0.810 s, 4 ranks 1.384 s, 8 ranks 2.771 s, 16 ranks 5.367 s.
 
-volterra's own CPU scaling stays poor and the rows say so: 0.4134 s at one
+volterra's own CPU scaling is poor: 0.4134 s at one
 thread against 0.1911 s at sixteen is 2.16x for sixteen times the cores, and
 thirty-two threads is slower than sixteen. The kernel is bandwidth-bound, which
 is what the GPU roofline concludes for the same physics.
@@ -443,21 +324,11 @@ between rows; it began this run at load 0.23. An earlier attempt at these CPU
 rows was taken while four unrelated jobs were on the machine at load 44, and
 those numbers were discarded.
 
-This is the number this document now stands behind: 1.35x on the GPU and
-open-Qmin ahead on the CPU, at matched physics with both sides tuned by the
-same procedure. The 2.96x figure from the non-matched, scale-matched
-comparison earlier in this section is real on its own terms (a correct
-measurement of each code's own default constants at the literal residual
-each considers "close to equilibrium") but should not be read as volterra's
-margin over open-Qmin *at the same physics*; this section is.
+This is the number this document stands behind: 1.35x on the GPU and 2.48x on the CPU, at matched physics with both sides tuned by the same procedure. The 2.96x figure from the non-matched, scale-matched comparison earlier in this section correctly measures each code's own default constants at the literal residual each considers "close to equilibrium". The margin at the same physics is the one in this section.
 
 ### Historical non-matched-physics time to reach a target residual force at N=100 (1M sites)
 
-Superseded by the matched-physics comparison further down this section,
-which needs no scale-matching construction; kept for its own record and
-because the per-step-throughput and roofline analysis below it (measured on
-volterra's own, non-matched, default constants) still stands on its own
-terms.
+Superseded by the matched-physics comparison above, which needs no scale-matching construction. This subsection is kept as a record, and the per-step-throughput and roofline analysis below it (measured on volterra's own non-matched default constants) remains valid.
 
 Residual is open-Qmin's own `getMaxForce()` quantity, `sqrt(sum_i|f_i|^2)/N`,
 computed identically for volterra (`volterra_fd::fire::force_max_metric`,
@@ -479,25 +350,19 @@ wall-clock for the reported step count, averaged over three repeated runs
 
 volterra's GPU FIRE reaches the target in 0.070s against open-Qmin's GPU
 0.198s, a 2.8x margin, and its CPU FIRE (0.66s) beats even open-Qmin's fastest
-CPU configuration (16 ranks, 0.84s). Both beat the 0.199s objective this
-document was revised to chase. Read this plainly and then read the Scale
-mismatch caveat immediately below the table: `1e-3` is not an equal fraction
-of each code's own starting disorder, and the fairer, scale-matched
-comparison in the next table is the one the claim rests on.
+CPU configuration (16 ranks, 0.84s). Both beat the 0.199s objective. The Scale mismatch caveat (Limits of the comparison) applies: `1e-3` is a different fraction of each code's own starting disorder, and the scale-matched comparison in the next table is the one the claim rests on.
 
-### A scale-matched comparison at the same relative distance to equilibrium
+### Scale-matched comparison at the same relative distance to equilibrium
 
 open-Qmin's own residual starts at `0.0339` after one FIRE iteration (measured
 directly: `openQmin -l 100 -i 1 -f 0`) and reaches `1e-3` after a roughly 55x
 reduction. volterra's random-director initial condition at this grid's own
 `a_landau,c_landau` starts at `1.15e-3` under the identical formula, already
 within 15% of the `1e-3` target: the two codes' own unmatched bulk/elastic
-constants put `1e-3` at very different relative distances from each side's own
+constants put `1e-3` at different relative distances from each side's own
 starting disorder (see Scale mismatch below for why). The table below
 retargets volterra to the same ~55x reduction open-Qmin's own 1e-3 point
-represents (`target=2.09e-5`), with the initial condition, the metric and
-open-Qmin's numbers fixed, and changing only what "reached" means for
-volterra.
+represents (`target=2.09e-5`). The initial condition, the metric and open-Qmin's numbers stay fixed; only the meaning of "reached" changes for volterra.
 
 | Code | Configuration | Reduction from start | Steps | Time (s) |
 |------|---------------|----------------------|-------|----------|
@@ -509,20 +374,13 @@ volterra.
 
 volterra's GPU FIRE wins, 0.128s against 0.198s, 1.5x, on open-Qmin's own
 ported FIRE constants. It controls for the scale mismatch by construction:
-both sides now walk down the same *relative* distance, `~55x`, from their own
+both sides walk down the same *relative* distance, `~55x`, from their own
 starting disorder. CPU FIRE (1.4-1.9s, noisier across repeats than the GPU
-numbers) is roughly on par with open-Qmin's single CPU rank (1.67s) and not clearly ahead of it, unlike in the literal-`1e-3` table above; the clear
-win is on the GPU. Euler (191 steps, 4.70s) is well behind FIRE at this
-reduction factor and well behind open-Qmin, consistent with Section 6's
-finding that Euler is not built for minimisation. This is not the final
-number: retuning FIRE's own constants for volterra's energy landscape
-(below) cuts the step count further; see After tuning near the end of
-this section for the number this document actually stands behind.
+numbers) is roughly on par with open-Qmin's single CPU rank (1.67s), unlike in the literal-`1e-3` table above where it led; the win is on the GPU. Euler (191 steps, 4.70s) is well behind FIRE at this reduction factor and well behind open-Qmin, consistent with Section 6's finding on Euler and minimisation. Retuning FIRE's own constants for volterra's energy landscape (below) cuts the step count further; see Tuned results below.
 
 ### Equilibrium each code finds
 
-Required before any of the timing above was collected: this dispatch's own
-rule checks correctness before any speed number is reported.
+Checked before any of the timing above was collected: correctness comes before any speed number.
 
 - CPU FIRE vs a closed-form equilibrium. A uniform director, no spatial
   variation (Laplacian exactly zero), started away from the analytic bulk
@@ -532,8 +390,7 @@ rule checks correctness before any speed number is reported.
 - GPU FIRE vs CPU FIRE, N=8. Identical iteration count (155/155) and
   identical residual trajectory; the converged Q fields agree to
   `max|Q_cpu - Q_gpu| ~ 2-3.5e-16` (machine epsilon for `f64`), several orders
-  inside the `1e-9` tolerance checked. Re-run automatically before every timed
-  GPU run in `volterra-cuda`'s own binary, and the binary refuses to report a time if this check fails.
+  inside the `1e-9` tolerance checked. The check re-runs automatically before every timed GPU run in `volterra-cuda`'s binary, which refuses to report a time if it fails.
 - GPU FIRE vs CPU FIRE, N=100 (the benchmark size). Same step count (20 at
   the literal target, 43 at the scale-matched target) and the same
   `force_max` to displayed precision on both tables above.
@@ -541,9 +398,7 @@ rule checks correctness before any speed number is reported.
 ### Per-step throughput
 
 Given a fixed number of steps, which configuration does more work per second.
-This does not by itself say which reaches equilibrium sooner (previous two
-tables); FIRE and Euler take different step counts to get there, and the
-count that matters is the one in the tables above.
+This does not say which reaches equilibrium sooner (see the previous two tables): FIRE and Euler take different step counts to get there.
 
 | Code | Configuration | us/site/step |
 |------|---------------|--------------|
@@ -556,39 +411,32 @@ count that matters is the one in the tables above.
 
 volterra's GPU kernel is marginally faster per site per step than open-Qmin's
 own GPU FIRE (0.0029-0.0035 against 0.0036), the throughput target this
-dispatch set out to match. It is not, on its own, why the time-to-equilibrium
-tables above favour volterra: FIRE's step count (20-43 for volterra at N=100,
-against open-Qmin's 54-55) matters as much as per-step cost, exactly as
-expected going in. The CPU FIRE range (0.03-0.07) is wider than Euler's
+dispatch set out to match. FIRE's step count (20-43 for volterra at N=100, against open-Qmin's 54-55) matters as much as per-step cost in the time-to-equilibrium tables above. The CPU FIRE range (0.03-0.07) is wider than Euler's
 (0.025-0.028) because FIRE recomputes the force twice per iteration
 (velocity-Verlet's two half-kicks) against Euler's one, and because the
 adaptive timestep and every-500th-iteration reset touch a variable amount of
 extra elementwise work.
 
-### Is anything left on the table? The roofline
+### Roofline and remaining headroom
 
 The molecular field kernel is a 6-point stencil over 5 doubles per site: at
 N=100 that is 40 MB read and 40 MB written per pass at best, and the fused
 force kernel above (`trq2` then the 6-neighbour stencil) is one of six kernel
-launches a FIRE iteration makes. Measured this GPU's achieved bandwidth directly, with no spec sheet
+launches a FIRE iteration makes. This GPU's achieved bandwidth was measured directly, with no spec sheet
 (`Device::measure_bandwidth`, a pure copy kernel, one read and one write per
 element, 2 GiB, 20 repeated timed launches after an untimed warm-up):
 323.0 GB/s in this pass's own run (a prior pass measured 336.6 GB/s over
-three clean runs, 338.6/336.9/334.3; the two are close enough to read as the
-same achieved-bandwidth regime, with the small gap ordinary run-to-run and thermal variance, and no real change), and kernel launch overhead
+three clean runs, 338.6/336.9/334.3; the two are the same achieved-bandwidth regime, and the small gap is ordinary run-to-run and thermal variance), and kernel launch overhead
 (`Device::measure_launch_overhead`, 1-element launches, 2000 reps): 1.45
 us in this pass (the prior pass's two clean runs: 1.46, 2.33 us; a run
-under `ncu` gave 86.5 us, the profiler's own instrumentation overhead, not
-the device's). Host-to-device upload, measured directly
+under `ncu` gave 86.5 us, the profiler's own instrumentation overhead). Host-to-device upload, measured directly
 (`Device::measure_h2d_upload`, the same `DeviceBuffer::from_host` call
 `fire_minimize`'s first statement makes, N=100's field, 40 MB, 20 reps after
 an untimed warm-up): 3.20 ms (effective 12.5 GB/s). This sits far below
-the 323.0 GB/s device-DRAM figure above because this transfer crosses PCIe,
-not the on-device memory bus.
+the 323.0 GB/s device-DRAM figure above because this transfer crosses PCIe and the 323.0 GB/s figure measures the on-device memory bus.
 
 Every kernel a FIRE iteration launches, and what it moves (`n` = site count,
-`n5 = 5n`; derived directly from the kernel bodies in `kernels.rs`, not
-estimated):
+`n5 = 5n`; derived directly from the kernel bodies in `kernels.rs`):
 
 | Kernel | Launches/iteration | Bytes moved |
 |---|---|---|
@@ -611,32 +459,22 @@ above it; the gap is larger on the 8-step run because two fixed one-time
 costs, the initial force evaluation before the FIRE loop starts, and the
 single final device-to-host readback of the converged field (symmetric with
 the 3.20 ms host-to-device upload measured above), are a much bigger
-fraction of an 8-step run's total time than of a 19-step run's. Both numbers
-read as close to the floor, not free of it: a prior pass's `nsys` run on the
+fraction of an 8-step run's total time than of a 19-step run's. Both numbers sit close to the floor without reaching it: a prior pass's `nsys` run on the
 (then-untuned) ported preset found `force`'s own effective throughput at
 ~668 GB/s, roughly double the flat copy-probe number, only possible if a
-large fraction of the 6-neighbour stencil's reads are served from L2 rather
-than DRAM. This pass corroborates that without `nsys`: `time_split_force`
+large fraction of the 6-neighbour stencil's reads are served from L2 and skip DRAM. This pass corroborates that without `nsys`: `time_split_force`
 (below) times the actual `trq2`+`force` pair with no host round trip, at
-0.644 ms mean for 408n bytes = 633 GB/s, essentially the same reading, the split kernel already exceeds the flat-copy bandwidth by about 2x, so the
-reuse a shared-memory tiling pass would try to manufacture by hand is already
-happening in cache.
+0.644 ms mean for 408n bytes = 633 GB/s, the same reading. The split kernel exceeds the flat-copy bandwidth by about 2x, so the reuse a shared-memory tiling pass would try to manufacture by hand already happens in cache.
 
-Conclusion: the kernel is close to the bandwidth floor, and the fused
-kernel narrows the remaining gap and does not close it. Both changes
-proposed in the previous pass are now timed on the device, not left pending:
+Conclusion: the kernel is close to the bandwidth floor, and the fused kernel narrows the remaining gap without closing it. The third pass timed the changes proposed earlier on the device:
 
 - Fusing `trq2` and `force`. The naive fusion (keep one thread per
   (site, component), have each of the 5 threads independently re-read all 5
-  of its own site's components to compute `Tr(Q^2)` itself) moves more
-  traffic (`480n`, not less) than the current split (`408n`, `trq2` shares
+  of its own site's components to compute `Tr(Q^2)` itself) moves more traffic (`480n`) than the split (`408n`, `trq2` shares
   that read once per site, `force` reads it back cheaply), the opposite of
   what fusing two passes over the same data usually gives. `force_fused_aos`
-  (`volterra-cuda/src/kernels.rs`) is the properly fused version instead: one
-  thread per site, reading all 5 neighbour components per direction and
-  writing all 5 outputs through `DisjointSlice<[f64; 5]>` (no `unsafe`,   each thread's 5-wide output is exactly one disjoint-slice element). Moves
-  `320n` against the split design's `408n`, predicting a ~21.6% cut to that
-  pair's traffic. Measured (`Device::time_split_force` and
+  (`volterra-cuda/src/kernels.rs`) is the properly fused version: one thread per site, reading all 5 neighbour components per direction and
+  writing all 5 outputs through `DisjointSlice<[f64; 5]>` (no `unsafe`; each thread's 5-wide output is one disjoint-slice element). Moves `320n` against the split design's `408n`, a predicted ~21.6% cut in that pair's traffic. Measured (`Device::time_split_force` and
   `Device::time_fused_aos_force`, N=100, 50 timed launches each with no host
   round trip between launches, three independent runs): split
   0.6487/0.6544/0.6302 ms (mean 0.644 ms), fused AoS 0.5695/0.5075/0.5165 ms
@@ -645,20 +483,11 @@ proposed in the previous pass are now timed on the device, not left pending:
   with, the traffic-reduction prediction. Its arithmetic was already checked
   against `beris_edwards_rhs_3d_par_dry` on CPU
   (`volterra-fd/tests/test_force_fused_formula.rs`, agreement `<1e-12`);
-  it stayed unwired from `Device::fire_minimize`'s own loop in that pass
-  (the timed win at this field size was real but modest, and answering the
-  timing question that pass set out to answer did not need wiring it in),   now wired in, see The cheap volterra gains below. Both kernels also
-  compute the cubic bulk term added this pass; it needs more of a site's
-  own components than the split kernel's `force` half used to read; the
-  split path's own numbers above have moved as a result and are re-measured
-  in that section too, since they are no longer what `fire_minimize` uses.
-- Tiling the stencil was not attempted, for the reason the roofline
-  numbers above already answer: the reuse tiling exists to capture is
-  measurably already happening in L2.
+  it stayed unwired from `Device::fire_minimize`'s loop in that pass (the timed win at this field size was real but modest, and the timing question did not need wiring it in). The fourth pass wired it in; see Cheap volterra gains above. Both kernels also compute the cubic bulk term added in that pass, which needs more of a site's own components than the split `force` kernel read before, so the split path's numbers moved and are re-measured in that section.
+- Tiling the stencil was not attempted: the reuse tiling exists to capture already happens in L2, as the roofline numbers above show.
 - Kernel launch overhead stays negligible. ~7 launches/iteration x
   8-19 iterations (tuned preset) is 56-133 launches; at 1.45 us each that is
-  0.08-0.19 ms total, under 1% of a 39-67 ms run, matching the prediction
-  that this would be small enough to leave alone.
+  0.08-0.19 ms total, under 1% of a 39-67 ms run, small enough to leave alone as predicted.
 - Memory layout: AoS, confirmed from the source (`QField3D::q: Vec<[f64;
   5]>`, `volterra-core/src/fields/qfield3d.rs`), one site's 5 components
   contiguous. `force_fused_soa` (`kernels.rs`) is the same fused formula over
@@ -666,18 +495,14 @@ proposed in the previous pass are now timed on the device, not left pending:
   (`Device::time_fused_soa_force`, same three runs): 0.6189/0.5827/0.5831 ms
   (mean 0.595 ms), faster than the split kernel by 4.6%, 11.0% and 7.5%
   (mean 7.6%), but slower than the fused AoS kernel in every one of the three
-  runs. This answers the memory-layout question directly: AoS is not costing meaningful coalescing efficiency here, and
-  switching to SoA on top of the fusion gives back part of the fusion's own gain and adds nothing, consistent with the L2-reuse picture above
+  runs. This answers the memory-layout question directly. AoS costs no meaningful coalescing efficiency here, and switching to SoA on top of the fusion gives back part of the fusion's own gain and adds nothing, consistent with the L2-reuse picture above
   (SoA's five separately-indexed plane reads do not get to share the same
   base-index arithmetic AoS's fused kernel shares across a site's five
-  components). `QField3D` itself stays AoS: the measurement above is the
-  answer a full SoA rewrite would have been chasing, and it argues against
-  making it.
+  components). `QField3D` itself stays AoS; the measurement above answers the question a full SoA rewrite would have pursued, and it argues against that rewrite.
 
 ### Accounting for startup as a fairness correction
 
-`BENCHMARKS.md` already noted open-Qmin's reported minimisation time
-excludes process/MPI startup. Read the source to see what that means precisely:
+open-Qmin's reported minimisation time excludes process/MPI startup. The source shows what the exclusion covers:
 
 - `MPI_Init` runs at `openQmin.cpp:45`, long before anything timed;
   excluded, as expected for a process-level call.
@@ -695,21 +520,16 @@ excludes process/MPI startup. Read the source to see what that means precisely:
   `memcpyHostToDevice()`), and that first device access is
   `sim->computeForces()` (the literal first statement inside `minimize()`
   (`energyMinimizerFIRE.cpp`), itself called from inside `pMinimize.start()`.
-  So the H2D transfer of the initial condition is inside open-Qmin's
-  reported time, not excluded from it.
+  So the H2D transfer of the initial condition is inside open-Qmin's reported time.
 - No `MPI_Barrier` anywhere in the codebase (checked directly, `grep -r
   MPI_Barrier` across `src/` and `inc/`): whatever inter-rank communication
   happens during a step (measured separately by `sim->p1`, and already shown
-  negligible in this document's own runs) "percent comm" at 0.0001-0.001%)
-  is point-to-point halo exchange nested inside the timed region, not a
-  separate barrier sitting outside it.
+  negligible in this document's own runs, "percent comm" at 0.0001-0.001%) is point-to-point halo exchange nested inside the timed region, with no separate barrier outside it.
 
-volterra-cuda's own timed run already matches this precisely. `Device::fire_minimize`'s first statement is
+volterra-cuda's own timed run matches this precisely. `Device::fire_minimize`'s first statement is
 `DeviceBuffer::from_host(stream, q0)` (the H2D upload of the initial
 condition) inside the region `run_timed` times, exactly mirroring
-open-Qmin's inclusion of its own IC transfer. What sits *before* the timed
-region in `main()` is `Device::new` (context creation and module load), the
-direct analogue of `chooseGPU`/`cudaSetDevice`, and nothing else.
+open-Qmin's inclusion of its own IC transfer. Only `Device::new` (context creation and module load) sits *before* the timed region in `main()`, the direct analogue of `chooseGPU`/`cudaSetDevice`.
 
 volterra-cuda instruments these phases explicitly (`Device::new` for context
 + module load, an explicit warm-up run timed separately from the timed run
@@ -725,13 +545,12 @@ that follows it) to check the parity:
 | Total process wall-clock, `time-tuned` phase (validation + both targets, args parse to exit) | 4.15-4.31 s across two runs |
 
 Context + module load is noisy (0.20-0.69 s across six runs in this pass,
-matching the 0.14-0.69 s range a prior pass measured) but consistently well
+matching the 0.14-0.69 s range a prior pass measured) but well
 under a second, and consistently excluded from every timed FIRE run below by
 construction: each phase creates its own `Device` before doing anything
 timed, and every `time-tuned` measurement starts its clock only after that
 call returns. The host-to-device upload (3.20 ms) is the one piece of
-per-run setup that sits *inside* the timed region, exactly
-mirroring open-Qmin's own inclusion of its IC transfer (below); it is small
+per-run setup that sits *inside* the timed region, as open-Qmin's own IC transfer does (below); it is small
 against even the 8-step literal-target run (39 ms).
 
 Fully-inclusive comparison (both codes' total process wall-clock,
@@ -748,10 +567,7 @@ which comparison this document leads with.
 
 ### Historical non-matched-physics retuning of FIRE's constants for volterra's own energy landscape
 
-Superseded by "Matched physics" above, and that section retunes both codes' FIRE
-constants by the identical procedure (open-Qmin's own constants were never
-retuned in this pass; that gap is closed there) on the matched, not the
-default, energy landscape. Kept for its own record.
+Superseded by "Matched physics" above, which retunes both codes' FIRE constants by the identical procedure on the matched energy landscape. The sweep below tuned only volterra's constants, on volterra's default landscape.
 
 open-Qmin tuned `delta_t_inc`, `alpha_dec` and `n_min` for its own energy
 landscape; volterra's bulk/elastic constants differ (see Scale mismatch
@@ -767,13 +583,11 @@ initial condition and every other parameter fixed:
 | combined | `delta_t_inc=1.6, alpha_dec=0.7, n_min=0` | n/a | 19 |
 
 Wired into `FireParams::volterra_tuned` (CPU and GPU, identical constants),
-checked across four random seeds so this is not tuned to one initial
-condition: 19 steps on every one of seed 7, 42, 100, 999 at the scale-matched
+checked across four random seeds against overfitting to one initial condition: 19 steps on every one of seed 7, 42, 100, 999 at the scale-matched
 target (baseline: 43 on all four). At the literal `1e-3` target: 8 steps
 (baseline 20). CPU wall-clock (`bench_matched_convergence`-style, three runs
 each): literal target 0.33s (was 0.74s), scale-matched target 0.75s (was
-1.52s), roughly a 2x cut on both, without touching a single kernel. A step
-saved was worth far more here than anything found on the kernel side above.
+1.52s), roughly a 2x cut on both, without touching a kernel. A saved step was worth more here than anything found on the kernel side above.
 
 ### Three read-backs fused into one
 
@@ -782,27 +596,16 @@ original design zeroed, launched into, and read back three separate
 one-element accumulators (force-dot, velocity-norm, power) every iteration,
 each `to_host_vec` call taking its own implicit stream synchronisation.
 The device-side reduction was already a single fused kernel producing all
-three partial sums (the coordinator's suggestion #3 was already the design,
-not a remaining gap); what was not fused was the three small D2H copies
-reading its output back. Changed to one 3-element accumulator, one
-`cast_elem` round trip, one `to_host_vec` call. Modest by construction (the
-kernel-side traffic is unchanged; this only removes host round-trip
-overhead), kept because it was cheap, safe (same reduction kernel, same
-atomics, only the buffer shape changed) and directly answered a real, if
-small, inefficiency `nsys` showed, not a guessed one.
+three partial sums (the coordinator's suggestion #3 matched the existing design); the three small D2H copies reading its output back were the unfused part. Changed to one 3-element accumulator, one
+`cast_elem` round trip, one `to_host_vec` call. The change is modest (kernel-side traffic is unchanged and only host round-trip overhead goes), cheap and safe (same reduction kernel, same atomics, only the buffer shape changed). It addresses a small inefficiency `nsys` showed.
 
-### Tuned results (historical, non-matched physics, superseded by Matched physics above)
+### Tuned results under non-matched physics (historical)
 
-The number this document stands behind is now the matched-physics one
-further up this section (1.04x, both sides tuned). This subsection's own
-2.96x remains an accurate measurement of the same non-matched, scale-matched
-comparison it always was; kept for the record, not as the document's
-headline.
+The number this document stands behind is the matched-physics one above (1.35x, both sides tuned). This subsection's 2.96x measures the non-matched, scale-matched comparison accurately and is kept for the record.
 
 Both presets (`open_qmin_defaults` and `volterra_tuned`) validated before
 either was timed: GPU against CPU FIRE at N=8 (full convergence, `1e-9`
-tolerance, agreement `8.3e-17` to `9.7e-17`, well inside it) and, new in this
-pass, at N=100 (the benchmark size itself) at both the literal and
+tolerance, agreement `8.3e-17` to `9.7e-17`, well inside it) and also at N=100 (the benchmark size itself) at both the literal and
 scale-matched targets, for both presets (four checks: matching iteration
 counts, `force_max` agreeing to 15-16 significant figures, `max|Q_cpu -
 Q_gpu|` between `4.5e-17` and `3.3e-16`, all well inside the `1e-6` tolerance
@@ -812,7 +615,7 @@ was timed before this passed.
 
 The tuned preset was then timed three times at each target (`volterra-cuda
 time-tuned`), repeated twice (six measurements per target total) to give the
-spread across independent batches, and not only within one:
+spread across independent batches as well as within one:
 
 | Target | Steps | Wall-clock (s), six repeats | Min | Mean | Max |
 |---|---|---|---|---|---|
@@ -828,22 +631,13 @@ spread across independent batches, and not only within one:
 | volterra | GPU, RTX 5060 (FIRE, tuned constants) | 1e-3 | 8 | 0.0394 (mean) |
 | volterra | GPU, RTX 5060 (FIRE, tuned constants) | ~55x reduction | 19 | 0.0669 (mean) |
 
-The tuned preset wins by a wider margin on both targets, and this is the
-number this document stands behind: 0.067 s against open-Qmin's 0.198 s on
-the scale-matched target, a 2.96x margin, up from the ported preset's own
-1.5x (0.128 s) reported earlier in this section, and from a step-count cut
-alone (19 against 43), without touching a kernel. On the literal `1e-3`
-target the margin is wider still, 0.039 s against 0.198 s, 5.0x, though that
-target is the one the Scale mismatch caveat below says not to lead with.
+The tuned preset wins by a wider margin on both targets: 0.067 s against open-Qmin's 0.198 s on the scale-matched target, a 2.96x margin, up from the ported preset's own 1.5x (0.128 s) reported earlier in this section. The gain comes from a step-count cut alone (19 against 43). On the literal `1e-3` target the margin is wider still, 0.039 s against 0.198 s, 5.0x, though the Scale mismatch caveat below advises against leading with that target.
 Both figures beat volterra's own ported-preset numbers too (0.070 s and
-0.128 s respectively), by 1.8x and 1.9x: a saved FIRE step is still worth
-more here than anything found on the kernel side, exactly as the CPU sweep
-predicted before any of this was run on the device.
+0.128 s respectively), by 1.8x and 1.9x: a saved FIRE step is worth more than anything found on the kernel side, as the CPU sweep predicted before any device run.
 
 ### Limits of the comparison
 
-- Scale mismatch (resolved this pass; kept as the historical record of
-  why the scale-matching construction below existed). The two codes' own
+- Scale mismatch (resolved in the fourth pass; kept as the record of why the scale-matching construction existed). The two codes' own
   default constants put "1e-3" at different relative distances from
   equilibrium. open-Qmin's default bulk
   constants (`a=-0.172, b=-2.12, c=1.73`) and volterra's (`a_landau=-0.5,
@@ -851,20 +645,8 @@ predicted before any of this was run on the device.
   code's own convention. Measured directly: open-Qmin's own residual starts
   at `0.0339` and needs a ~55x reduction to reach `1e-3`; volterra's starts at
   `1.15e-3`, already a ~1.15x reduction away. The literal-`1e-3` table above
-  is a real result on the literal target this dispatch was set, using the
-  identical formula on both sides and a disordered initial
-  condition on volterra's side, checked directly (`test_random_director_field_is_disordered`,
-  `test_random_director_field_has_fixed_magnitude`), not a trivially-converged
-  one. At the time this caveat was written, closing the mismatch needed
-  volterra's 3D molecular field to include the cubic bulk term it lacked;
-  that term now exists (The
-  cubic bulk term above), volterra's constants are set to open-Qmin's own
-  under the derived mapping, and the Matched physics section above is
-  the comparison this document actually leads with. The scale-matched table
-  remains a correct measurement of each code's own unmatched defaults, not a
-  substitute for a matched-physics run, and that run now exists.
-- Now a matched parameter set (superseded): see Matched physics
-  above.
+  is a result on the literal target this dispatch was set, using the identical formula on both sides and a disordered initial condition on volterra's side, checked directly (`test_random_director_field_is_disordered`, `test_random_director_field_has_fixed_magnitude`), so the run starts far from convergence. Closing the mismatch needed volterra's 3D molecular field to include the cubic bulk term it lacked. That term exists (Cubic bulk term above), volterra's constants are set to open-Qmin's own under the derived mapping, and the Matched physics section above is the comparison this document leads with. The scale-matched table measures each code's own unmatched defaults correctly.
+- Matched parameter set: see Matched physics above.
 - GPU state checked before every timing run with `nvidia-smi
   --query-compute-apps=pid,used_memory --format=csv`, confirming no other
   process occupied the device; a prior timing pass on this machine was invalidated
@@ -881,16 +663,9 @@ predicted before any of this was run on the device.
   idle machine, against the GPU row's 0.125-0.133s); attributed to rayon
   thread-scheduling and OS-level noise on a 1000-1500-step-equivalent run,
   not investigated further here.
-- This is not this document's only open-Qmin CPU-vs-GPU measurement.
-  Section 8 below records an earlier comparison built from a container-based,
-  compute_89-compatibility-mode open-Qmin binary, and predates volterra's own
-  GPU path entirely. That binary no longer reflects the native `sm_120a`
-  build used here and should be read as superseded by this section for
-  anything concerning open-Qmin's native performance on this GPU; Section 8's
-  own per-step-throughput numbers at small N are a different axis from the
-  time-to-equilibrium claim here and are left as historical record.
+- Section 8 below also records an open-Qmin CPU-vs-GPU measurement, from a container-based, compute_89-compatibility-mode binary that predates volterra's own GPU path. That binary differs from the native `sm_120a` build used here, and this section supersedes it for anything concerning open-Qmin's native performance on this GPU. Section 8's per-step-throughput numbers at small N measure a different axis from the time-to-equilibrium claim here and stay as a historical record.
 
-### Scale-matched comparison after this pass's measurements
+### Scale-matched comparison with tuned constants
 
 | Code | Configuration | Reduction from start | Steps | Time (s) |
 |------|---------------|----------------------|-------|----------|
@@ -903,9 +678,7 @@ predicted before any of this was run on the device.
 
 volterra's GPU FIRE with the tuned preset reaches the scale-matched target in
 0.067 s against open-Qmin's 0.198 s: a 2.96x margin, up from the ported
-preset's 1.5x. Both codes still walk down the same ~55x relative distance
-from their own starting disorder, so the comparison this table controls for
-is exactly as it was before tuning; only the step count and the wall-clock
+preset's 1.5x. Both codes walk down the same ~55x relative distance from their own starting disorder, so the table controls for the same comparison as before tuning; only the step count and the wall-clock
 changed.
 
 ---
@@ -971,18 +744,13 @@ open-Qmin uses FIRE (Fast Inertial Relaxation Engine), an energy minimiser that 
 | 0.001 | 59 | 1.9 |
 | 0.0001 | 1145 | 5.1 |
 
-For the N=50 problem, open-Qmin reaches max_force < 0.001 in 59 FIRE steps (1.9s). volterra (Euler, 200 steps, 0.48s) has not yet been instrumented with residual force tracking, so a direct convergence-matched comparison is pending. The per-step cost advantage of volterra (5x at N=50) would need to outweigh FIRE's iteration advantage to win on total time to equilibrium.
+For the N=50 problem, open-Qmin reaches max_force < 0.001 in 59 FIRE steps (1.9s). volterra's Euler run (200 steps, 0.48s) lacks residual force tracking, so this table gives no convergence-matched comparison; Section 1 supplies it. The per-step cost advantage of volterra (5x at N=50) would need to outweigh FIRE's iteration advantage to win on total time to equilibrium.
 
 ---
 
 ## 6. Euler and FIRE convergence to equilibrium
 
-Superseded (2026-08-14). This section's conclusion, that volterra has no
-minimiser and Euler cannot close the gap to FIRE, no longer applies: volterra
-now has its own FIRE minimiser (CPU and GPU), and Section 1 measures it directly against open-Qmin's. The finding below about Euler's own residual
-floor is still accurate as a statement about Euler, and is kept for that
-reason, but "volterra is not designed for energy minimisation" is no longer
-true of volterra as a whole. Read Section 1 for the current comparison.
+Superseded (2026-08-14). This section concluded that volterra has no minimiser and that Euler cannot close the gap to FIRE. volterra has its own FIRE minimiser (CPU and GPU) from that date, and Section 1 measures it directly against open-Qmin's. The finding below about Euler's residual floor remains accurate for Euler; the statement "volterra is not designed for energy minimisation" holds for Euler only. Section 1 has the current comparison.
 
 Question: open-Qmin uses FIRE (energy minimiser), which converges in far fewer iterations than Euler for equilibrium problems. Does volterra's per-step speed advantage compensate?
 
@@ -993,9 +761,9 @@ Answer: no. For pure equilibrium problems, FIRE wins decisively.
 | open-Qmin | 50 | FIRE | 59 | 1.9 |
 | volterra | 50 | Euler (dt=0.005) | >20,000 (stuck at 0.004) | 34.6 |
 
-Why: After 20,000 Euler steps at dt=0.005 (total t=100, roughly 1,000 decay times for the fastest mode), volterra has reached the numerical equilibrium floor. The residual of ~3e-3 is the FD discretisation error of the Laplacian stencil at equilibrium, not a convergence failure. The equilibrium is reached, but the residual metric (max |dQ/dt|) settles at a nonzero floor because the discrete Laplacian of the equilibrium Q is not exactly zero on the grid.
+Why: After 20,000 Euler steps at dt=0.005 (total t=100, roughly 1,000 decay times for the fastest mode), volterra has reached the numerical equilibrium floor. The residual of ~3e-3 is the FD discretisation error of the Laplacian stencil at equilibrium. The equilibrium is reached; the residual metric (max |dQ/dt|) settles at a nonzero floor because the discrete Laplacian of the equilibrium Q is not exactly zero on the grid.
 
-Takeaway: volterra is not designed for energy minimisation. Its strength is time-dependent dynamics (active nematics with flow, defect braiding, turbulence), where the simulation time matters physically and FIRE cannot be used. For passive equilibrium problems, open-Qmin's FIRE is the right tool. This is a known distinction in the computational physics literature (minimisers vs integrators), not a deficiency.
+Takeaway: Euler is not designed for energy minimisation. volterra's strength is time-dependent dynamics (active nematics with flow, defect braiding, turbulence), where the simulation time matters physically and FIRE cannot be used. For passive equilibrium problems, a FIRE minimiser is the right tool. This is a known distinction in the computational physics literature (minimisers vs integrators).
 
 ---
 
@@ -1032,7 +800,7 @@ Tests how throughput scales with problem size, revealing cache effects.
 
 Observations:
 
-- volterra's throughput is remarkably stable from N=100 onward (0.022-0.023 us/site/step), indicating that the rayon parallelism effectively hides cache effects. The jump from N=50 (0.014) to N=100 (0.023) corresponds to the Q-tensor data exceeding L3 cache (80 MB vs typical 16-32 MB L3).
+- volterra's throughput is stable from N=100 onward (0.022-0.023 us/site/step); rayon parallelism hides cache effects. The jump from N=50 (0.014) to N=100 (0.023) corresponds to the Q-tensor data exceeding L3 cache (80 MB vs typical 16-32 MB L3).
 
 - open-Qmin's throughput has a U-shape: best at N=100 (0.054), worse at both small N (overhead) and large N (cache pressure). At N=200, open-Qmin returns to 0.099, similar to N=50.
 
@@ -1043,12 +811,7 @@ Observations:
 ## 8. Small-N per-step throughput against open-Qmin CUDA
 
 Partly superseded (2026-08-14). This section's title and the open-Qmin
-binary it measures both predate volterra's own CUDA path (Section 1) and the
-native `sm_120a` open-Qmin build Section 1 uses; volterra now has a CUDA path
-of its own, so "volterra (CPU)" in the title describes only this section. The
-per-step-throughput numbers below are a different axis (small N, this container build) from Section 1's
-time-to-equilibrium claim and are kept as historical record and not rewritten; for open-Qmin's native-build numbers and volterra's own GPU
-numbers, read Section 1.
+binary it measures both predate volterra's own CUDA path (Section 1) and the native `sm_120a` open-Qmin build Section 1 uses. "volterra (CPU)" in the title describes this section only. The per-step-throughput numbers below measure a different axis (small N, this container build) from Section 1's time-to-equilibrium claim and are kept as a historical record. Section 1 has open-Qmin's native-build numbers and volterra's own GPU numbers.
 
 open-Qmin rebuilt with CUDA support in a container (Ubuntu 22.04, CUDA 12.6, compute_89 compatibility mode for the Blackwell RTX 5060). All runs amortised over enough steps to reduce container/GPU init overhead.
 
@@ -1078,7 +841,7 @@ open-Qmin rebuilt with CUDA support in a container (Ubuntu 22.04, CUDA 12.6, com
 
 ### Analysis
 
-open-Qmin's GPU acceleration is negligible at research-relevant sizes. The RTX 5060 gives open-Qmin only a 1.0-1.8x speedup over its own CPU path. At N >= 75, the GPU provides essentially zero benefit (1.0-1.1x). The FIRE minimisation step is memory-bound (6-point stencil, 5 Q-components per site), and the GPU's compute throughput advantage is wasted waiting on memory.
+open-Qmin's GPU acceleration is negligible at research-relevant sizes. The RTX 5060 gives open-Qmin only a 1.0-1.8x speedup over its own CPU path. At N >= 75, the GPU provides zero benefit (1.0-1.1x). The FIRE minimisation step is memory-bound (6-point stencil, 5 Q-components per site), and the GPU's compute throughput advantage is wasted waiting on memory.
 
 volterra (CPU-only, Rust, rayon) beats open-Qmin CUDA at every tested grid size, with margins from 1.5x (N=30) to 3.2x (N=75). volterra's advantage comes from:
 
@@ -1100,8 +863,7 @@ Throughput of the defect braid-analysis pipeline (detection from Q-tensor
 grids, frame-to-frame tracking, and braid-word extraction) on identical input
 (120 frames each of the golden 3-defect and silver 4-defect orbits, 100x100
 grid, 10,000 sites/frame, single-threaded). The reference is the published
-`Chaos-Generating-Periodic-Orbits/braid_tracker.py` algorithm, transcribed
-faithfully in `volterra-braid/oracle/braid_tracker_v2.py` (same per-cell `ss`
+`Chaos-Generating-Periodic-Orbits/braid_tracker.py` algorithm, transcribed in `volterra-braid/oracle/braid_tracker_v2.py` (same per-cell `ss`
 Jacobian, flood-fill clustering, greedy tracking; plotting/IO stripped). Every
 path extracts the correct braid word for both configurations (golden
 `{sigma_2^-1 sigma_1}`, silver `{sigma_3 sigma_1 sigma_2 sigma_3^-1 sigma_1^-1
@@ -1109,8 +871,7 @@ sigma_2^-1}`).
 
 ### Detection throughput (the dominant stage)
 
-Detection is a per-cell Jacobian + flood fill, so its cost is independent of the
-defect count, golden (3 defects) and silver (4 defects) are within noise:
+Detection is a per-cell Jacobian + flood fill, so its cost is independent of the defect count: golden (3 defects) and silver (4 defects) are within noise:
 
 | Path | golden ns/site | silver ns/site | vs Python |
 |------|----------------|----------------|-----------|
@@ -1129,16 +890,13 @@ defect count, golden (3 defects) and silver (4 defects) are within noise:
 ### Notes
 
 - The silver (4-strand) configuration tracks the golden (3-strand) numbers:
-  detection throughput is set by the grid size, not the defect count, and the
-  braid-word extraction stays negligible even with the longer 6-generator word.
+  detection throughput is set by the grid size and is independent of the defect count; braid-word extraction stays negligible even with the longer 6-generator word.
 - Native Rust is ~150-180x faster than the published per-cell Python scheme;
   even through the PyO3 boundary (which copies each 10k-element grid to a Python
-  list per call) volterra is ~14x faster. The order-of-magnitude gap between the
-  native and PyO3 paths is the FFI marshalling, not the algorithm.
+  list per call) volterra is ~14x faster. The order-of-magnitude gap between the native and PyO3 paths is FFI marshalling cost; the algorithm is identical.
 - The Python baseline is the algorithm as published (explicit per-cell
   loops, `braid_tracker.py` lines 219-231). A vectorised numpy rewrite of the
-  `ss` computation would narrow the gap, but the published code is not vectorised
-  and this benchmark compares against it as written.
+  `ss` computation would narrow the gap; this benchmark compares against the published code as written, which is not vectorised.
 - Tracking + word extraction is negligible in all paths (the braid algebra is
   cheap; detection dominates).
 - Reproduce: `cargo run --release --example bench_braid -p volterra-braid`
@@ -1152,16 +910,11 @@ defect count, golden (3 defects) and silver (4 defects) are within noise:
 - [ ] Active nematic with flow: volterra (FFT Stokes) vs Ludwig (LBM)
 - [ ] Saturn ring defect: volterra vs open-Qmin (passive, colloidal sphere)
 - [ ] DEC solver convergence order: error vs mesh spacing on S^2
-- [x] Matched bulk LdG parameters: the cubic `b` term now exists in
-      volterra's 3D molecular field, derived and validated (Section 1, "The
-      cubic bulk term"); "reach residual X" means the same relative distance
-      to equilibrium on both codes without the scale-matching correction
-      Section 1 used to need
+- [x] Matched bulk LdG parameters: the cubic `b` term is in volterra's 3D molecular field, derived and validated (Section 1, "Cubic bulk term"); "reach residual X" means the same relative distance to equilibrium on both codes without the scale-matching correction of Section 1's earlier passes
 - [ ] volterra GPU FIRE at N=50 and N=200, to check the margin over open-Qmin's GPU away from N=100
 - [ ] A four-way re-run on the current machine: volterra CPU, volterra CUDA,
       open-Qmin CPU and open-Qmin CUDA, one table, one protocol. Every number
-      in this document predates Fedora 44 and driver 610.57.04, and Section 8
-      still measures volterra's CPU path against open-Qmin's GPU because it was
+      in this document predates Fedora 44 and driver 610.57.04, and Section 8 measures volterra's CPU path against open-Qmin's GPU because it was
       written before `volterra-cuda` existed
 - [ ] `volterra-fd-cuda` against `volterra-fd` on the confined active-nematic
       step, which the per-kernel parity harness covers and no timing does

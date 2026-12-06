@@ -105,7 +105,7 @@ pub struct BechState {
 ///
 /// Reproduces the legacy `run_bech` loop bit-for-bit:
 /// - Stokes solve, then Euler step with `beris_edwards_rhs(&q, Some(&v), params)`
-///   (params passed directly, not cloned, matching the legacy call site).
+///   (params passed directly without cloning, matching the legacy call site).
 /// - Langevin noise via `LangevinNoise::fill_pairs`.
 /// - K0 convolution then CH-ETD step.
 pub struct Cartesian2DBech {

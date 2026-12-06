@@ -23,7 +23,7 @@ categories = ["science", "mathematics", "simulation"]
 
 [workspace.dependencies]
 # The internal crates take their version from here only. Hard-coded pins in
-# each manifest let a bump miss one, which `cargo publish` then reports.
+# each manifest can be missed by a bump. `cargo publish` reports the miss.
 volterra-core    = { path = "volterra-core",   version = "0.11.1" }
 volterra-braid   = { path = "volterra-braid",  version = "0.11.1" }
 volterra-dec     = { path = "volterra-dec",    version = "0.11.1" }
@@ -56,7 +56,7 @@ criterion        = "0.5"
 # cartan-dec       = { path = "../cartan/cartan-dec" }
 # cartan-remesh    = { path = "../cartan/cartan-remesh" }
 
-# The numerics tests solve real linear systems on real meshes, so an
+# Because the numerics tests solve real linear systems on real meshes, an
 # unoptimised test build does not finish in a usable time: the confined LdG
 # suite ran for over an hour under `opt-level = 0` and was still going.
 [profile.test]

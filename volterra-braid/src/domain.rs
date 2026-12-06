@@ -1,14 +1,14 @@
-//! The domain a 3D field lives on, so the disclination machinery stops assuming
-//! a lattice.
+//! The domain a 3D field lives on, which frees the disclination machinery from
+//! assuming a lattice.
 //!
 //! [`disclination_density`](crate::disclination::disclination_density) and
 //! everything after it work on a uniform Cartesian grid: three index strides, a
 //! central difference and 26-connectivity. None of that is intrinsic to the
-//! measurement. What the detector actually needs is a way to differentiate a Q
+//! measurement. What the detector needs is a way to differentiate a Q
 //! field, a way to differentiate a scalar, a way to sample one between sites,
 //! and a notion of which sites adjoin which.
 //!
-//! [`Domain3`] names exactly those four, so the same detector reads a lattice, a
+//! [`Domain3`] names exactly those four, and the same detector reads a lattice, a
 //! tetrahedral mesh of a confined region, or a curved 3-manifold whose
 //! derivatives are covariant. [`CartesianDomain`] is the first implementation
 //! and reproduces the existing stencils exactly, as `tests/domain.rs` asserts.
@@ -16,8 +16,8 @@
 //! # The metric
 //!
 //! [`Domain3::q_gradients`] returns derivatives along three orthonormal
-//! directions, so a curved implementation resolves its own frame and connection
-//! and hands back components a flat consumer can use. That is what keeps the
+//! directions. A curved implementation resolves its own frame and connection
+//! and hands back components a flat consumer can use. That keeps the
 //! disclination density tensor (a contraction of two Levi-Civita symbols against
 //! a pair of Q gradients) correct on a curved domain without the caller
 //! knowing.
@@ -52,24 +52,24 @@ pub trait Domain3 {
     /// A scalar field sampled at an arbitrary position.
     ///
     /// Used to find a ridge between sites and to fit a core to sub-site
-    /// accuracy, so it has to interpolate and not round to the nearest site.
+    /// accuracy, and therefore interpolates between sites.
     fn sample(&self, f: &[f64], at: [f64; 3]) -> f64;
 
     /// The sites adjoining this one, appended to `out` after clearing it.
     ///
     /// Adjacency defines what "connected" means when sites are assembled into a
-    /// line, so a lattice offers its 26 neighbours and a mesh its edge
+    /// line: a lattice offers its 26 neighbours and a mesh its edge
     /// neighbours.
     fn neighbours(&self, site: usize, out: &mut Vec<usize>);
 }
 
-/// A uniform Cartesian lattice, the layout the detector assumed from the start.
+/// A uniform Cartesian lattice, the layout the detector assumes.
 ///
 /// Derivatives are central differences and the stencil wraps, matching
 /// `QField3D::laplacian` and the existing
 /// [`disclination_density`](crate::disclination::disclination_density) exactly.
-/// Scalar derivatives clamp at the faces instead, since a level set reaching a
-/// wall is a real feature of a confined run and wrapping would join it to
+/// Scalar derivatives clamp at the faces. A level set reaching a
+/// wall is a feature of a confined run, and wrapping would join it to
 /// whatever sits opposite.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CartesianDomain {

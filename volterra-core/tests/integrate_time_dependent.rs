@@ -3,8 +3,8 @@
 //! The magnetic drive makes the molecular field explicitly time dependent, and
 //! the drive frequency is the axis the design map is swept along. An integrator
 //! that fixes the forcing at the step's start across all four stages is first
-//! order in it however good its treatment of the rest, so the order is measured
-//! here.
+//! order in it however good its treatment of the rest. This test measures the
+//! order.
 //!
 //! `dy/dt = cos(t)`, `y(0) = 0`, exact `y(1) = sin(1)`.
 

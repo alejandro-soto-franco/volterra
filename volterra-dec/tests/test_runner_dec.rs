@@ -17,7 +17,7 @@ fn dec_dry_nematic_order_grows() {
     // We use a larger grid and enough steps for the uniform mode to dominate.
     //
     // CFL constraint: gamma_r * k_r * dt / dx^2 < 1.
-    // unit_square_grid(8) has dx = 0.125, so max stable dt ~ dx^2 / (gamma_r * k_r) = 0.0156.
+    // unit_square_grid(8) has dx = 0.125. Max stable dt ~ dx^2 / (gamma_r * k_r) = 0.0156.
     // We use dt = 0.005 for a comfortable margin.
     let mesh = FlatMesh::unit_square_grid(8);
     let manifold = Euclidean::<2>;
@@ -70,7 +70,7 @@ fn dec_uniform_q_laplacian_vanishes() {
 #[test]
 fn dec_zero_activity_relaxes_to_equilibrium() {
     // With zeta_eff = 0 (passive) and a_landau < 0 (ordered nematic),
-    // Q should relax toward equilibrium, not blow up.
+    // Q should relax toward equilibrium and stay bounded.
     //
     // CFL: unit_square_grid(4) dx=0.25, dt=0.001 => CFL = 1*1*0.001/0.0625 = 0.016. Safe.
     let mesh = FlatMesh::unit_square_grid(4);

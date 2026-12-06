@@ -16,7 +16,7 @@ fn wet_dec_nematic_runs_without_nan() {
     let ops = Operators::from_mesh(&mesh, &manifold);
 
     let mut params = ActiveNematicParams::default_test();
-    params.dt = 0.00005; // very small dt for CFL stability with real 3D flow
+    params.dt = 0.00005; // small dt for CFL stability with real 3D flow
     params.zeta_eff = 0.5;
 
     let nv = mesh.n_vertices();
@@ -99,12 +99,12 @@ fn wet_dec_order_grows_with_activity() {
 /// The chamber depth in the params reaches the confined solver.
 ///
 /// Screening suppresses the flow: in the Darcy limit the peak speed goes as
-/// `l_s^2`, so a strongly screened run sits closer to the zero-activity run than
+/// `l_s^2`. Hence a strongly screened run sits closer to the zero-activity run than
 /// an unscreened one does. Both halves matter. The first asserts the two runs
 /// differ at all, and fails if the parameter never reaches the solver. The
 /// second asserts they differ in the right DIRECTION, and fails if the
 /// screening is applied with the wrong sign, since an inverted shift would
-/// amplify the flow and not suppress it.
+/// amplify the flow.
 #[test]
 fn the_wet_runner_screens_when_the_params_say_so() {
     use volterra_core::Screening;

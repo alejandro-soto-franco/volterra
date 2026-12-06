@@ -18,7 +18,7 @@ pub const EPITROCHOID_D: f64 = 0.99;
 ///
 /// - `inside`       : cell is in `sim_points` (interior of the nephroid).
 /// - `is_outer`     : cell is inside AND has at least one 4-neighbour outside.
-/// - `is_inner`     : cell is inside, not outer, but has an outer 4-neighbour.
+/// - `is_inner`     : cell is inside, is not outer, and has an outer 4-neighbour.
 /// - `outer_normals`: unit outward normal for outer-layer cells; [0,0] otherwise.
 /// - `inner_normals`: unit outward normal for inner-layer cells; [0,0] otherwise.
 ///
@@ -50,7 +50,7 @@ impl Boundary {
     /// to report a dimensionless active or coherence length (p. 3).
     ///
     /// `A_sys` is the confined area measured as a count of interior lattice
-    /// sites, so a dimensionless `ell_tilde` converts to raw pixels as
+    /// sites. A dimensionless `ell_tilde` converts to raw pixels as
     /// `ell_tilde * sqrt_area()`.
     pub fn sqrt_area(&self) -> f64 {
         (self.interior_count() as f64).sqrt()
@@ -69,11 +69,11 @@ impl Boundary {
 /// ```
 ///
 /// The curve has `2(q - 1)` cusps, each of which pins a `-1/2` defect under
-/// strong tangential anchoring, so the interior has net topological charge
-/// `q`. `q = 3/2` is the cardioid, `q = 2` the nephroid, `q = 5/2` the
+/// strong tangential anchoring. The interior therefore has net topological
+/// charge `q`. `q = 3/2` is the cardioid, `q = 2` the nephroid, `q = 5/2` the
 /// trefoiloid. `d` interpolates between the circle (`d = 0`) and the sharp
-/// epicycloid (`d = 1`); the paper uses `d = 0.99`, which keeps the curve
-/// `C^1`-continuous, so the finite-difference normals stay well defined.
+/// epicycloid (`d = 1`); the paper uses `d = 0.99`, a value that keeps the curve
+/// `C^1`-continuous and the finite-difference normals well defined.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Epitrochoid {
     /// Net topological charge the boundary imposes on the interior, a
@@ -161,7 +161,7 @@ impl Default for Epitrochoid {
 //   atan2((2q-1)sin(u)+d*sin((2q-1)u), (2q-1)cos(u)+d*cos((2q-1)u)) == theta
 //
 // The polar angle phi(u) of the curve is strictly increasing in u whenever
-// d < 2q-1, so the root is unique on (-π, π]. A coarse scan locates it and
+// d < 2q-1; the root is therefore unique on (-π, π]. A coarse scan locates it and
 // Newton refines; `solve_u` checks the residual and falls back to bisection on
 // the bracketing scan interval when Newton stalls. That can happen near a cusp,
 // where phi'(u) drops to O(1 - d).
@@ -198,8 +198,8 @@ fn wrap(a: f64) -> f64 {
 ///      residual above `TOL_ACCEPT`.
 ///
 /// Steps 1 and 2 match scipy fsolve(f, 0.1) in the Python code. Step 3 is
-/// this port's addition: `phi` is strictly increasing, so the sign of the
-/// wrapped residual brackets the root between adjacent scan points, and
+/// this port's addition. Because `phi` is strictly increasing, the sign of the
+/// wrapped residual brackets the root between adjacent scan points and
 /// bisection converges there unconditionally. Newton alone is enough for the
 /// nephroid, and stalls for a fraction of the parameter circle at `q = 3/2`,
 /// where `phi'` falls to 0.02 next to the single cusp.
@@ -249,11 +249,11 @@ fn solve_u(theta: f64, epi: &Epitrochoid) -> f64 {
         return u;
     }
 
-    // Bisection fallback. phi is increasing, so the root lies in whichever of
+    // Bisection fallback. phi is increasing, hence the root lies in whichever of
     // the two intervals adjoining the best scan point has a sign change.
-    // The bracket is taken in unwrapped u, not modulo the scan index, so that
-    // a root next to u = ±π still gets an interval with lo < hi. epi_angle is
-    // 2π-periodic in u, so evaluating outside (-π, π] is well defined.
+    // The bracket is taken in unwrapped u so a root next to u = ±π still gets
+    // an interval with lo < hi. epi_angle is 2π-periodic in u and evaluates
+    // well outside (-π, π].
     let residual = |u: f64| wrap(epi_angle(u, epi) - theta);
     let step = 2.0 * PI / N_SCAN as f64;
     let mut lo = best_u - step;
@@ -332,7 +332,7 @@ pub fn trefoiloid_boundary(lx: usize, ly: usize) -> Boundary {
 ///
 /// The interior test and the normals each solve for the curve parameter `u`
 /// from a cell's polar angle, at a couple of thousand trigonometric
-/// evaluations per cell, so both passes go through rayon regardless of grid
+/// evaluations per cell. Both passes therefore go through rayon at any grid
 /// size. [`crate::par_gate`] governs the per-step kernels, where the tradeoff
 /// against spawn overhead is a real one; it does not apply to a construction
 /// this heavy that runs once.
@@ -371,7 +371,7 @@ pub fn epitrochoid_boundary(lx: usize, ly: usize, epi: Epitrochoid) -> Boundary 
         }
     }
 
-    // Pass 3: inner boundary (inside, not outer, with an outer 4-neighbour)
+    // Pass 3: inner boundary (inside, off the outer layer, with an outer 4-neighbour)
     let mut is_inner = vec![false; n];
     for x in 0..lx {
         for y in 0..ly {
@@ -558,7 +558,7 @@ pub fn circular_boundary(lx: usize, ly: usize) -> Boundary {
 
 /// Build a fully periodic `lx x ly` domain: a flat torus with no wall.
 ///
-/// Every cell is interior and neither boundary ring has a member, so the four
+/// Every cell is interior and neither boundary ring has a member. The four
 /// boundary-condition passes in [`crate::step::update_step_inner`] each visit
 /// nothing and the domain closes on itself through the modular neighbour
 /// indexing every stencil in [`crate::ops`] already uses. Nothing else in the
@@ -575,12 +575,12 @@ pub fn circular_boundary(lx: usize, ly: usize) -> Boundary {
 /// # Pressure gauge
 ///
 /// The pressure Poisson problem on a torus has the constant functions in its
-/// null space, so `p` is fixed only up to an additive constant and the
+/// null space. Hence `p` is fixed only up to an additive constant and the
 /// relative-change convergence test in [`crate::stokes::relax_pressure`]
 /// divides by a sum that is near zero once the mean is removed. Drive a
 /// periodic run with a finite `max_p_iters` and subtract the mean with
 /// [`crate::stokes::subtract_p_avg`]; only `grad p` enters the velocity
-/// update, so the gauge is free.
+/// update and the gauge is free.
 pub fn periodic_boundary(lx: usize, ly: usize) -> Boundary {
     let n = lx * ly;
     Boundary {
