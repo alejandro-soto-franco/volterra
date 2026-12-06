@@ -94,13 +94,12 @@ The Cartesian-grid solver, the DEC manifold solver and `ActiveNematicEngine` (op
 
 ## Performance
 
-[BENCHMARKS.md](BENCHMARKS.md) compares the fused parallel Rust solver (rayon) with open-Qmin (C++/CUDA) and Ludwig (C/MPI) on passive Landau–de Gennes relaxation. The table gives the open-Qmin comparison.
+[BENCHMARKS.md](BENCHMARKS.md) compares the Rust solver (rayon and CUDA) with open-Qmin (C++/CUDA) and Ludwig (C/MPI) on passive Landau–de Gennes relaxation, and times the braid analysis against its Python reference. Every number comes from one run of `bench/run_all.sh`. The table gives the time to reach a residual force of 1e-3 on a 100^3 grid with open-Qmin's own bulk and elastic constants and FIRE constants tuned for each code.
 
-| N | Sites | volterra (CPU) | open-Qmin GPU | Speedup |
-|---|-------|---------------|---------------|---------|
-| 50 | 125K | 0.005 us/site/step | 0.027 | 5.5x |
-| 100 | 1M | 0.009 | 0.042 | 4.6x |
-| 200 | 8M | 0.009 | 0.048 | 5.3x |
+| Device | open-Qmin | volterra | Ratio |
+|--------|-----------|----------|-------|
+| GPU (RTX 5060 Laptop) | 0.0650 s | 0.0485 s | 1.34 |
+| CPU (open-Qmin 1 rank, volterra 16 threads) | 0.4790 s | 0.1896 s | 2.53 |
 
 ## Visualisation
 
