@@ -739,6 +739,14 @@ def build_values(res: Path):
     if us32.vals and vf is not None and vf.vals:
         V["ludwig_ratio_fire"] = f(us32.mean / vf.mean, 1)
 
+    # -- 9 active nematics, tables built by bench/active/report_active.py
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "active"))
+    import report_active  # noqa: E402
+
+    va, ta = report_active.build(res)
+    V.update(va)
+    T.update(ta)
+
     # -- elapsed
     el = res / "elapsed.txt"
     secs = []

@@ -56,7 +56,7 @@ CUDA_TARGET="${CUDA_TARGET_DIR:-$ROOT/volterra-cuda/target}"
 VENV="$BENCH_SCRATCH/venv"
 WHEELS="$BENCH_SCRATCH/wheels"
 
-SECTIONS=(machine build matched throughput kernels scaling memory convergence braid ludwig)
+SECTIONS=(machine build matched throughput kernels scaling memory convergence braid ludwig active)
 
 QUICK=0
 RENDER=1
@@ -344,6 +344,25 @@ sec_ludwig() {
   if [ ! -x "$LUDWIG_EXE" ]; then mark "ludwig_missing=1"; log "  Ludwig.exe not found, skipping"; return; fi
   bash "$BENCH/ludwig.sh" "$LUDWIG_EXE" "$N_MAIN" "$R_CPU" "$BENCH_SCRATCH/ludwig" "$QUICK" \
     >> "$RAW/ludwig.log" 2>&1 || FAILED+=("ludwig")
+}
+
+# Active nematics against Ludwig and Dedalus (bench/active). Builds its own
+# driver example and a Python environment with Dedalus in $BENCH_SCRATCH, runs
+# every code single-rank (Ludwig and volterra with ACTIVE_THREADS threads).
+# Writes csv/active_*.csv directly; the raw log is raw/active.log.
+sec_active() {
+  local exe py q=()
+  exe="$WS_TARGET/release/examples/active_compare"
+  py="$BENCH_SCRATCH/dedalus-venv/bin/python"
+  (cd "$ROOT" && CARGO_TARGET_DIR="$WS_TARGET" cargo build --release -p volterra-fd --example active_compare) \
+     >> "$BENCH_SCRATCH/build.log" 2>&1 || { FAILED+=("build:active"); return 1; }
+  bash "$BENCH/active/setup_dedalus.sh" "$BENCH_SCRATCH/dedalus-venv" >> "$BENCH_SCRATCH/build.log" 2>&1 \
+     || { mark "dedalus_setup_failed=1"; log "  Dedalus environment failed; see build.log"; return 1; }
+  if [ ! -x "$LUDWIG_EXE" ]; then mark "ludwig_missing=1"; log "  Ludwig.exe not found, skipping"; return 1; fi
+  [ "$QUICK" = 1 ] && q=(--quick)
+  ACTIVE_THREADS="${ACTIVE_THREADS:-8}" "$py" -I "$BENCH/active/run_active.py" --results "$RESULTS" \
+    --scratch "$BENCH_SCRATCH/active" --volterra "$exe" --ludwig "$LUDWIG_EXE" \
+    --dedalus-python "$py" "${q[@]}" >> "$RAW/active.log" 2>&1
 }
 
 # ---------------------------------------------------------------------------

@@ -77,6 +77,82 @@ The input is 120 frames of 100x100 grids of the golden (3-defect) and silver (4-
 
 The Ludwig source is release 0.24.0 (`{{ludwig_sha}}`). The existing `src/Ludwig.exe` is used as built (MPI and OpenMP, D3Q19, `-O3 -march=native`). `run_all.sh` does not rebuild it. `bench/ludwig.sh` writes its input: `lc_blue_phase` free energy on 100^3 with a random initial `Q`, hydrodynamics on, one MPI rank, 20 steps. The time is Ludwig's own `Time step loop` total. Ludwig advances a lattice Boltzmann fluid together with `Q` and volterra's dry Euler step has no flow. The table therefore compares time per step between codes with different physics. Ludwig takes {{ludwig_us32}} us/site/step on 32 threads and {{ludwig_us1}} on one. At N=100 Ludwig's step takes {{ludwig_ratio_euler}} times as long as volterra's fused Euler step and {{ludwig_ratio_fire}} times as long as its CPU FIRE step.
 
+## Active nematics against Ludwig and Dedalus
+
+This section compares volterra's 3D active nematic runners with Ludwig 0.24.0 and Dedalus 3.0.4. The runners are `run_wet_active_nematic_3d` (Beris–Edwards with a Stokes flow) and `run_dry_active_nematic_3d` in `volterra-fd/src/runner_3d.rs`. `bench/active/run_active.py` drives all three codes from the same initial field and `bench/run_all.sh --section active` reproduces every number here. The section ran on its own and took {{active_minutes}} minutes. Its raw log is `bench/results/raw/active.log` and its tables come from `bench/results/csv/active_*.csv`.
+
+### Comparators
+
+Ludwig is the Edinburgh group's lattice Boltzmann code (D3Q19 for the fluid and finite differences for `Q`) and the most used open code for 3D active nematics. The section runs the existing build named by `LUDWIG_EXE` (the same binary as the Ludwig section) as one MPI rank with 8 OpenMP threads from inputs written by `bench/active/active_lib.py`. Ludwig starts from an arbitrary `Q` through its restart path: the script writes `q`, `dist`, `rho` and `vel` files for a fluid at rest and sets `N_start`.
+
+Dedalus is a spectral PDE framework used for continuum active nematic models. `bench/active/dedalus_active.py` solves two models in it on a Fourier basis with 3/2 dealiasing and the IMEX scheme RK443. One is volterra's own set of equations. The other is Beris–Edwards in the form Ludwig solves, taken to the Stokes limit. `bench/active/setup_dedalus.sh` builds Dedalus from source against the system FFTW and Open MPI. It runs serially at 0.2 to 0.7 s a step on 16^3 to 32^3. The 3D turbulence runs were out of its reach for that reason and Dedalus enters the deterministic tests alone.
+
+A brief search found no further open 3D code for this model. The hybrid lattice Boltzmann codes behind most 3D active turbulence papers stay with their authors. The Kos–Ravnik release on Zenodo is 2D. The OpenFPM solver of Singh et al. (Physics of Fluids, 2023) solves Ericksen–Leslie in place of a `Q` tensor and needs an OpenFPM build of several hours, which ruled it out.
+
+### Equations and model differences
+
+All three codes evolve `Q = q (n n - I/3)` by `dQ/dt = -u_j d_j Q + S(W, Q) + Gamma H` with `H = kappa lap Q - a Q - 2c tr(Q^2) Q - 3b (Q^2 - tr(Q^2) I/3)`. Units are Ludwig's lattice units: grid spacing 1, time step 1 and density 1. The models differ in three places.
+
+1. Corotation. Ludwig uses `S = (xi D + Omega)(Q + I/3) + (Q + I/3)(xi D - Omega) - 2 xi (Q + I/3) tr(Q W)`. volterra uses `S = xi (D Q + Q D) - 2 xi Q tr(Q D) + Omega Q - Q Omega` and has no `(2 xi/3) D` term. For a director along `x` the resulting alignment parameter is `xi/3` in volterra and `xi (q + 2)/(3q)` in Ludwig. At `xi = 0.7` and `q = 0.5` these are 0.23 and 1.17. The two forms coincide at `xi = 0`.
+2. Stress. volterra's flow is driven by the active stress `-zeta Q` alone. Ludwig adds the passive Beris–Edwards stress: the `xi` terms, the antisymmetric `Q H - H Q` and the Ericksen term. A distorted texture therefore drives a backflow in Ludwig and none in volterra. In the linear theory below the backflow adds `kappa k^2 q^2 (1 + lambda)^2/(2 eta)` to the director relaxation rate.
+3. Flow solver. volterra solves steady Stokes spectrally at every step. Ludwig's lattice Boltzmann fluid has inertia (density 1) and a sound speed of `1/sqrt(3)`. Every run here has a Mach number under 0.02 and a Reynolds number under 0.05 on the active length. The linear theory used for Ludwig includes the inertia. It slows the longest bend mode of the dispersion test (`k = 0.025`) by 29 per cent at `xi = 0` and 42 per cent at `xi = 0.7`. From `k = 0.1` up it changes each rate by less than 6 per cent.
+
+volterra's molecular field also uses `a_landau - zeta/2` in place of `a`. Its activity thus shifts the bulk free energy. The mapping raises `a_landau` by `zeta/2` to make the bulk identical. The numerics differ as well. volterra uses second-order central differences, forward Euler and a spectral Stokes solve with the finite-difference wavenumber `sin(k dx)/dx`. Ludwig uses its 7-point stencil for `Q` and lattice Boltzmann for the fluid. Dedalus is spectral in space and third order in time.
+
+| Quantity | volterra (`ActiveNematicParams3D`) | Ludwig input | Dedalus script | Deterministic tests | Turbulence |
+| :--- | :--- | :--- | :--- | ---: | ---: |
+| Grid spacing | `dx` | lattice, 1 | `dx` | 1 (see each test) | 1 |
+| Elastic constant | `k_r` | `lc_kappa0 = lc_kappa1` | `kappa` | 0.04 | 0.02 |
+| Bulk constants | `a_landau = A0 (1 - gamma/3) + zeta/2`, `b_landau = -A0 gamma/3`, `c_landau = A0 gamma/2` | `lc_a0 = A0`, `lc_gamma = gamma` | `a`, `b`, `c` without the `zeta/2` | `A0 = 0.02`, `gamma = 3` | `A0 = 0.1`, `gamma = 3` |
+| Equilibrium order | `q = 0.5` | `lc_q_init_amplitude = 2q/3` | `q = 0.5` | 0.5 | 0.5 |
+| Rotational diffusion | `gamma_r` | `lc_Gamma` | `Gamma` | 0.3375 | 0.3375 |
+| Flow alignment | `lambda` | `lc_xi` | `xi` | 0 and 0.7 | 0 |
+| Viscosity | `eta` | `viscosity` (density 1) | `eta` | 1.3333 | 1.3333 |
+| Activity, `sigma = -zeta Q` | `zeta_eff` | `lc_active_zeta1` | `zeta` | 0, 0.0025, 0.01 | 0.01 |
+| Noise | `noise_amp = 0` | `isothermal_fluctuations off` | none | | |
+
+`zeta > 0` is extensile in all three codes under one sign convention: active stress `sigma = -zeta Q` and force `div sigma`. Ludwig's refined runs put a grid spacing `h` and time step `s` on its unit lattice as `kappa' = kappa/h^2`, `Gamma' = s Gamma` and `eta' = eta/s`. `A0` and `zeta` keep their values.
+
+### Linear stability
+
+{{table:active_dispersion_summary}}
+
+The initial field is a uniform director along `x` plus sixteen cosines of amplitude `1e-6` in `Q_xy` along `x`. The box is 256x4x4 and the wavenumbers are `k = 2 pi m/256` for `m = 1..16`. Each code runs 4000 time units. A least-squares fit of `ln |Q_xy(k)|` over `1500 <= t <= 4000` gives the growth rate of each mode. volterra and Ludwig take `dt = 1` and Dedalus `dt = 4`. Each theory value is the largest eigenvalue of the linearised equations that has the mode in it. volterra's model enters twice: in the continuum, and with volterra's central-difference symbols and Euler step (its discrete theory). Beris–Edwards enters with and without fluid inertia. The medians leave out modes whose rate lies within `2e-5` of zero, where a relative error means little. The full table below gives rates in units of `1e-4` per time unit.
+
+volterra's measured rates match its discrete linear theory to the six digits the CSV records (median relative difference {{disp_active_xi07_vd_med}} at `xi = 0.7` and {{disp_active_xi0_vd_med}} at `xi = 0`). Its Stokes solve, corotation and Euler step do what its stated equations say. Against the continuum theory of the same model its median error is {{disp_active_xi07_v_med}}. The worst case is {{disp_active_xi07_v_worst}} at the largest wavenumber, from second-order truncation at `k dx` up to 0.39. Dedalus matches the continuum theory to {{disp_active_xi07_dedalus_med}}. Ludwig follows Beris–Edwards with inertia to a median {{disp_active_xi07_l_med}} at `xi = 0.7` and {{disp_active_xi0_l_med}} at `xi = 0`. Its largest departures sit at the longest mode, still settling from a fluid started at rest, and next to the neutral wavenumber.
+
+The gap between volterra and Ludwig in this test comes from the models. With `xi = 0.7` volterra's longest bend mode grows at 0.57 in units of `1e-3`. Beris–Edwards in the Stokes limit gives 1.0 for the same mode because volterra has no `(2 xi/3) D` corotation term. Without backflow volterra also damps short modes more weakly. Its neutral wavenumber at `xi = 0.7` is 0.21 against Ludwig's 0.18. The median gap between the two models' theories is {{disp_active_xi07_model_gap}} at `xi = 0.7` and {{disp_active_xi0_model_gap}} at `xi = 0`. In the passive set (`zeta = 0`) volterra's wet runner has no flow at all. Its director decays at `Gamma kappa k^2`. Beris–Edwards adds `kappa k^2 q^2/(2 eta)` through the backflow, and volterra's rate is {{disp_passive_model_gap}} below it.
+
+{{table:active_dispersion}}
+
+### Field agreement from a smooth initial field
+
+{{table:active_fields}}
+
+The initial field is a smooth director field without defects on a 16^3 box (`ic_smooth` in `bench/active/active_lib.py`). Every resolution samples the same continuum field. Each code runs to `T = 200` with `xi = 0.7` in two sets: active (`zeta = 0.01`) and passive (`zeta = 0`). volterra takes `dt = 0.1` and its time error stays far below its space error. The error is the relative L2 norm of the difference in the change `Q(T) - Q(0)` and in `u(T)`. Both fields are resampled spectrally onto the coarser of the two grids. volterra is measured against Dedalus solving volterra's equations and Ludwig against Dedalus solving Beris–Edwards. Each code thus meets the model it solves. The Dedalus rows give the reference's own resolution error. "Order" is the observed order between a grid and the one at half its spacing.
+
+volterra's active error falls from {{fld_active_volterra_16_dq}} at `dx = 1` to {{fld_active_volterra_32_dq}} at `dx = 0.5` and {{fld_active_volterra_64_dq}} at `dx = 0.25`. The observed orders are {{fld_active_volterra_32_order}} and {{fld_active_volterra_64_order}}. Its velocity error falls from {{fld_active_volterra_16_u}} to {{fld_active_volterra_64_u}}. Both are second order like its stencils. The passive set shows the same orders. In the passive set the wet and dry runners agree to 1e-14 (the log line `volterra wet against dry`) and the wet runner's flow is exactly zero. volterra's dry runner is its wet runner without a flow. Both solve the Dedalus reference's equations at `zeta = 0`.
+
+Ludwig at its native `dx = 1` has an error of {{fld_active_ludwig_16_dq}} in `Q`, near volterra's {{fld_active_volterra_16_dq}} at the same spacing. Its velocity differs from Beris–Edwards in the Stokes limit by {{fld_active_ludwig_16_u}}. In the passive set the difference is {{fld_passive_ludwig_16_u}} at `dx = 1` and {{fld_passive_ludwig_32_u}} at `dx = 0.5`. It does not fall with the grid spacing and less than one per cent of it is compressible. This comparison could not trace it further than a difference between Ludwig's discrete stress and the continuum one. The passive `Q` error falls from {{fld_passive_ludwig_16_dq}} to {{fld_passive_ludwig_32_dq}}.
+
+Refining Ludwig further failed. In the active set at `dx = 0.5` (lattice `kappa' = 0.16`) Ludwig grows a flow of its own after about 100 time units. By `T = 200` it reaches 15 times the physical speed and the `Q` error is {{fld_active_ludwig_32_dq}}. Side runs at the same spacing with `xi = 0` or `zeta = 0` stay bounded. At `dx = 0.25` the explicit `Q` update needs `s <= 0.58`. Both sets diverged to non-finite values with `s = 0.5`.
+
+### Active turbulence
+
+{{table:active_turbulence}}
+
+These runs start from smoothed random director fields with a different seed for each run, at `zeta = 0.01`, `xi = 0`, `A0 = 0.1` and `kappa = 0.02`. At `xi = 0` the two corotation forms coincide and Ludwig's passive stress is the remaining model difference. Each code ran two independent starts on 32^3 for 24000 time units. One start per code on 48^3 for 16000 time units checks the box size. Statistics are sampled every 400 time units after a burn-in of 4000. Each error bar is the larger of the spread between seeds and the block-average error over five time windows. Line length per volume counts the plaquettes around which the director reverses on transport. It multiplies that count by the spacing and divides by 1.5, the mean number of plaquettes a randomly oriented line crosses per unit length. Correlation lengths are where the radially averaged correlation of `Q - <Q>` and of `u` falls to `1/e`. The spectral centroid is that of the shell-summed kinetic energy spectrum `E(k)`. `bench/results/csv/active_spectra.csv` lists the normalised spectra.
+
+On 32^3 volterra's line length per volume differs from Ludwig's by {{turb_line_density_diff_32}} per cent, its `Q` correlation length by {{turb_ell_q_diff_32}} per cent and its rms speed by {{turb_u_rms_diff_32}} per cent. On 48^3 the line density gap is {{turb_line_density_diff_48}} per cent and the `Q` correlation length gap {{turb_ell_q_diff_48}} per cent. The 48^3 rows come from one start per code and their error bars from time windows alone. They understate the spread between starts that the 32^3 rows show. Both gaps point the way the linear theory does: without backflow volterra damps short wavelengths more weakly, keeps more line and orders over shorter distances. The rms speed, velocity correlation length, spectral centroid and mean order parameter agree within the error bars on both grids.
+
+In both codes 81 to 94 per cent of the kinetic energy sits in the lowest shell. The velocity statistics therefore measure the box as much as the flow. volterra's velocity spectrum is two to three times Ludwig's in the shells next to the grid's Nyquist wavenumber, at an energy fraction near `1e-7`. The cause is the divisor `eta sin^2(k dx)/dx^2` in its Stokes solve. That divisor tends to zero at the Nyquist wavenumber, and grid-scale forcing then drives a grid-scale flow as strongly as the longest mode does.
+
+### Wall time per simulated time unit
+
+{{table:active_cost}}
+
+Each time is the code's own measure per simulated time unit. For volterra it is the wall time inside the runner (`WALL_S` from `volterra-fd/examples/active_compare.rs`, snapshot writes included). For Ludwig it is the `Time step loop` total and for Dedalus the time-stepping loop. volterra's wet runner is serial. Its Stokes FFT, advection, corotation and molecular field run on one thread whatever `RAYON_NUM_THREADS` says. After every step it also computes the mean order parameter by an eigenvalue solve at each site. Ludwig ran on 8 OpenMP threads. On 32^3 turbulence volterra takes {{cost_turbulence_volterra_32}} ms per time unit at `dt = 1` against Ludwig's {{cost_turbulence_ludwig_32}} ms. On 48^3 the ratio is {{cost_turbulence_volterra_48}} ms against {{cost_turbulence_ludwig_48}} ms. Ludwig is about twice as fast per time unit on both grids at equal `dt`. volterra's explicit diffusion bound `2 dx^2/(12 Gamma kappa)` is 25 at the turbulence constants and Ludwig's lattice fixes `dt = 1`. This comparison did not measure volterra's accuracy at larger steps. In the field test volterra at `dx = 0.5` reaches a `Q` error of {{fld_active_volterra_32_dq}} against its model and Ludwig at `dx = 1` an error of {{fld_active_ludwig_16_dq}} against its own. volterra spends {{cost_fields_active_volterra_32}} ms per time unit there and Ludwig {{cost_fields_active_ludwig_16}} ms. volterra's step of `dt = 0.1` in that test keeps its time error negligible and is ten times smaller than Ludwig's.
+
 ## History
 
 The numbers below are superseded by this run. They live in the git history of this file before the commit that replaced it.
