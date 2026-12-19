@@ -91,7 +91,8 @@ impl Ports {
     /// Partition an ordered boundary against a set of port spans.
     ///
     /// `boundary` and `params` are the mesher's boundary vertices and their
-    /// curve parameters, in order along the curve; `spans` need not be sorted.
+    /// curve parameters in nondecreasing order. Spans may arrive in any order.
+    /// Reject nonfinite parameters and reversed traversal before the sweep.
     pub fn new(boundary: &[usize], params: &[f64], spans: &[PortSpan]) -> Result<Self, String> {
         if boundary.len() != params.len() {
             return Err(format!(
@@ -99,6 +100,9 @@ impl Ports {
                 boundary.len(),
                 params.len()
             ));
+        }
+        if params.iter().any(|x| !x.is_finite()) || params.windows(2).any(|p| p[0] > p[1]) {
+            return Err("boundary parameters must be finite and nondecreasing".into());
         }
         let mut spans = spans.to_vec();
         // Validated before the sort, which compares the same parameters.
@@ -175,6 +179,20 @@ impl Ports {
     /// `psi` at each boundary vertex per unit flux, aligned to [`Self::boundary`].
     pub fn psi_unit(&self) -> &[f64] {
         &self.psi_unit
+    }
+
+    /// Integrated outward flux on each anticlockwise boundary edge at unit flow.
+    ///
+    /// Entry `i` runs from boundary vertex `i` to its cyclic successor. The
+    /// recovery convention gives `-d psi` along that edge. The closing edge
+    /// is included, so the sum telescopes. An empty boundary yields no entries.
+    /// Match two chambers by reversing the common edge order and adding their
+    /// outward fluxes. A source-free interface has zero sum on each edge.
+    pub fn outward_edge_flux_unit(&self) -> impl Iterator<Item = f64> + '_ {
+        let psi = &self.psi_unit;
+        psi.iter()
+            .zip(psi.iter().cycle().skip(1))
+            .map(|(start, end)| start - end)
     }
 
     /// Boundary vertices that stay no-slip.

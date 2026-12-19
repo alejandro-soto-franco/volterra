@@ -234,3 +234,46 @@ fn a_port_set_that_does_not_balance_is_refused() {
     let err = Ports::new(&[0, 1], &[0.0, 1.0], &sp).expect_err("two inlets and no outlet");
     assert!(err.contains("balance"), "{err}");
 }
+
+#[test]
+fn oriented_flux_includes_the_closing_edge() {
+    let vertices = [0, 1, 2, 3, 4, 5];
+    let params = [0., 0.125, 0.25, 0.5, 0.75, 0.875];
+    let pair = |a, b| {
+        let spans = [
+            PortSpan {
+                role: a,
+                from: 0.,
+                to: 0.25,
+            },
+            PortSpan {
+                role: b,
+                from: 0.75,
+                to: 1.,
+            },
+        ];
+        Ports::new(&vertices, &params, &spans)
+            .unwrap()
+            .outward_edge_flux_unit()
+            .collect::<Vec<_>>()
+    };
+    let left = pair(PortRole::Inlet, PortRole::Outlet);
+    let right = pair(PortRole::Outlet, PortRole::Inlet);
+    assert_eq!(left, [-0.5, -0.5, 0., 0., 0.5, 0.5]);
+    assert!(left.iter().zip(&right).all(|(l, r)| l + r == 0.));
+    assert_eq!(left.iter().sum::<f64>(), 0.);
+    assert_eq!(
+        Ports::new(&[], &[], &[])
+            .unwrap()
+            .outward_edge_flux_unit()
+            .count(),
+        0
+    );
+}
+
+#[test]
+fn invalid_parameter_sequences_cannot_define_a_port_trace() {
+    for params in [[0.5, 0.0], [0., f64::NAN], [0., f64::INFINITY]] {
+        assert!(Ports::new(&[0, 1], &params, &[]).is_err());
+    }
+}
