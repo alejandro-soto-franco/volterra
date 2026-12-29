@@ -1,5 +1,5 @@
 [workspace]
-resolver = "2"
+resolver = "3"
 members = [
     "volterra",
     "volterra-braid",
@@ -10,9 +10,9 @@ members = [
 ]
 
 [workspace.package]
-version = "0.11.1"
+version = "0.12.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.89"
 license = "MIT"
 repository = "https://github.com/alejandro-soto-franco/volterra"
 homepage = "https://github.com/alejandro-soto-franco/volterra"
@@ -24,16 +24,16 @@ categories = ["science", "mathematics", "simulation"]
 [workspace.dependencies]
 # The internal crates take their version from here only. Hard-coded pins in
 # each manifest can be missed by a bump. `cargo publish` reports the miss.
-volterra-core    = { path = "volterra-core",   version = "0.11.1" }
-volterra-braid   = { path = "volterra-braid",  version = "0.11.1" }
-volterra-dec     = { path = "volterra-dec",    version = "0.11.1" }
-volterra-fd      = { path = "volterra-fd",     version = "0.11.1" }
+volterra-core    = { path = "volterra-core",   version = "=0.12.0" }
+volterra-braid   = { path = "volterra-braid",  version = "=0.12.0" }
+volterra-dec     = { path = "volterra-dec",    version = "=0.12.0" }
+volterra-fd      = { path = "volterra-fd",     version = "=0.12.0" }
 
-cartan-core      = "0.10"
-cartan-manifolds = "0.10"
-cartan-geo       = "0.10"
-cartan-dec       = "0.10"
-cartan-remesh    = "0.10"
+cartan-core      = "=0.12.0"
+cartan-manifolds = "=0.12.0"
+cartan-geo       = "=0.12.0"
+cartan-dec       = "=0.12.0"
+cartan-remesh    = "=0.12.0"
 
 nalgebra         = { version = "0.35", features = ["std"] }
 rayon            = "1"

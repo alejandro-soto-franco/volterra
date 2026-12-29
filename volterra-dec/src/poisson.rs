@@ -250,6 +250,39 @@ fn to_csr(s: &CsMat<f64>, n: usize) -> (Vec<usize>, Vec<usize>, Vec<f64>) {
     (row_ptr, col_idx, val)
 }
 
+/// Result admitted by the bounded, homogeneous Dirichlet residual gate.
+#[derive(Debug)]
+pub struct CheckedPoissonSolution {
+    pub solution: DVector<f64>,
+    pub iterations: usize,
+    /// Observed infinity norm of the assembled residual in binary64.
+    pub residual_inf: f64,
+    /// Absolute plus relative admissible residual; not an exact error enclosure.
+    pub threshold: f64,
+}
+
+fn checked_assembly<M: Manifold>(
+    ops: &Operators<M, 3, 2>,
+) -> Result<(Vec<f64>, CsMat<f64>), String> {
+    let n = ops.laplace_beltrami.nrows();
+    if n == 0 || ops.laplace_beltrami.ncols() != n {
+        return Err("Poisson operator must be nonempty and square".into());
+    }
+    let mass = ops.hodge.star.first().ok_or("missing mass diagonal")?;
+    if mass.len() != n || mass.iter().any(|m| !m.is_finite() || *m <= 0.0) {
+        return Err("Poisson mass must have one finite positive weight per vertex".into());
+    }
+    if ops.laplace_beltrami.values().iter().any(|v| !v.is_finite()) {
+        return Err("Poisson operator contains a nonfinite entry".into());
+    }
+    let star0: Vec<f64> = mass.iter().copied().collect();
+    let s = full_stiffness(&csc_to_sprs(&ops.laplace_beltrami), &star0);
+    if s.data().iter().any(|v| !v.is_finite()) {
+        return Err("Poisson stiffness overflowed".into());
+    }
+    Ok((star0, s))
+}
+
 impl PoissonSolver {
     /// Build the solver from a DEC Operators struct (closed-manifold / periodic mode).
     ///
@@ -259,9 +292,8 @@ impl PoissonSolver {
     /// stiffness on a general (non-well-centred) triangulation is not reliably factorised
     /// by a non-pivoting `LDL^T`, whereas CG needs only the SPD matvec.
     pub fn new<M: Manifold>(ops: &Operators<M, 3, 2>) -> Result<Self, String> {
-        let n = ops.laplace_beltrami.nrows();
-        let star0: Vec<f64> = ops.hodge.star0().iter().copied().collect();
-        let s = full_stiffness(&csc_to_sprs(&ops.laplace_beltrami), &star0);
+        let (star0, s) = checked_assembly(ops)?;
+        let n = star0.len();
         let is_dirichlet = vec![false; n];
         let inv_diag = jacobi_inv_diag(&s, &is_dirichlet);
         let zero = vec![0.0; n];
@@ -296,9 +328,11 @@ impl PoissonSolver {
         ops: &Operators<M, 3, 2>,
         dirichlet_vertices: &[usize],
     ) -> Result<Self, String> {
-        let n = ops.laplace_beltrami.nrows();
-        let star0: Vec<f64> = ops.hodge.star0().iter().copied().collect();
-        let s = full_stiffness(&csc_to_sprs(&ops.laplace_beltrami), &star0);
+        let (star0, s) = checked_assembly(ops)?;
+        let n = star0.len();
+        if dirichlet_vertices.iter().any(|&d| d >= n) {
+            return Err("Dirichlet vertex index out of range".into());
+        }
         let mut is_dirichlet = vec![false; n];
         for &d in dirichlet_vertices {
             is_dirichlet[d] = true;
@@ -369,8 +403,19 @@ impl PoissonSolver {
                 self.n
             ));
         }
+        if shift.iter().any(|v| !v.is_finite()) {
+            return Err("nonfinite Poisson shift".into());
+        }
+        if shift.iter().any(|c| c.abs() >= 1e-300)
+            && (coords.len() != self.n || coords.iter().flatten().any(|v| !v.is_finite()))
+        {
+            return Err("shifted Poisson requires one finite coordinate per vertex".into());
+        }
+        let shift_diag: Vec<f64> = (0..self.n).map(|i| self.star0[i] * shift[i]).collect();
+        if shift_diag.iter().any(|v| !v.is_finite()) {
+            return Err("Poisson shift overflowed".into());
+        }
         self.shift = shift.to_vec();
-        let shift_diag: Vec<f64> = (0..self.n).map(|i| self.star0[i] * self.shift[i]).collect();
         self.inv_diag = (0..self.n)
             .map(|i| {
                 let d = 1.0 / self.inv_diag[i] - shift_diag[i];
@@ -738,6 +783,69 @@ impl PoissonSolver {
         }
         self.project_out_kernel(&mut x);
         (DVector::from_vec(x), its)
+    }
+
+    /// A fail-closed residual admission path for homogeneous Dirichlet Poisson
+    /// or negatively screened Poisson. Does not silently accept a truncated CG
+    /// iterate. The acceptance test uses the assembled operator in binary64;
+    /// it certifies only an observed residual, not exact arithmetic or a
+    /// continuum error bound. Closed/singular and positive-shift cases require
+    /// a different constraint and are explicitly outside this contract.
+    pub fn solve_dirichlet_checked(
+        &self,
+        rhs: &DVector<f64>,
+        x0: Option<&[f64]>,
+        iteration_tol: f64,
+        abs_tol: f64,
+        rel_tol: f64,
+    ) -> Result<CheckedPoissonSolution, String> {
+        if self.dirichlet_vertices.is_empty()
+            || !self.kernel.is_empty()
+            || self.shift.iter().any(|c| *c > 0.0)
+        {
+            return Err("checked solve requires homogeneous Dirichlet and nonpositive shift".into());
+        }
+        if rhs.len() != self.n || rhs.iter().any(|v| !v.is_finite())
+            || x0.is_some_and(|x| x.len() != self.n || x.iter().any(|v| !v.is_finite()))
+        {
+            return Err("checked solve requires finite vectors of the exact dimension".into());
+        }
+        if !iteration_tol.is_finite() || iteration_tol <= 0.0
+            || !abs_tol.is_finite() || abs_tol < 0.0
+            || !rel_tol.is_finite() || rel_tol < 0.0
+        {
+            return Err("invalid Poisson tolerance".into());
+        }
+        let b: Vec<f64> = (0..self.n).map(|i| {
+            if self.is_dirichlet[i] { 0.0 } else { -self.star0[i] * rhs[i] }
+        }).collect();
+        if b.iter().any(|v| !v.is_finite()) {
+            return Err("Poisson right-hand side overflowed".into());
+        }
+        let b_inf = b.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+        let threshold = abs_tol + rel_tol * b_inf;
+        if !threshold.is_finite() {
+            return Err("Poisson residual threshold overflowed".into());
+        }
+        let (solution, iterations) = self.solve_from(rhs, x0, iteration_tol);
+        if solution.iter().any(|v| !v.is_finite())
+            || self.dirichlet_vertices.iter().any(|&i| solution[i] != 0.0)
+        {
+            return Err("Poisson iterate is nonfinite or violates boundary values".into());
+        }
+        let applied = self.apply_a(solution.as_slice());
+        let mut residual_inf = 0.0_f64;
+        for (a, b_i) in applied.iter().zip(&b) {
+            let residual = (a - b_i).abs();
+            if !residual.is_finite() {
+                return Err("Poisson residual is nonfinite".into());
+            }
+            residual_inf = residual_inf.max(residual);
+        }
+        if residual_inf > threshold {
+            return Err(format!("Poisson residual {residual_inf:e} exceeds {threshold:e}"));
+        }
+        Ok(CheckedPoissonSolution { solution, iterations, residual_inf, threshold })
     }
 
     /// The dual-area mass diagonal the right-hand side is weighted by.
