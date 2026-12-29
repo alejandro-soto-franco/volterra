@@ -4,9 +4,11 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 jobs:
   build-wheels:
+    if: github.event_name == 'push'
     strategy:
       matrix:
         include:
@@ -44,6 +46,7 @@ jobs:
   # continue-on-error keeps a failure here from holding back the abi3 wheels,
   # which every other interpreter installs.
   build-wheels-free-threaded:
+    if: github.event_name == 'push'
     continue-on-error: true
     strategy:
       matrix:
@@ -85,6 +88,7 @@ jobs:
           path: dist/
 
   publish-pypi:
+    if: github.event_name == 'push'
     needs: [build-wheels, build-wheels-free-threaded]
     runs-on: ubuntu-latest
     environment: pypi
@@ -101,3 +105,29 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true
+
+  # Publish only the independently checked 0.12.0 Linux wheel, without rebuilding.
+  publish-verified-0-12-0:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'alejandro-soto-franco/volterra' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Verify immutable release and wheel digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/alejandro-soto-franco/volterra/git/ref/tags/verified-volterra-0.12.0 --jq .object.sha)" = "dd4dbce9b24c4e84e613f41019fcecd2872a5e2d"
+          mkdir dist
+          gh release download verified-volterra-0.12.0 --repo alejandro-soto-franco/volterra --dir dist --pattern volterra_py-0.12.0-cp310-abi3-manylinux_2_28_x86_64.whl
+          cd dist
+          echo "b9af525416801cd15cb36c2870c97b3e4a978bb50c9c42981d72ab988bfb6d4d  volterra_py-0.12.0-cp310-abi3-manylinux_2_28_x86_64.whl" | sha256sum --check --strict
+          test "$(find . -maxdepth 1 -type f | wc -l)" = 1
+      - name: Publish the exact checked wheel
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          packages-dir: dist/
