@@ -5,7 +5,7 @@ Covariant active matter simulation on Riemannian manifolds, in Rust.
 [![CI](https://github.com/alejandro-soto-franco/volterra/actions/workflows/ci.yml/badge.svg)](https://github.com/alejandro-soto-franco/volterra/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE-MIT)
 [![PyPI](https://img.shields.io/pypi/v/volterra-py.svg)](https://pypi.org/project/volterra-py/)
-[![MSRV](https://img.shields.io/badge/MSRV-1.85-blue.svg)](Cargo.toml)
+[![MSRV](https://img.shields.io/badge/MSRV-1.89-blue.svg)](Cargo.toml)
 
 > Python users: the PyPI distribution `volterra-py` (`pip install volterra-py`) provides the module `volterra`. The bare name `volterra` on PyPI belongs to an unrelated package. Releases through 0.5.0 were published as `volterra-nematic`.
 
@@ -35,7 +35,9 @@ The Laplacian acting on Q is the Lichnerowicz operator: the Bochner connection L
 
 Differential operators are built from DEC on well-centred Delaunay meshes. Well-centred meshes give diagonal Hodge stars. The Laplace–Beltrami operator is then two sparse {0, +1, -1} matrix-vector products interleaved with diagonal scalings. Simplices are reordered along a Hilbert curve for spatial locality, and field arrays use a structure-of-arrays layout for SIMD.
 
-Time integration is Runge–Kutta of fourth order or higher. The pressure Poisson solve enforces incompressibility exactly at each step.
+Time integration is Runge–Kutta of fourth order or higher. The pressure Poisson solve enforces the discrete incompressibility constraint to the accuracy of the numerical solve.
+
+For homogeneous Dirichlet or negatively screened Poisson problems, `volterra_dec::poisson::PoissonSolver::solve_dirichlet_checked` admits only finite, dimensionally valid solutions whose assembled binary64 residual satisfies a caller-specified absolute/relative threshold. This checks the discrete linear system, not continuum discretization error or an exact floating-point enclosure. The existing unchecked solve remains available for legacy and other boundary conditions. The 0.12 release pins the Cartan 0.12.0 crate family and its lockfile records the resolved dependencies.
 
 ## Crate structure
 
