@@ -95,9 +95,10 @@ impl SemiLagrangian {
     /// `u . grad Q` is unstable there long before accuracy binds, while a
     /// backward trace is stable at any step.
     ///
-    /// A departure point outside the mesh keeps the arrival value, the
-    /// same fallback [`Self::advect_with_params`] uses. On a no-slip wall the
-    /// velocity vanishes. The trace from a boundary vertex does not leave.
+    /// An ambient departure point is projected onto the closest point of the
+    /// triangulation. With no valid triangle the arrival value is retained.
+    /// On a no-slip wall the velocity vanishes; a stationary boundary vertex
+    /// stays at its own point.
     pub fn transport(&self, q: &QField, vel: &VelocityField, dt: f64) -> QField {
         let nv = self.n_vertices;
         let mut out = QField::zeros(nv);
@@ -220,18 +221,19 @@ impl SemiLagrangian {
         }
     }
 
-    /// Project a point onto the mesh surface.
-    ///
-    /// For approximately spherical meshes, normalises to the mesh radius.
-    /// For general meshes, snaps to the nearest triangle.
+    /// Closest-point projection onto the actual triangle mesh, in ambient R^3.
+    /// No implicit sphere radius or special origin is assumed. At a
+    /// nonunique closest point the triangle index breaks the tie; this is not
+    /// an intrinsic geodesic constraint across close/disconnected sheets.
     fn project_to_surface(&self, p: [f64; 3]) -> [f64; 3] {
-        let r = norm3(p);
-        if r > 0.1 {
-            let mesh_r = norm3(self.coords[0]);
-            scale3(p, mesh_r / r)
-        } else {
-            p
-        }
+        self.nearest_point(p).map_or(p, |hit| hit.point)
+    }
+
+    fn nearest_point(&self, p: [f64; 3]) -> Option<ClosestHit> {
+        if p.iter().any(|x| !x.is_finite()) { return None; }
+        let mut best = None;
+        self.bvh.nearest(p, &self.tri_data, &mut best);
+        best
     }
 
     /// Compute the deformation gradient F at vertex v for departure in triangle ti.
@@ -295,57 +297,16 @@ impl SemiLagrangian {
         [[c, -s, s, c]]
     }
 
-    /// Locate a point on the mesh using the BVH.
+    /// Locate the closest actual point of the triangulated surface. A
+    /// centroid distance is not a distance to a triangle, especially on
+    /// graded meshes.
     fn locate_point_bvh(&self, p: [f64; 3]) -> (Option<usize>, (f64, f64, f64)) {
-        let candidates = self.bvh.query(p);
-
-        let mut best_tri = None;
-        let mut best_bary = (0.0, 0.0, 0.0);
-        let mut best_dist = f64::INFINITY;
-
-        for ti in candidates {
-            let td = &self.tri_data[ti];
-            let bary = barycentric_3d(p, td.v[0], td.v[1], td.v[2], td.normal);
-            let (w0, w1, w2) = bary;
-
-            let tol = -0.1;
-            if w0 >= tol && w1 >= tol && w2 >= tol {
-                let d = dist3(p, td.centroid);
-                if d < best_dist {
-                    best_dist = d;
-                    best_tri = Some(ti);
-                    let w0c = w0.max(0.0);
-                    let w1c = w1.max(0.0);
-                    let w2c = w2.max(0.0);
-                    let sum = w0c + w1c + w2c;
-                    if sum > 1e-30 {
-                        best_bary = (w0c / sum, w1c / sum, w2c / sum);
-                    }
-                }
-            }
+        match self.nearest_point(p) {
+            Some(hit) => (Some(hit.tri), tuple(hit.bary)),
+            None => (None, (0., 0., 0.)),
         }
-
-        // Fallback: if BVH missed, scan all triangles.
-        if best_tri.is_none() {
-            for (ti, td) in self.tri_data.iter().enumerate() {
-                let d = dist3(p, td.centroid);
-                if d < best_dist {
-                    best_dist = d;
-                    best_tri = Some(ti);
-                    let bary = barycentric_3d(p, td.v[0], td.v[1], td.v[2], td.normal);
-                    let w0 = bary.0.max(0.0);
-                    let w1 = bary.1.max(0.0);
-                    let w2 = bary.2.max(0.0);
-                    let sum = w0 + w1 + w2;
-                    if sum > 1e-30 {
-                        best_bary = (w0 / sum, w1 / sum, w2 / sum);
-                    }
-                }
-            }
-        }
-
-        (best_tri, best_bary)
     }
+
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -454,6 +415,7 @@ impl Aabb {
         Self { min, max }
     }
 
+    #[cfg(test)]
     fn contains(&self, p: [f64; 3]) -> bool {
         p[0] >= self.min[0]
             && p[0] <= self.max[0]
@@ -461,6 +423,16 @@ impl Aabb {
             && p[1] <= self.max[1]
             && p[2] >= self.min[2]
             && p[2] <= self.max[2]
+    }
+
+    /// Squared lower bound on distance to any enclosed triangle.
+    fn distance_squared(&self, p: [f64; 3]) -> f64 {
+        (0..3).map(|d| {
+            let delta = if p[d] < self.min[d] { self.min[d]-p[d] }
+                else if p[d] > self.max[d] { p[d]-self.max[d] }
+                else { 0.0 };
+            delta*delta
+        }).sum()
     }
 
     fn longest_axis(&self) -> usize {
@@ -536,6 +508,38 @@ impl BvhNode {
         }
     }
 
+    fn lower_bound(&self, p: [f64;3]) -> f64 {
+        match self {
+            Self::Empty => f64::INFINITY,
+            Self::Leaf { bbox, .. } | Self::Internal { bbox, .. } => bbox.distance_squared(p),
+        }
+    }
+
+    fn nearest(&self, p: [f64;3], data: &[TriData], best: &mut Option<ClosestHit>) {
+        let bound = self.lower_bound(p);
+        if let Some(h) = best.as_ref() {
+            // The AABB is padded outwards. Keep exact ties in the search
+            // so the result does not depend on tree traversal order.
+            if bound > h.distance_squared { return; }
+        }
+        match self {
+            Self::Empty => {}
+            Self::Leaf { tri_idx, .. } => {
+                if let Some(hit) = closest_on_triangle(p, &data[*tri_idx], *tri_idx) {
+                    if better(&hit, best.as_ref()) { *best = Some(hit); }
+                }
+            }
+            Self::Internal { left, right, .. } => {
+                let (first, second) = if left.lower_bound(p) <= right.lower_bound(p) {
+                    (left, right)
+                } else { (right, left) };
+                first.nearest(p, data, best);
+                second.nearest(p, data, best);
+            }
+        }
+    }
+
+    #[cfg(test)]
     /// Query: find all triangle indices whose AABB contains the point.
     fn query(&self, p: [f64; 3]) -> Vec<usize> {
         let mut results = Vec::new();
@@ -543,6 +547,7 @@ impl BvhNode {
         results
     }
 
+    #[cfg(test)]
     fn query_recursive(&self, p: [f64; 3], results: &mut Vec<usize>) {
         match self {
             Self::Empty => {}
@@ -576,6 +581,68 @@ impl std::fmt::Debug for BvhNode {
 // Geometry helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
+#[derive(Clone, Copy, Debug)]
+struct ClosestHit {
+    tri: usize,
+    point: [f64;3],
+    bary: [f64;3],
+    distance_squared: f64,
+}
+
+fn tuple(x: [f64;3]) -> (f64,f64,f64) { (x[0],x[1],x[2]) }
+fn better(hit: &ClosestHit, best: Option<&ClosestHit>) -> bool {
+    match best {
+        None => true,
+        Some(old) => hit.distance_squared < old.distance_squared
+            || (hit.distance_squared == old.distance_squared && hit.tri < old.tri),
+    }
+}
+
+/// Closest point on a closed triangle. If the orthogonal affine-plane
+/// projection is contained, it is the minimizer in the triangle. Otherwise
+/// the constrained minimizer lies on one of its three closed edges. Evaluate
+/// all candidates in physical distance, not centroid distance or clamped
+/// (generally nonorthogonal) barycentrics. Degenerate faces use their edges.
+fn closest_on_triangle(p: [f64;3], td: &TriData, tri: usize) -> Option<ClosestHit> {
+    let mut best = None;
+    let mut consider = |bary: [f64;3], point: [f64;3]| {
+        let diff = sub3(p,point);
+        let distance_squared = dot3(diff,diff);
+        if !distance_squared.is_finite() { return; }
+        let hit=ClosestHit { tri, point, bary, distance_squared };
+        if better(&hit,best.as_ref()) { best=Some(hit); }
+    };
+    // Preserve values exactly at actual vertices, including for zero flow.
+    for i in 0..3 {
+        let mut b=[0.;3];b[i]=1.;
+        if p==td.v[i] {
+            return Some(ClosestHit { tri, point:p, bary:b, distance_squared:0. });
+        }
+        consider(b,td.v[i]);
+    }
+    let normal_sq=dot3(td.normal,td.normal);
+    if normal_sq.is_finite() && normal_sq>0. {
+        let (a,b,c)=barycentric_3d(p,td.v[0],td.v[1],td.v[2],td.normal);
+        let sum=a+b+c;
+        if a>=0. && b>=0. && c>=0. && sum.is_finite() && sum>0. {
+            let b=[a/sum,b/sum,c/sum];
+            let point=add3(add3(scale3(td.v[0],b[0]),scale3(td.v[1],b[1])),scale3(td.v[2],b[2]));
+            consider(b,point);
+        }
+    }
+    for (i,j) in [(0,1),(1,2),(2,0)] {
+        let edge=sub3(td.v[j],td.v[i]);
+        let len_sq=dot3(edge,edge);
+        if !len_sq.is_finite() || len_sq<=0. { continue; }
+        let t=(dot3(sub3(p,td.v[i]),edge)/len_sq).clamp(0.,1.);
+        if !t.is_finite() { continue; }
+        let mut b=[0.;3];b[i]=1.-t;b[j]=t;
+        let point=add3(scale3(td.v[i],1.-t),scale3(td.v[j],t));
+        consider(b,point);
+    }
+    best
+}
+
 /// Compute barycentric coordinates of point p in triangle (v0, v1, v2).
 fn barycentric_3d(
     p: [f64; 3],
@@ -584,18 +651,18 @@ fn barycentric_3d(
     v2: [f64; 3],
     face_normal: [f64; 3],
 ) -> (f64, f64, f64) {
-    let area2 = dot3(face_normal, face_normal).sqrt();
-    if area2 < 1e-30 {
-        return (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0);
+    let normal_sq = dot3(face_normal, face_normal);
+    if !normal_sq.is_finite() || normal_sq <= 0.0 {
+        return (f64::NAN, f64::NAN, f64::NAN);
     }
 
     let n0 = cross3(sub3(v1, p), sub3(v2, p));
     let n1 = cross3(sub3(v2, p), sub3(v0, p));
     let n2 = cross3(sub3(v0, p), sub3(v1, p));
 
-    let w0 = dot3(n0, face_normal) / (area2 * area2);
-    let w1 = dot3(n1, face_normal) / (area2 * area2);
-    let w2 = dot3(n2, face_normal) / (area2 * area2);
+    let w0 = dot3(n0, face_normal) / normal_sq;
+    let w1 = dot3(n1, face_normal) / normal_sq;
+    let w2 = dot3(n2, face_normal) / normal_sq;
 
     (w0, w1, w2)
 }
@@ -611,12 +678,6 @@ fn scale3(a: [f64; 3], s: f64) -> [f64; 3] {
 }
 fn dot3(a: [f64; 3], b: [f64; 3]) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-fn norm3(a: [f64; 3]) -> f64 {
-    dot3(a, a).sqrt()
-}
-fn dist3(a: [f64; 3], b: [f64; 3]) -> f64 {
-    norm3(sub3(a, b))
 }
 fn cross3(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     [
@@ -702,6 +763,65 @@ mod tests {
             (norm_after - norm_before).abs() < 1e-10,
             "rotation should preserve |Q|: before={norm_before}, after={norm_after}"
         );
+    }
+
+    #[test]
+    fn planar_zero_flow_is_bitwise_identity_at_any_origin() {
+        for scale in [1., 1e-9, 1e3] {
+            for offset in [[0.,0.,0.], [2.,-3.,4.]] {
+                let v = vec![offset, add3(offset,[scale,0.,0.]), add3(offset,[0.,scale,0.])];
+                let sl=SemiLagrangian::new(v,vec![[0,1,2]]);
+                let mut q=QField::zeros(3);
+                q.q1=vec![0.125,0.5,-0.25];q.q2=vec![-0.125,0.25,0.5];
+                let vel=VelocityField::zeros(3);
+                let out=sl.transport(&q,&vel,0.001);
+                assert_eq!(out.q1,q.q1);assert_eq!(out.q2,q.q2);
+                let out=sl.advect(&q,&vel,0.001);
+                assert_eq!(out.q1,q.q1);assert_eq!(out.q2,q.q2);
+            }
+        }
+    }
+
+    #[test]
+    fn closest_projection_agrees_with_plane_and_edges() {
+        let sl=SemiLagrangian::new(vec![[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]],vec![[0,1,2]]);
+        let cases=[
+            ([0.25,0.25,2.],[0.25,0.25,0.],[0.5,0.25,0.25]),
+            ([0.8,0.8,3.],[0.5,0.5,0.],[0.,0.5,0.5]),
+            ([-0.5,0.4,1.],[0.,0.4,0.],[0.6,0.,0.4]),
+            ([-3.,-2.,5.],[0.,0.,0.],[1.,0.,0.]),
+        ];
+        for (p,point,bary) in cases {
+            let h=sl.nearest_point(p).unwrap();
+            for k in 0..3 {
+                assert!((h.point[k]-point[k]).abs()<1e-14);
+                assert!((h.bary[k]-bary[k]).abs()<1e-14);
+            }
+        }
+    }
+
+    #[test]
+    fn bvh_branch_and_bound_matches_exhaustive_distance_on_graded_mesh() {
+        // A large triangle and a nearby tiny nonincident triangle sharing
+        // only a distant edge of the bounding box, not the selected vertex.
+        let coords=vec![[0.,0.,0.],[10.,0.,0.],[0.,10.,0.],
+                        [-0.001,-0.1,0.],[-0.01,0.1,0.],[-0.1,0.,0.]];
+        let sl=SemiLagrangian::new(coords,vec![[0,1,2],[3,4,5]]);
+        assert_eq!(sl.nearest_point([0.,0.,0.]).unwrap().tri,0);
+        for i in -16..=16 { for j in -16..=16 { for z in [0.,0.01,1.] {
+            let p=[i as f64*0.025,j as f64*0.025,z];
+            let actual=sl.nearest_point(p).unwrap();
+            let mut expected=None;
+            for (tri,td) in sl.tri_data.iter().enumerate() {
+                if let Some(h)=closest_on_triangle(p,td,tri) {
+                    if better(&h,expected.as_ref()) {expected=Some(h);}
+                }
+            }
+            let expected=expected.unwrap();
+            assert_eq!(actual.tri,expected.tri);
+            assert_eq!(actual.distance_squared,expected.distance_squared);
+            assert_eq!(actual.bary,expected.bary);
+        }}}
     }
 
     #[test]
