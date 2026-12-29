@@ -2615,16 +2615,10 @@ mod tests {
 
     /// A zero flow must transport nothing.
     ///
-    /// IGNORED: this fails, and it is the minimal reproduction of a defect in
-    /// [`SemiLagrangian`]'s point location on a flat confined mesh. Zero flow
-    /// moves `Q` by 1.4139 at vertex 1042, the full magnitude `s0`.
-    /// The departure point is located in the wrong triangle, outside
-    /// the one containing it. The operator was written for closed curved meshes
-    /// (sphere, torus) and this is the first use on a planar domain with a
-    /// boundary. Recorded without a fix because the confined active runs use
-    /// the differenced advection. The wall layer makes that stable; see
-    /// [`LdgProblem::step_active`].
-    #[ignore = "reproduces a point-location defect in SemiLagrangian on flat meshes"]
+    /// Regression for the legacy radial/centroid point-location defect:
+    /// a stationary point on a planar confined mesh formerly moved by an
+    /// order-one amount. The closest-point projection now uses the actual
+    /// triangle geometry, without assuming a spherical substrate.
     ///
     /// With `u = 0` the backward trace ends where it started. Locating that
     /// point and interpolating there has to return the vertex's own value. This
@@ -2658,10 +2652,8 @@ mod tests {
 
     /// The backward trace and the differenced advection agree as the step falls.
     ///
-    /// IGNORED: fails for the same reason as
-    /// `the_backward_trace_at_zero_flow_is_the_identity`, a narrower
-    /// statement of the same defect. 3142 of 3361 vertices disagree, none of them
-    /// on the boundary. This is not an edge effect.
+    /// Regression for the former point-location discrepancy in the interior
+    /// of the confined mesh, not solely at the wall.
     ///
     /// They are two discretisations of the same term. The difference between
     /// them is the splitting and interpolation error and must shrink with `dt`.
@@ -2671,7 +2663,6 @@ mod tests {
     /// and the trace is fourth. The observed rate is a mixture and pinning it
     /// would assert a property of the mesh.
     #[test]
-    #[ignore = "blocked by the SemiLagrangian point-location defect above"]
     fn the_two_advective_paths_agree_as_the_step_falls() {
         let p = problem(1.5, 0.5, 1.0, 2.0);
         let m = &p.mesh.mesh;
