@@ -803,22 +803,34 @@ impl PoissonSolver {
             || !self.kernel.is_empty()
             || self.shift.iter().any(|c| *c > 0.0)
         {
-            return Err("checked solve requires homogeneous Dirichlet and nonpositive shift".into());
+            return Err(
+                "checked solve requires homogeneous Dirichlet and nonpositive shift".into(),
+            );
         }
-        if rhs.len() != self.n || rhs.iter().any(|v| !v.is_finite())
+        if rhs.len() != self.n
+            || rhs.iter().any(|v| !v.is_finite())
             || x0.is_some_and(|x| x.len() != self.n || x.iter().any(|v| !v.is_finite()))
         {
             return Err("checked solve requires finite vectors of the exact dimension".into());
         }
-        if !iteration_tol.is_finite() || iteration_tol <= 0.0
-            || !abs_tol.is_finite() || abs_tol < 0.0
-            || !rel_tol.is_finite() || rel_tol < 0.0
+        if !iteration_tol.is_finite()
+            || iteration_tol <= 0.0
+            || !abs_tol.is_finite()
+            || abs_tol < 0.0
+            || !rel_tol.is_finite()
+            || rel_tol < 0.0
         {
             return Err("invalid Poisson tolerance".into());
         }
-        let b: Vec<f64> = (0..self.n).map(|i| {
-            if self.is_dirichlet[i] { 0.0 } else { -self.star0[i] * rhs[i] }
-        }).collect();
+        let b: Vec<f64> = (0..self.n)
+            .map(|i| {
+                if self.is_dirichlet[i] {
+                    0.0
+                } else {
+                    -self.star0[i] * rhs[i]
+                }
+            })
+            .collect();
         if b.iter().any(|v| !v.is_finite()) {
             return Err("Poisson right-hand side overflowed".into());
         }
@@ -843,9 +855,16 @@ impl PoissonSolver {
             residual_inf = residual_inf.max(residual);
         }
         if residual_inf > threshold {
-            return Err(format!("Poisson residual {residual_inf:e} exceeds {threshold:e}"));
+            return Err(format!(
+                "Poisson residual {residual_inf:e} exceeds {threshold:e}"
+            ));
         }
-        Ok(CheckedPoissonSolution { solution, iterations, residual_inf, threshold })
+        Ok(CheckedPoissonSolution {
+            solution,
+            iterations,
+            residual_inf,
+            threshold,
+        })
     }
 
     /// The dual-area mass diagonal the right-hand side is weighted by.
