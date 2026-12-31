@@ -534,10 +534,10 @@ impl BvhNode {
         match self {
             Self::Empty => {}
             Self::Leaf { tri_idx, .. } => {
-                if let Some(hit) = closest_on_triangle(p, &data[*tri_idx], *tri_idx) {
-                    if better(&hit, best.as_ref()) {
-                        *best = Some(hit);
-                    }
+                if let Some(hit) = closest_on_triangle(p, &data[*tri_idx], *tri_idx)
+                    && better(&hit, best.as_ref())
+                {
+                    *best = Some(hit);
                 }
             }
             Self::Internal { left, right, .. } => {
@@ -872,10 +872,10 @@ mod tests {
                     let actual = sl.nearest_point(p).unwrap();
                     let mut expected = None;
                     for (tri, td) in sl.tri_data.iter().enumerate() {
-                        if let Some(h) = closest_on_triangle(p, td, tri) {
-                            if better(&h, expected.as_ref()) {
-                                expected = Some(h);
-                            }
+                        if let Some(h) = closest_on_triangle(p, td, tri)
+                            && better(&h, expected.as_ref())
+                        {
+                            expected = Some(h);
                         }
                     }
                     let expected = expected.unwrap();

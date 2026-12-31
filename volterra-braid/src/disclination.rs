@@ -780,11 +780,11 @@ fn assemble(sites: Vec<DisclinationSite>, dx: f64) -> Vec<DisclinationCurve> {
                         // A coordinate past the far face is absent from
                         // the map and needs no upper bound here.
                         let nk = (ni as usize, nj as usize, nl as usize);
-                        if let Some(&m) = at.get(&nk) {
-                            if group[m] == usize::MAX {
-                                group[m] = g;
-                                stack.push(m);
-                            }
+                        if let Some(&m) = at.get(&nk)
+                            && group[m] == usize::MAX
+                        {
+                            group[m] = g;
+                            stack.push(m);
                         }
                     }
                 }

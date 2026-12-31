@@ -364,14 +364,14 @@ impl ActiveNematicParams {
         if self.m_l <= 0.0 {
             return Err(VError::InvalidParams("m_l must be positive".into()));
         }
-        if let Some(f) = &self.zeta_field {
-            if f.len() != self.nx * self.ny {
-                return Err(VError::InvalidParams(format!(
-                    "zeta_field length {} must equal nx*ny = {}",
-                    f.len(),
-                    self.nx * self.ny
-                )));
-            }
+        if let Some(f) = &self.zeta_field
+            && f.len() != self.nx * self.ny
+        {
+            return Err(VError::InvalidParams(format!(
+                "zeta_field length {} must equal nx*ny = {}",
+                f.len(),
+                self.nx * self.ny
+            )));
         }
         if !self.screening.is_valid() {
             return Err(VError::InvalidParams(format!(

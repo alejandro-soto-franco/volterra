@@ -271,10 +271,10 @@ fn main() {
             .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
         {
             let f: Vec<&str> = line.split('\t').collect();
-            if f.len() >= 8 {
-                if let (Ok(fr), Ok(v)) = (f[0].parse::<usize>(), f[7].parse::<f64>()) {
-                    recorded.insert(fr, v);
-                }
+            if f.len() >= 8
+                && let (Ok(fr), Ok(v)) = (f[0].parse::<usize>(), f[7].parse::<f64>())
+            {
+                recorded.insert(fr, v);
             }
         }
     }
@@ -333,15 +333,15 @@ fn main() {
             .sum();
         let u_rms = (u2 / area_total).sqrt();
         let u_max = (0..nv).map(|i| vel.speed(i)).fold(0.0_f64, f64::max);
-        if let Some(&rec) = recorded.get(&fid) {
-            if rec.abs() > 1e-12 {
-                let rel = (u_max - rec).abs() / rec.abs();
-                if rel > worst_rel {
-                    worst_rel = rel;
-                    worst_frame = fid;
-                }
-                checked += 1;
+        if let Some(&rec) = recorded.get(&fid)
+            && rec.abs() > 1e-12
+        {
+            let rel = (u_max - rec).abs() / rec.abs();
+            if rel > worst_rel {
+                worst_rel = rel;
+                worst_frame = fid;
             }
+            checked += 1;
         }
         let p_rms = ((0..nv).map(|i| area[i] * pres[i] * pres[i]).sum::<f64>() / area_total).sqrt();
         let p_min = pres.iter().copied().fold(f64::INFINITY, f64::min);

@@ -228,11 +228,11 @@ impl BoundedStokes3D {
                     trip.push((row_w(e), row_u(slot), s * v));
                 }
             }
-            if let Some(slot_g) = face_slot[g] {
-                if let Some(row_f) = d1.outer_view(f) {
-                    for (e, &s) in row_f.iter() {
-                        trip.push((row_u(slot_g), row_w(e), v * s));
-                    }
+            if let Some(slot_g) = face_slot[g]
+                && let Some(row_f) = d1.outer_view(f)
+            {
+                for (e, &s) in row_f.iter() {
+                    trip.push((row_u(slot_g), row_w(e), v * s));
                 }
             }
         }

@@ -194,10 +194,10 @@ impl ShiftedCholesky {
                     trip.push(Triplet::new(r, c, val[k] - d));
                 }
             }
-            if let Ok(m) = SparseColMat::<usize, f64>::try_new_from_triplets(n, n, &trip) {
-                if let Ok(llt) = m.sp_cholesky(Side::Lower) {
-                    return Some(Self { llt, n });
-                }
+            if let Ok(m) = SparseColMat::<usize, f64>::try_new_from_triplets(n, n, &trip)
+                && let Ok(llt) = m.sp_cholesky(Side::Lower)
+            {
+                return Some(Self { llt, n });
             }
             sigma *= 2.0;
         }

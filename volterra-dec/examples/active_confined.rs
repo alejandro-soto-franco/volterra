@@ -424,12 +424,12 @@ fn main() {
                     }
                     let mut it = line.split('\t');
                     let (a, b) = (it.next(), it.next());
-                    if let (Some(a), Some(b)) = (a, b) {
-                        if n < nv {
-                            q.q1[n] = a.parse().unwrap_or(q.q1[n]);
-                            q.q2[n] = b.parse().unwrap_or(q.q2[n]);
-                            n += 1;
-                        }
+                    if let (Some(a), Some(b)) = (a, b)
+                        && n < nv
+                    {
+                        q.q1[n] = a.parse().unwrap_or(q.q1[n]);
+                        q.q2[n] = b.parse().unwrap_or(q.q2[n]);
+                        n += 1;
                     }
                 }
                 assert_eq!(n, nv, "checkpoint has {n} vertices, mesh has {nv}");

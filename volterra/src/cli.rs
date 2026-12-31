@@ -670,10 +670,10 @@ fn run_fd(args: FdArgs) -> Result<(), DynErr> {
                     return;
                 }
                 // Write frame only at original cadence.
-                if self.orig_snap_every == 0 || step % self.orig_snap_every == 0 {
-                    if let Err(e) = write_state_frame(self.run_dir, step, state, self.boundary) {
-                        *self.guard_err = Some(e);
-                    }
+                if (self.orig_snap_every == 0 || step % self.orig_snap_every == 0)
+                    && let Err(e) = write_state_frame(self.run_dir, step, state, self.boundary)
+                {
+                    *self.guard_err = Some(e);
                 }
             }
         }
