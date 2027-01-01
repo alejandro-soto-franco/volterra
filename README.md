@@ -1,17 +1,26 @@
 # volterra
 
-Covariant active matter simulation on Riemannian manifolds, in Rust.
+![Rust · Active matter](https://img.shields.io/badge/Rust-Active%20matter-26675f?style=flat-square)
+
+Volterra tracks defects in a liquid crystal as it flows over a curved surface. The solver uses [Cartan](https://github.com/alejandro-soto-franco/cartan) for the geometry and discrete exterior calculus for the covariant derivatives in the Beris–Edwards equations.
+
+[Physics](#physics) · [Defect detection](#defect-detection) · [Performance](#performance)
+
+<img src="docs/readme/result.png" width="610" alt="The six volterra runs finish between 47.3 and 48.1 ms. The six open-Qmin runs take 62.912 to 64.708 ms. Each step counts completed runs.">
+
+Each curve counts [six timed runs](bench/results/csv/matched.csv) on an RTX 5060 Laptop GPU on 6 December 2026. The [protocol](BENCHMARKS.md) describes the tuning and timer boundaries for each code. [Figure source](docs/readme/result.tex)
+
+> Install `volterra-py` and import `volterra`. The PyPI project named `volterra` is unrelated. Versions through 0.5.0 appeared as `volterra-nematic`.
+
+<details>
+<summary>Packages, documentation and build status</summary>
 
 [![CI](https://github.com/alejandro-soto-franco/volterra/actions/workflows/ci.yml/badge.svg)](https://github.com/alejandro-soto-franco/volterra/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE-MIT)
 [![PyPI](https://img.shields.io/pypi/v/volterra-py.svg)](https://pypi.org/project/volterra-py/)
 [![MSRV](https://img.shields.io/badge/MSRV-1.89-blue.svg)](Cargo.toml)
 
-> Python users: the PyPI distribution `volterra-py` (`pip install volterra-py`) provides the module `volterra`. The bare name `volterra` on PyPI belongs to an unrelated package. Releases through 0.5.0 were published as `volterra-nematic`.
-
-volterra solves the Beris–Edwards nematohydrodynamics equations for active liquid crystals on curved spaces. It builds on [cartan](https://github.com/alejandro-soto-franco/cartan), a Riemannian geometry library, and discretises covariant differential operators on arbitrary manifolds with discrete exterior calculus (DEC).
-
-It studies the topological defects of the nematic order parameter field and their long-term dynamics in confined and curved geometries.
+</details>
 
 ## Physics
 
@@ -37,7 +46,7 @@ Differential operators are built from DEC on well-centred Delaunay meshes. Well-
 
 Time integration is Runge–Kutta of fourth order or higher. The pressure Poisson solve enforces the discrete incompressibility constraint to the accuracy of the numerical solve.
 
-For homogeneous Dirichlet or negatively screened Poisson problems, `volterra_dec::poisson::PoissonSolver::solve_dirichlet_checked` admits only finite, dimensionally valid solutions whose assembled binary64 residual satisfies a caller-specified absolute/relative threshold. This checks the discrete linear system, not continuum discretization error or an exact floating-point enclosure. The existing unchecked solve remains available for legacy and other boundary conditions. The 0.12 release pins the Cartan 0.12.0 crate family and its lockfile records the resolved dependencies.
+For homogeneous Dirichlet or negatively screened Poisson problems, `volterra_dec::poisson::PoissonSolver::solve_dirichlet_checked` admits only finite, dimensionally valid solutions whose assembled binary64 residual satisfies a caller-specified absolute/relative threshold. This checks the discrete linear system, not continuum discretisation error or an exact floating-point enclosure. The existing unchecked solve remains available for legacy and other boundary conditions. The 0.12 release pins the Cartan 0.12.0 crate family and its lockfile records the resolved dependencies.
 
 ## Crate structure
 
@@ -77,7 +86,7 @@ Contour lattice: the default contours enclose the points at `(x + 1/2, y + 1/2)`
 
 Around an integer core the director turns by exactly a right angle between adjacent corners, half the period of a line field. Every bond of a one-cell contour is then a tie. The Rust code and the independent Python oracle in `volterra-braid/oracle/analyse_run.py` break those ties differently and report `+2` against `+2.5` on the same field. Reading an integer core takes a contour wide enough that each bond turns by less than a right angle. Half-integer cores agree exactly. An active nematic produces those.
 
-## Substrate
+## Numerical dependencies
 
 volterra depends on [cartan](https://github.com/alejandro-soto-franco/cartan) for Riemannian geometry. Any type implementing `cartan_core::Manifold` can be the simulation domain: the manifolds in cartan (`Sphere<N>`, `SpecialOrthogonal<N>`, `SpecialEuclidean<N>`, flat `Euclidean<N>`) or a user-defined one.
 
@@ -85,14 +94,12 @@ volterra depends on [cartan](https://github.com/alejandro-soto-franco/cartan) fo
 
 The Cartesian-grid solver, the DEC manifold solver and `ActiveNematicEngine` (operator-split active nematohydrodynamics on Riemannian 2-manifolds) are implemented. Active turbulence with defect dynamics has been run on flat periodic domains (128x128, full Stokes coupling) and on S^2 (icosphere, 10242 vertices). The engine supports intrinsic (complex line bundle) and extrinsic (Killing operator) discretisations, switchable Stokes backends and implicit diffusion with no diffusive CFL limit.
 
-| Crate | Contents |
-|-------|----------|
-| volterra-core | `ActiveNematicParams`, `NematicParams` (dimensionless Pe/Er/La/Lc), `VError`, `Integrator` |
-| volterra-fields | `QField2D`, `QField3D`, `VelocityField2D/3D`, `ScalarField2D/3D` |
-| volterra-solver | Beris–Edwards (Cartesian + DEC), Stokes (FFT + DEC stream-function), Cahn–Hilliard (ETD), disclination detection, `NematicEngine`, `ActiveNematicEngine` (operator splitting), `NematicField2D` (complex Section\<2\>), `StokesSolver` trait (stream-function + Killing backends) |
-| volterra-dec | `DecDomain<M>`, `QFieldDec`, `ConnectionLaplacian` (spin-2), `CurvedStokesSolver` (biharmonic), `SemiLagrangian` (BVH + RK4 + deformation gradient pullback), epitrochoid/icosphere/torus mesh, `.npy` snapshot export |
-| volterra-mars | MARS experimental system presets and dimensionless groups |
-| volterra-py | PyO3 bindings for all 2D/3D types and runners |
+- **volterra-core** · `ActiveNematicParams`, `NematicParams` (dimensionless Pe/Er/La/Lc), `VError`, `Integrator`
+- **volterra-fields** · `QField2D`, `QField3D`, `VelocityField2D/3D`, `ScalarField2D/3D`
+- **volterra-solver** · Beris–Edwards (Cartesian + DEC), Stokes (FFT + DEC stream-function), Cahn–Hilliard (ETD), disclination detection, `NematicEngine`, `ActiveNematicEngine` (operator splitting), `NematicField2D` (complex Section\<2\>), `StokesSolver` trait (stream-function + Killing backends)
+- **volterra-dec** · `DecDomain<M>`, `QFieldDec`, `ConnectionLaplacian` (spin-2), `CurvedStokesSolver` (biharmonic), `SemiLagrangian` (BVH + RK4 + deformation gradient pullback), epitrochoid/icosphere/torus mesh, `.npy` snapshot export
+- **volterra-mars** · MARS experimental system presets and dimensionless groups
+- **volterra-py** · PyO3 bindings for all 2D/3D types and runners
 
 ## Performance
 

@@ -1,0 +1,60 @@
+% Source: https://github.com/alejandro-soto-franco/volterra/blob/5aff15a34e2be53cb500da4475cf2dd579a36c94/bench/results/csv/matched.csv
+% From this folder, run:
+% pdflatex -halt-on-error result.tex
+% pdftocairo -png -singlefile -r 300 result.pdf result
+\documentclass[12pt,tikz,border=0pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{ResearchBlue}{HTML}{2F5D9E}
+\definecolor{ResearchOrange}{HTML}{C0662B}
+\definecolor{ResearchGreen}{HTML}{3C8D5A}
+\definecolor{ResearchRed}{HTML}{A8322D}
+\definecolor{ResearchGrid}{HTML}{E5E7EA}
+\newcommand{\ResearchFigureFont}{\fontencoding{OT1}\fontfamily{cmr}\selectfont}
+
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={font=\ResearchFigureFont\normalsize,text=black,inner sep=0pt},
+  bluecurve/.style={draw=ResearchBlue,line width=1.45pt},
+  redcurve/.style={draw=ResearchOrange,line width=1.45pt,dash pattern=on 5pt off 3pt},
+  mesh/.style={draw=ResearchGrid,line width=.6pt},axisline/.style={draw=black,line width=.65pt}]
+\fill[white] (0,0) rectangle (320,266);
+\node[font=\ResearchFigureFont\large\bfseries] at (160,249) {GPU relaxation times for two solvers};
+\node at (160,230) {Tuned FIRE $\cdot$ $100^3$ sites $\cdot$ force below $10^{-3}$};
+
+% Empirical CDFs of all six runs for each code. Equal millisecond spans.
+\foreach \origin/\name/\lo/\colour in {50/volterra/47/ResearchBlue,190/open-Qmin/62.8/ResearchOrange}{
+ \node[font=\ResearchFigureFont\bfseries] at (\origin+54,205) {\name};
+ \begin{scope}[xshift=\origin pt,yshift=56pt,x=54pt,y=21pt]
+ \foreach \i in {0,2,4,6}{
+   \draw[mesh] (0,\i)--(2,\i);
+   \node[anchor=east] at (-.105,\i) {\i};
+ }
+ \draw[axisline] (0,6.2)--(0,0)--(2,0);
+ \foreach \x in {0,1,2}{
+   \pgfmathsetmacro{\shown}{\lo+\x}
+   \draw[axisline] (\x,0)--(\x,-.14);
+   \node at (\x,-.65) {\pgfmathprintnumber[fixed,precision=1]{\shown}};
+ }
+ \ifnum\origin=50
+  \def\samples{47.3,47.3,47.4,47.9,48,48.1}
+ \else
+  \def\samples{62.912,63.047,63.128,63.242,63.310,64.708}
+ \fi
+ \draw[draw=\colour,line width=1.45pt] (0,0)
+    foreach \t [count=\k] in \samples { -| ({\t-\lo},\k) } -- (2,6);
+ \foreach \t [count=\k] in \samples {
+   \ifnum\origin=50
+    \ifnum\k>1 \fill[\colour] ({\t-\lo},\k) circle[radius=2.25pt];\fi
+   \else
+    \fill[\colour] ({\t-\lo},\k) ++(-2.2pt,-2.2pt) rectangle ++(4.4pt,4.4pt);
+   \fi
+ }
+ \end{scope}
+}
+\node[rotate=90] at (14,119) {Runs completed};
+\node at (160,23) {Time (ms) on separate scales};
+
+\end{tikzpicture}
+\end{document}
